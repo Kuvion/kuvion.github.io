@@ -1,0 +1,59 @@
+name: apply-live-patch
+
+# Автосборка live-слоя kuvion.github.io.
+#
+# Забирает из kuvion-api (ветка main) патчер tools/patch_frontend_live.py и
+# ядро слоя данных tools/kuvion-data-core.js, после чего:
+#   1. пересобирает assets/kuvion-data.js (ядро v2 + демо-база);
+#   2. создаёт api-url.json (адрес API по умолчанию; лаунчер бэкенда
+#      перезаписывает его на адрес туннеля Cloudflare);
+#   3. патчит страницы под асинхронный boot (KuvionData.part/start),
+#      живую навигацию /title/?id= и live-данные hero/расписания.
+#
+# Запускается автоматически на каждый push в main (включая пересборки
+# фронта из черновиков — патч пере_apply-ится сам) и вручную:
+# Actions → apply-live-patch → Run workflow.
+# Повторный запуск безопасен: пропатченные страницы пропускаются.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apply-live-patch
+  cancel-in-progress: true
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: frontend
+
+      - name: Checkout kuvion-api (patcher + data core)
+        uses: actions/checkout@v4
+        with:
+          repository: Kuvion/kuvion-api
+          ref: main
+          path: api
+
+      - name: Apply live patch
+        run: python3 api/tools/patch_frontend_live.py frontend
+
+      - name: Commit and push
+        run: |
+          cd frontend
+          git config user.name "kuvion-live-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Изменений нет — патч уже применён"
+          else
+            git commit -m "live: авто-сборка слоя данных и патч страниц [bot]"
+            git push
+          fi

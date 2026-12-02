@@ -1631,6 +1631,7 @@ if(__cs==='s'||__cs==='l'){
 <script src="/assets/kuvion-data.js"></script>
 
 <script>
+
 'use strict';
 /* ================================================================
    KUVION — каталог v1.3 · логика демо (инфраструктура v4)
@@ -1665,7 +1666,9 @@ const I={
 /* данные страницы — из единого слоя kuvion-data (DATA-ENTRY).
    Демо-данные правятся в scripts/kuvion-data/db.js, не здесь.
    Боевой API: KuvionData.api.catalog().then(данные => { … }) — см. KVUION-DATA-блок. */
-const KUV=KuvionData.page('catalog');
+/* KVUION-LIVE: данные страницы — живой API с демо-фолбэком */
+KuvionData.part(['catalog'],function(KUV){
+
 const STATUS=KUV.status,TITLES=KUV.titles;
 /* ---------- тосты ---------- */
 function toast(msg){
@@ -1786,9 +1789,8 @@ function toggleDd(id,btn){
   if(willOpen){el.classList.remove('hidden');btn.setAttribute('aria-expanded','true');}
 }
 
-</script>
-<script src="/assets/kuvion-search.js"></script>
-<script>
+
+
 "use strict";
 /* ---------- превью-панель карточки ---------- */
 const pv=$('#preview');
@@ -2536,9 +2538,8 @@ function setUser(mode){
   $$('#userSeg button').forEach(b=>b.classList.toggle('is-on',b.dataset.user===mode));
 }
 
-</script>
-<script src="/assets/kuvion-auth.js"></script>
-<script>
+
+
 "use strict";
 /* ---------- подтверждение выхода ---------- */
 $('#logoutBtn').addEventListener('click',()=>{
@@ -2794,7 +2795,7 @@ document.addEventListener('click',e=>{
   if(card){
     hidePreview();
     /* для «Атаки титанов» страница-макет уже готова — ведём на неё */
-    if(card.dataset.id==='aot'){location.href='/title/';return;}
+    if(card.dataset.id){location.href='/title/?id='+encodeURIComponent(card.dataset.id);return;}
     toast('Страница «'+card.dataset.title+'» — в разработке');
     return;
   }
@@ -2825,8 +2826,8 @@ document.addEventListener('keydown',e=>{
   const card=e.target.closest?.('.poster-card,.cw-card');
   if(card){toast('Страница «'+card.dataset.title+'» — в разработке');}
 });
-</script>
-<script>
+
+
 /* ---- reveal рядов: секции ниже первого экрана мягко всплывают при
    попадании в экран (один раз); видимое при загрузке не трогаем;
    после показа классы снимаются — финальная разметка чистая;
@@ -2859,6 +2860,101 @@ document.addEventListener('keydown',e=>{
     },60);
   }catch(e){}
 })();
+
+/* KVUION-LIVE: объявления этого блока нужны следующим частям,
+   kuvion-search.js и kuvion-auth.js — экспортируем в window */
+if(typeof STATUS!=='undefined')window.STATUS=STATUS;
+if(typeof toast!=='undefined')window.toast=toast;
+if(typeof safeOverlayClose!=='undefined')window.safeOverlayClose=safeOverlayClose;
+if(typeof safeOutsideClose!=='undefined')window.safeOutsideClose=safeOutsideClose;
+if(typeof ratingCls!=='undefined')window.ratingCls=ratingCls;
+if(typeof ratingColor!=='undefined')window.ratingColor=ratingColor;
+if(typeof posterCard!=='undefined')window.posterCard=posterCard;
+if(typeof cardHover!=='undefined')window.cardHover=cardHover;
+if(typeof clearCardHover!=='undefined')window.clearCardHover=clearCardHover;
+if(typeof closeAllDd!=='undefined')window.closeAllDd=closeAllDd;
+if(typeof toggleDd!=='undefined')window.toggleDd=toggleDd;
+if(typeof pv!=='undefined')window.pv=pv;
+if(typeof PVD!=='undefined')window.PVD=PVD;
+if(typeof pvRunWave!=='undefined')window.pvRunWave=pvRunWave;
+if(typeof pvSetMedia!=='undefined')window.pvSetMedia=pvSetMedia;
+if(typeof pvFill!=='undefined')window.pvFill=pvFill;
+if(typeof showPreview!=='undefined')window.showPreview=showPreview;
+if(typeof hidePreview!=='undefined')window.hidePreview=hidePreview;
+if(typeof schedulePvHide!=='undefined')window.schedulePvHide=schedulePvHide;
+if(typeof pvStep!=='undefined')window.pvStep=pvStep;
+if(typeof pvAutoStart!=='undefined')window.pvAutoStart=pvAutoStart;
+if(typeof VOL!=='undefined')window.VOL=VOL;
+if(typeof volEff!=='undefined')window.volEff=volEff;
+if(typeof volIcon!=='undefined')window.volIcon=volIcon;
+if(typeof volUI!=='undefined')window.volUI=volUI;
+if(typeof audioEnsure!=='undefined')window.audioEnsure=audioEnsure;
+if(typeof audioSync!=='undefined')window.audioSync=audioSync;
+if(typeof SM!=='undefined')window.SM=SM;
+if(typeof smEl!=='undefined')window.smEl=smEl;
+if(typeof DOT_COLOR!=='undefined')window.DOT_COLOR=DOT_COLOR;
+if(typeof buildStatusItems!=='undefined')window.buildStatusItems=buildStatusItems;
+if(typeof openStatusMenu!=='undefined')window.openStatusMenu=openStatusMenu;
+if(typeof closeStatusMenu!=='undefined')window.closeStatusMenu=closeStatusMenu;
+if(typeof syncCardStatus!=='undefined')window.syncCardStatus=syncCardStatus;
+if(typeof updatePvStatus!=='undefined')window.updatePvStatus=updatePvStatus;
+if(typeof CAT!=='undefined')window.CAT=CAT;
+if(typeof PER_PAGE!=='undefined')window.PER_PAGE=PER_PAGE;
+if(typeof TYPES!=='undefined')window.TYPES=TYPES;
+if(typeof ERAS!=='undefined')window.ERAS=ERAS;
+if(typeof RATES!=='undefined')window.RATES=RATES;
+if(typeof ONGOS!=='undefined')window.ONGOS=ONGOS;
+if(typeof SORTS!=='undefined')window.SORTS=SORTS;
+if(typeof TYPE_CODE!=='undefined')window.TYPE_CODE=TYPE_CODE;
+if(typeof pluralT!=='undefined')window.pluralT=pluralT;
+if(typeof byPop!=='undefined')window.byPop=byPop;
+if(typeof eraOf!=='undefined')window.eraOf=eraOf;
+if(typeof eraMatch!=='undefined')window.eraMatch=eraMatch;
+if(typeof GENRES!=='undefined')window.GENRES=GENRES;
+if(typeof COUNTRIES!=='undefined')window.COUNTRIES=COUNTRIES;
+if(typeof catFiltered!=='undefined')window.catFiltered=catFiltered;
+if(typeof FDD!=='undefined')window.FDD=FDD;
+if(typeof closeFdd!=='undefined')window.closeFdd=closeFdd;
+if(typeof FG_MINUS!=='undefined')window.FG_MINUS=FG_MINUS;
+if(typeof fgGlide!=='undefined')window.fgGlide=fgGlide;
+if(typeof singleItems!=='undefined')window.singleItems=singleItems;
+if(typeof buildFdd!=='undefined')window.buildFdd=buildFdd;
+if(typeof openFdd!=='undefined')window.openFdd=openFdd;
+if(typeof fddPick!=='undefined')window.fddPick=fddPick;
+if(typeof chipRow!=='undefined')window.chipRow=chipRow;
+if(typeof renderChips!=='undefined')window.renderChips=renderChips;
+if(typeof updateToolbar!=='undefined')window.updateToolbar=updateToolbar;
+if(typeof renderCatalog!=='undefined')window.renderCatalog=renderCatalog;
+if(typeof renderCatalogPage!=='undefined')window.renderCatalogPage=renderCatalogPage;
+if(typeof resetCatalog!=='undefined')window.resetCatalog=resetCatalog;
+if(typeof PG_CHEV_L!=='undefined')window.PG_CHEV_L=PG_CHEV_L;
+if(typeof PG_CHEV_R!=='undefined')window.PG_CHEV_R=PG_CHEV_R;
+if(typeof pagerHtml!=='undefined')window.pagerHtml=pagerHtml;
+if(typeof ctBar!=='undefined')window.ctBar=ctBar;
+if(typeof ctStuck!=='undefined')window.ctStuck=ctStuck;
+if(typeof ctf!=='undefined')window.ctf=ctf;
+if(typeof ctfFade!=='undefined')window.ctfFade=ctfFade;
+if(typeof randomTitle!=='undefined')window.randomTitle=randomTitle;
+if(typeof setUser!=='undefined')window.setUser=setUser;
+if(typeof NT_KEY!=='undefined')window.NT_KEY=NT_KEY;
+if(typeof NT_IC!=='undefined')window.NT_IC=NT_IC;
+if(typeof NT_THUMB!=='undefined')window.NT_THUMB=NT_THUMB;
+if(typeof NT_DEMO!=='undefined')window.NT_DEMO=NT_DEMO;
+if(typeof ntMine!=='undefined')window.ntMine=ntMine;
+if(typeof NT_READ!=='undefined')window.NT_READ=NT_READ;
+if(typeof ntSave!=='undefined')window.ntSave=ntSave;
+if(typeof ntList!=='undefined')window.ntList=ntList;
+if(typeof ntWhen!=='undefined')window.ntWhen=ntWhen;
+if(typeof ntItemHTML!=='undefined')window.ntItemHTML=ntItemHTML;
+if(typeof ntRender!=='undefined')window.ntRender=ntRender;
+if(typeof openDrawer!=='undefined')window.openDrawer=openDrawer;
+if(typeof closeDrawer!=='undefined')window.closeDrawer=closeDrawer;
+if(typeof KUV!=='undefined')window.KUV=KUV;
+KuvionData.loadAssets(['/assets/kuvion-search.js','/assets/kuvion-auth.js']);
+});
+</script>
+<script>/* KVUION-LIVE: грузим пространства и запускаем части страницы */
+KuvionData.start(['catalog']);
 </script>
 </body>
 </html>

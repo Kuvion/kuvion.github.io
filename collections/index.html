@@ -1782,6 +1782,7 @@ if(__cs==='s'||__cs==='l'){
 <script src="/assets/kuvion-data.js"></script>
 
 <script>
+
 /* ---------- ПОДБОРКИ: общие данные (Kuvion) ----------
    Подборка — публичная коллекция тайтлов: название, описание от
    автора и обложка-коллаж из четырёх постеров — каждый тайтл
@@ -1795,7 +1796,9 @@ if(__cs==='s'||__cs==='l'){
 /* данные страницы — из единого слоя kuvion-data (DATA-ENTRY).
    Демо-данные правятся в scripts/kuvion-data/db.js, не здесь.
    Боевой API: KuvionData.api.colls().then(данные => { … }) — см. KVUION-DATA-блок. */
-const KVCL=KuvionData.page('colls');
+/* KVUION-LIVE: хелперы подборок — живой API с демо-фолбэком */
+KuvionData.part(['colls'],function(KVCL){
+
 const COLL_KEY=KVCL.key,COLL_POSTERS=KVCL.posters,COLL_DEMO=KVCL.demo,COLL_SEED=KVCL.seed;
 
 
@@ -1927,6 +1930,38 @@ function collCardHTML(c){
     '<div class="cc-author"><span class="cc-ava" aria-hidden="true">'+(c.author||'?').slice(0,1).toUpperCase()+'</span><span>'+c.author+'</span>'+collVisChip(c)+'</div>'+
     '</div></article>';
 }
+
+/* KVUION-LIVE: объявления этого блока нужны следующим частям,
+   kuvion-search.js и kuvion-auth.js — экспортируем в window */
+if(typeof COLL_KEY!=='undefined')window.COLL_KEY=COLL_KEY;
+if(typeof collLoad!=='undefined')window.collLoad=collLoad;
+if(typeof collSave!=='undefined')window.collSave=collSave;
+if(typeof CS_KEY!=='undefined')window.CS_KEY=CS_KEY;
+if(typeof COLL_BOOK!=='undefined')window.COLL_BOOK=COLL_BOOK;
+if(typeof csList!=='undefined')window.csList=csList;
+if(typeof csHas!=='undefined')window.csHas=csHas;
+if(typeof csToggle!=='undefined')window.csToggle=csToggle;
+if(typeof collAll!=='undefined')window.collAll=collAll;
+if(typeof collFind!=='undefined')window.collFind=collFind;
+if(typeof collPoster!=='undefined')window.collPoster=collPoster;
+if(typeof COLL_PLURAL!=='undefined')window.COLL_PLURAL=COLL_PLURAL;
+if(typeof pluralColls!=='undefined')window.pluralColls=pluralColls;
+if(typeof pluralTitles!=='undefined')window.pluralTitles=pluralTitles;
+if(typeof COLL_MONTHS!=='undefined')window.COLL_MONTHS=COLL_MONTHS;
+if(typeof fmtMade!=='undefined')window.fmtMade=fmtMade;
+if(typeof collPosterFor!=='undefined')window.collPosterFor=collPosterFor;
+if(typeof sdbManga!=='undefined')window.sdbManga=sdbManga;
+if(typeof collageN!=='undefined')window.collageN=collageN;
+if(typeof collageHTML!=='undefined')window.collageHTML=collageHTML;
+if(typeof COLL_HEART!=='undefined')window.COLL_HEART=COLL_HEART;
+if(typeof COLL_EYE!=='undefined')window.COLL_EYE=COLL_EYE;
+if(typeof COLL_LOCK!=='undefined')window.COLL_LOCK=COLL_LOCK;
+if(typeof fmtK!=='undefined')window.fmtK=fmtK;
+if(typeof collTags!=='undefined')window.collTags=collTags;
+if(typeof collVisChip!=='undefined')window.collVisChip=collVisChip;
+if(typeof collCardHTML!=='undefined')window.collCardHTML=collCardHTML;
+if(typeof KVCL!=='undefined')window.KVCL=KVCL;
+});
 </script>
 <div id="toasts" aria-live="polite"></div>
 
@@ -2472,6 +2507,7 @@ function collCardHTML(c){
 <div class="fdd hidden" id="fdd-sort" role="menu" aria-label="Сортировка"></div>
 
 <script>
+
 'use strict';
 /* ================================================================
    KUVION — каталог v1.3 · логика демо (инфраструктура v4)
@@ -2506,7 +2542,9 @@ const I={
 /* данные страницы — из единого слоя kuvion-data (DATA-ENTRY).
    Демо-данные правятся в scripts/kuvion-data/db.js, не здесь.
    Боевой API: KuvionData.api.collections().then(данные => { … }) — см. KVUION-DATA-блок. */
-const KUV=KuvionData.page('collections');
+/* KVUION-LIVE: данные страницы — живой API с демо-фолбэком */
+KuvionData.part(['collections'],function(KUV){
+
 const STATUS=KUV.status,TITLES=KUV.titles;
 /* ---------- тосты ---------- */
 function toast(msg){
@@ -2629,9 +2667,8 @@ function toggleDd(id,btn){
   if(willOpen){el.classList.remove('hidden');btn.setAttribute('aria-expanded','true');}
 }
 
-</script>
-<script src="/assets/kuvion-search.js"></script>
-<script>
+
+
 "use strict";
 /* ---------- превью-панель карточки ---------- */
 const pv=$('#preview');
@@ -3682,9 +3719,8 @@ function setUser(mode){
   $$('#userSeg button').forEach(b=>b.classList.toggle('is-on',b.dataset.user===mode));
 }
 
-</script>
-<script src="/assets/kuvion-auth.js"></script>
-<script>
+
+
 "use strict";
 /* ---------- подтверждение выхода ---------- */
 $('#logoutBtn').addEventListener('click',()=>{
@@ -3930,7 +3966,7 @@ document.addEventListener('click',e=>{
     /* манга в составе — на свою страницу */
     if(/-m$/.test(card.dataset.id)){location.href='/manga/?m='+encodeURIComponent(card.dataset.id.replace(/-m$/,''));return;}
     /* для «Атаки титанов» страница-макет уже готова — ведём на неё */
-    if(card.dataset.id==='aot'){location.href='/title/';return;}
+    if(card.dataset.id){location.href='/title/?id='+encodeURIComponent(card.dataset.id);return;}
     toast('Страница «'+card.dataset.title+'» — в разработке');
     return;
   }
@@ -3964,8 +4000,8 @@ document.addEventListener('keydown',e=>{
     toast('Страница «'+card.dataset.title+'» — в разработке');
   }
 });
-</script>
-<script>
+
+
 /* ---- reveal рядов: секции ниже первого экрана мягко всплывают при
    попадании в экран (один раз); видимое при загрузке не трогаем;
    после показа классы снимаются — финальная разметка чистая;
@@ -3998,6 +4034,117 @@ document.addEventListener('keydown',e=>{
     },60);
   }catch(e){}
 })();
+
+/* KVUION-LIVE: объявления этого блока нужны следующим частям,
+   kuvion-search.js и kuvion-auth.js — экспортируем в window */
+if(typeof STATUS!=='undefined')window.STATUS=STATUS;
+if(typeof toast!=='undefined')window.toast=toast;
+if(typeof safeOverlayClose!=='undefined')window.safeOverlayClose=safeOverlayClose;
+if(typeof safeOutsideClose!=='undefined')window.safeOutsideClose=safeOutsideClose;
+if(typeof ratingCls!=='undefined')window.ratingCls=ratingCls;
+if(typeof ratingColor!=='undefined')window.ratingColor=ratingColor;
+if(typeof CB_BOOK!=='undefined')window.CB_BOOK=CB_BOOK;
+if(typeof posterCard!=='undefined')window.posterCard=posterCard;
+if(typeof cardHover!=='undefined')window.cardHover=cardHover;
+if(typeof clearCardHover!=='undefined')window.clearCardHover=clearCardHover;
+if(typeof closeAllDd!=='undefined')window.closeAllDd=closeAllDd;
+if(typeof toggleDd!=='undefined')window.toggleDd=toggleDd;
+if(typeof pv!=='undefined')window.pv=pv;
+if(typeof PVD!=='undefined')window.PVD=PVD;
+if(typeof pvRunWave!=='undefined')window.pvRunWave=pvRunWave;
+if(typeof pvSetMedia!=='undefined')window.pvSetMedia=pvSetMedia;
+if(typeof pvFill!=='undefined')window.pvFill=pvFill;
+if(typeof showPreview!=='undefined')window.showPreview=showPreview;
+if(typeof hidePreview!=='undefined')window.hidePreview=hidePreview;
+if(typeof schedulePvHide!=='undefined')window.schedulePvHide=schedulePvHide;
+if(typeof pvStep!=='undefined')window.pvStep=pvStep;
+if(typeof pvAutoStart!=='undefined')window.pvAutoStart=pvAutoStart;
+if(typeof VOL!=='undefined')window.VOL=VOL;
+if(typeof volEff!=='undefined')window.volEff=volEff;
+if(typeof volIcon!=='undefined')window.volIcon=volIcon;
+if(typeof volUI!=='undefined')window.volUI=volUI;
+if(typeof audioEnsure!=='undefined')window.audioEnsure=audioEnsure;
+if(typeof audioSync!=='undefined')window.audioSync=audioSync;
+if(typeof SM!=='undefined')window.SM=SM;
+if(typeof smEl!=='undefined')window.smEl=smEl;
+if(typeof DOT_COLOR!=='undefined')window.DOT_COLOR=DOT_COLOR;
+if(typeof buildStatusItems!=='undefined')window.buildStatusItems=buildStatusItems;
+if(typeof openStatusMenu!=='undefined')window.openStatusMenu=openStatusMenu;
+if(typeof closeStatusMenu!=='undefined')window.closeStatusMenu=closeStatusMenu;
+if(typeof syncCardStatus!=='undefined')window.syncCardStatus=syncCardStatus;
+if(typeof updatePvStatus!=='undefined')window.updatePvStatus=updatePvStatus;
+if(typeof CS!=='undefined')window.CS=CS;
+if(typeof SHARE_IC!=='undefined')window.SHARE_IC=SHARE_IC;
+if(typeof EDIT_IC!=='undefined')window.EDIT_IC=EDIT_IC;
+if(typeof renderCols!=='undefined')window.renderCols=renderCols;
+if(typeof cdCur!=='undefined')window.cdCur=cdCur;
+if(typeof CD_GRID_IC!=='undefined')window.CD_GRID_IC=CD_GRID_IC;
+if(typeof CD_HEART_O!=='undefined')window.CD_HEART_O=CD_HEART_O;
+if(typeof CMT_KEY!=='undefined')window.CMT_KEY=CMT_KEY;
+if(typeof CMT_NOW!=='undefined')window.CMT_NOW=CMT_NOW;
+if(typeof CMT_HEART!=='undefined')window.CMT_HEART=CMT_HEART;
+if(typeof CMT_EYEOFF!=='undefined')window.CMT_EYEOFF=CMT_EYEOFF;
+if(typeof CMT_CHEV!=='undefined')window.CMT_CHEV=CMT_CHEV;
+if(typeof CMT_TRASH!=='undefined')window.CMT_TRASH=CMT_TRASH;
+if(typeof CMT_ME!=='undefined')window.CMT_ME=CMT_ME;
+if(typeof CMT_DEMO!=='undefined')window.CMT_DEMO=CMT_DEMO;
+if(typeof cmtEsc!=='undefined')window.cmtEsc=cmtEsc;
+if(typeof cmtPl!=='undefined')window.cmtPl=cmtPl;
+if(typeof cmtWhen!=='undefined')window.cmtWhen=cmtWhen;
+if(typeof cmtAva!=='undefined')window.cmtAva=cmtAva;
+if(typeof cmtGrow!=='undefined')window.cmtGrow=cmtGrow;
+if(typeof CMT_ENG_CAST!=='undefined')window.CMT_ENG_CAST=CMT_ENG_CAST;
+if(typeof CMT_ENG_TEXTS!=='undefined')window.CMT_ENG_TEXTS=CMT_ENG_TEXTS;
+if(typeof cmtEngHash!=='undefined')window.cmtEngHash=cmtEngHash;
+if(typeof cmtEngage!=='undefined')window.cmtEngage=cmtEngage;
+if(typeof CMT_SORT!=='undefined')window.CMT_SORT=CMT_SORT;
+if(typeof CMT_RSHOW!=='undefined')window.CMT_RSHOW=CMT_RSHOW;
+if(typeof CMT_LIKED!=='undefined')window.CMT_LIKED=CMT_LIKED;
+if(typeof CMT_JUMP!=='undefined')window.CMT_JUMP=CMT_JUMP;
+if(typeof cmtStoreLoad!=='undefined')window.cmtStoreLoad=cmtStoreLoad;
+if(typeof cmtStoreMine!=='undefined')window.cmtStoreMine=cmtStoreMine;
+if(typeof cmtInitFor!=='undefined')window.cmtInitFor=cmtInitFor;
+if(typeof cmtModel!=='undefined')window.cmtModel=cmtModel;
+if(typeof cmtBody!=='undefined')window.cmtBody=cmtBody;
+if(typeof cmtRenderReplies!=='undefined')window.cmtRenderReplies=cmtRenderReplies;
+if(typeof cmtRender!=='undefined')window.cmtRender=cmtRender;
+if(typeof cmtPost!=='undefined')window.cmtPost=cmtPost;
+if(typeof cmtDelete!=='undefined')window.cmtDelete=cmtDelete;
+if(typeof cmtGo!=='undefined')window.cmtGo=cmtGo;
+if(typeof cmtOpenReply!=='undefined')window.cmtOpenReply=cmtOpenReply;
+if(typeof cmtCloseReply!=='undefined')window.cmtCloseReply=cmtCloseReply;
+if(typeof cmtGlide!=='undefined')window.cmtGlide=cmtGlide;
+if(typeof openColl!=='undefined')window.openColl=openColl;
+if(typeof colsScrollY!=='undefined')window.colsScrollY=colsScrollY;
+if(typeof closeColl!=='undefined')window.closeColl=closeColl;
+if(typeof copyCollLink!=='undefined')window.copyCollLink=copyCollLink;
+if(typeof fallbackCollCopy!=='undefined')window.fallbackCollCopy=fallbackCollCopy;
+if(typeof deleteColl!=='undefined')window.deleteColl=deleteColl;
+if(typeof segGlide!=='undefined')window.segGlide=segGlide;
+if(typeof colBar!=='undefined')window.colBar=colBar;
+if(typeof colStuck!=='undefined')window.colStuck=colStuck;
+if(typeof randomTitle!=='undefined')window.randomTitle=randomTitle;
+if(typeof initCols!=='undefined')window.initCols=initCols;
+if(typeof setUser!=='undefined')window.setUser=setUser;
+if(typeof NT_KEY!=='undefined')window.NT_KEY=NT_KEY;
+if(typeof NT_IC!=='undefined')window.NT_IC=NT_IC;
+if(typeof NT_THUMB!=='undefined')window.NT_THUMB=NT_THUMB;
+if(typeof NT_DEMO!=='undefined')window.NT_DEMO=NT_DEMO;
+if(typeof ntMine!=='undefined')window.ntMine=ntMine;
+if(typeof NT_READ!=='undefined')window.NT_READ=NT_READ;
+if(typeof ntSave!=='undefined')window.ntSave=ntSave;
+if(typeof ntList!=='undefined')window.ntList=ntList;
+if(typeof ntWhen!=='undefined')window.ntWhen=ntWhen;
+if(typeof ntItemHTML!=='undefined')window.ntItemHTML=ntItemHTML;
+if(typeof ntRender!=='undefined')window.ntRender=ntRender;
+if(typeof openDrawer!=='undefined')window.openDrawer=openDrawer;
+if(typeof closeDrawer!=='undefined')window.closeDrawer=closeDrawer;
+if(typeof KUV!=='undefined')window.KUV=KUV;
+KuvionData.loadAssets(['/assets/kuvion-search.js','/assets/kuvion-auth.js']);
+});
+</script>
+<script>/* KVUION-LIVE: грузим пространства и запускаем части страницы */
+KuvionData.start(['colls','collections']);
 </script>
 </body>
 </html>

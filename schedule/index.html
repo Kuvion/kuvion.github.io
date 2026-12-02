@@ -1284,6 +1284,7 @@ if(__cs==='s'||__cs==='l'){
 <script src="/assets/kuvion-data.js"></script>
 
 <script>
+
 'use strict';
 /* ================================================================
    KUVION — расписание v1 · логика демо (инфраструктура v4)
@@ -1318,7 +1319,9 @@ const I={
 /* данные страницы — из единого слоя kuvion-data (DATA-ENTRY).
    Демо-данные правятся в scripts/kuvion-data/db.js, не здесь.
    Боевой API: KuvionData.api.schedule().then(данные => { … }) — см. KVUION-DATA-блок. */
-const KUV=KuvionData.page('schedule');
+/* KVUION-LIVE: данные страницы — живой API с демо-фолбэком */
+KuvionData.part(['schedule'],function(KUV){
+
 const STATUS=KUV.status,TITLES=KUV.titles;
 /* ---------- тосты ---------- */
 function toast(msg){
@@ -1439,9 +1442,8 @@ function toggleDd(id,btn){
   if(willOpen){el.classList.remove('hidden');btn.setAttribute('aria-expanded','true');}
 }
 
-</script>
-<script src="/assets/kuvion-search.js"></script>
-<script>
+
+
 "use strict";
 /* ---------- превью-панель карточки ---------- */
 const pv=$('#preview');
@@ -1777,7 +1779,7 @@ const WD=['Понедельник','Вторник','Среда','Четверг
 const WD_SHORT=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
 const MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 /* wd: 0 = понедельник … 6 = воскресенье */
-const SCHED=[
+const SCHED=(KUV.grid&&KUV.grid.length)?KUV.grid.flatMap(g=>(g.items||[]).map(it=>({id:it.t.id,wd:g.wd,time:it.time,ep:it.ep,fin:it.fin}))):[
   {id:'solo',       wd:1, time:'22:30', ep:25},
   {id:'dandadan',   wd:2, time:'23:00', ep:36},
   {id:'rezero',     wd:2,                ep:50},   /* время источник пока не отдаёт — только дата */
@@ -1905,7 +1907,7 @@ $('#schDay').addEventListener('click',e=>{
   if(e.target.closest('button'))return;
   const row=e.target.closest('.rw');
   if(!row)return;
-  if(row.dataset.id==='aot'){location.href='/title/';return;}
+  if(row.dataset.id){location.href='/title/?id='+encodeURIComponent(row.dataset.id);return;}
   toast('Страница тайтла — в разработке (демо-макет)');
 });
 
@@ -1936,9 +1938,8 @@ function setUser(mode){
   $$('#userSeg button').forEach(b=>b.classList.toggle('is-on',b.dataset.user===mode));
 }
 
-</script>
-<script src="/assets/kuvion-auth.js"></script>
-<script>
+
+
 "use strict";
 /* ---------- подтверждение выхода ---------- */
 $('#logoutBtn').addEventListener('click',()=>{
@@ -2176,7 +2177,7 @@ document.addEventListener('click',e=>{
   if(card){
     hidePreview();
     /* для «Атаки титанов» страница-макет уже готова — ведём на неё */
-    if(card.dataset.id==='aot'){location.href='/title/';return;}
+    if(card.dataset.id){location.href='/title/?id='+encodeURIComponent(card.dataset.id);return;}
     toast('Страница «'+card.dataset.title+'» — в разработке');
     return;
   }
@@ -2206,8 +2207,8 @@ document.addEventListener('keydown',e=>{
   const card=e.target.closest?.('.poster-card,.cw-card');
   if(card){toast('Страница «'+card.dataset.title+'» — в разработке');}
 });
-</script>
-<script>
+
+
 /* ---- reveal рядов: секции ниже первого экрана мягко всплывают при
    попадании в экран (один раз); видимое при загрузке не трогаем;
    после показа классы снимаются — финальная разметка чистая;
@@ -2240,6 +2241,83 @@ document.addEventListener('keydown',e=>{
     },60);
   }catch(e){}
 })();
+
+/* KVUION-LIVE: объявления этого блока нужны следующим частям,
+   kuvion-search.js и kuvion-auth.js — экспортируем в window */
+if(typeof STATUS!=='undefined')window.STATUS=STATUS;
+if(typeof toast!=='undefined')window.toast=toast;
+if(typeof safeOverlayClose!=='undefined')window.safeOverlayClose=safeOverlayClose;
+if(typeof safeOutsideClose!=='undefined')window.safeOutsideClose=safeOutsideClose;
+if(typeof ratingCls!=='undefined')window.ratingCls=ratingCls;
+if(typeof ratingColor!=='undefined')window.ratingColor=ratingColor;
+if(typeof posterCard!=='undefined')window.posterCard=posterCard;
+if(typeof cardHover!=='undefined')window.cardHover=cardHover;
+if(typeof clearCardHover!=='undefined')window.clearCardHover=clearCardHover;
+if(typeof closeAllDd!=='undefined')window.closeAllDd=closeAllDd;
+if(typeof toggleDd!=='undefined')window.toggleDd=toggleDd;
+if(typeof pv!=='undefined')window.pv=pv;
+if(typeof PVD!=='undefined')window.PVD=PVD;
+if(typeof pvRunWave!=='undefined')window.pvRunWave=pvRunWave;
+if(typeof pvSetMedia!=='undefined')window.pvSetMedia=pvSetMedia;
+if(typeof pvFill!=='undefined')window.pvFill=pvFill;
+if(typeof showPreview!=='undefined')window.showPreview=showPreview;
+if(typeof hidePreview!=='undefined')window.hidePreview=hidePreview;
+if(typeof schedulePvHide!=='undefined')window.schedulePvHide=schedulePvHide;
+if(typeof pvStep!=='undefined')window.pvStep=pvStep;
+if(typeof pvAutoStart!=='undefined')window.pvAutoStart=pvAutoStart;
+if(typeof VOL!=='undefined')window.VOL=VOL;
+if(typeof volEff!=='undefined')window.volEff=volEff;
+if(typeof volIcon!=='undefined')window.volIcon=volIcon;
+if(typeof volUI!=='undefined')window.volUI=volUI;
+if(typeof audioEnsure!=='undefined')window.audioEnsure=audioEnsure;
+if(typeof audioSync!=='undefined')window.audioSync=audioSync;
+if(typeof SM!=='undefined')window.SM=SM;
+if(typeof smEl!=='undefined')window.smEl=smEl;
+if(typeof DOT_COLOR!=='undefined')window.DOT_COLOR=DOT_COLOR;
+if(typeof buildStatusItems!=='undefined')window.buildStatusItems=buildStatusItems;
+if(typeof openStatusMenu!=='undefined')window.openStatusMenu=openStatusMenu;
+if(typeof closeStatusMenu!=='undefined')window.closeStatusMenu=closeStatusMenu;
+if(typeof syncCardStatus!=='undefined')window.syncCardStatus=syncCardStatus;
+if(typeof updatePvStatus!=='undefined')window.updatePvStatus=updatePvStatus;
+if(typeof WD!=='undefined')window.WD=WD;
+if(typeof WD_SHORT!=='undefined')window.WD_SHORT=WD_SHORT;
+if(typeof MON!=='undefined')window.MON=MON;
+if(typeof SCHED!=='undefined')window.SCHED=SCHED;
+if(typeof byPop!=='undefined')window.byPop=byPop;
+if(typeof pluralD!=='undefined')window.pluralD=pluralD;
+if(typeof schState!=='undefined')window.schState=schState;
+if(typeof startOfDay!=='undefined')window.startOfDay=startOfDay;
+if(typeof schedOf!=='undefined')window.schedOf=schedOf;
+if(typeof schMonday!=='undefined')window.schMonday=schMonday;
+if(typeof schToday!=='undefined')window.schToday=schToday;
+if(typeof relLabel!=='undefined')window.relLabel=relLabel;
+if(typeof renderWeek!=='undefined')window.renderWeek=renderWeek;
+if(typeof renderDay!=='undefined')window.renderDay=renderDay;
+if(typeof renderSchedule!=='undefined')window.renderSchedule=renderSchedule;
+if(typeof swBar!=='undefined')window.swBar=swBar;
+if(typeof swStuck!=='undefined')window.swStuck=swStuck;
+if(typeof swRow!=='undefined')window.swRow=swRow;
+if(typeof swFade!=='undefined')window.swFade=swFade;
+if(typeof setUser!=='undefined')window.setUser=setUser;
+if(typeof NT_KEY!=='undefined')window.NT_KEY=NT_KEY;
+if(typeof NT_IC!=='undefined')window.NT_IC=NT_IC;
+if(typeof NT_THUMB!=='undefined')window.NT_THUMB=NT_THUMB;
+if(typeof NT_DEMO!=='undefined')window.NT_DEMO=NT_DEMO;
+if(typeof ntMine!=='undefined')window.ntMine=ntMine;
+if(typeof NT_READ!=='undefined')window.NT_READ=NT_READ;
+if(typeof ntSave!=='undefined')window.ntSave=ntSave;
+if(typeof ntList!=='undefined')window.ntList=ntList;
+if(typeof ntWhen!=='undefined')window.ntWhen=ntWhen;
+if(typeof ntItemHTML!=='undefined')window.ntItemHTML=ntItemHTML;
+if(typeof ntRender!=='undefined')window.ntRender=ntRender;
+if(typeof openDrawer!=='undefined')window.openDrawer=openDrawer;
+if(typeof closeDrawer!=='undefined')window.closeDrawer=closeDrawer;
+if(typeof KUV!=='undefined')window.KUV=KUV;
+KuvionData.loadAssets(['/assets/kuvion-search.js','/assets/kuvion-auth.js']);
+});
+</script>
+<script>/* KVUION-LIVE: грузим пространства и запускаем части страницы */
+KuvionData.start(['schedule']);
 </script>
 </body>
 </html>
