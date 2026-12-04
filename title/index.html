@@ -3649,6 +3649,11 @@ function audioEnsure(){
   VOL.master=master;
 }
 function audioSync(){
+  /* живое видео: громкость у него самого, демо-синтезатор не гудит */
+  if(LIVE_VID){
+    try{LIVE_VID.muted=VOL.muted;LIVE_VID.volume=VOL.level;}catch(_){}
+    return;
+  }
   const media=$('#pvMedia');
   const pvActive=pv.classList.contains('show')
     &&media.classList.contains('is-trailer')
@@ -3844,6 +3849,12 @@ function updatePvStatus(t){
    «Смотреть»/«Трейлер» в hero скроллят сюда и запускают демо-фрагмент
    (с 78%, как в «вы остановились») или трейлер. */
 const PL={playing:false,trailer:false,t:0,dur:1440,idleT:0,tick:0};
+/* LIVE_VID — живой <video> (Anilibria HLS) под управлением нашего плеера:
+   когда он есть, демо-симуляция времени/звука отключается, а кнопки,
+   полоса перемотки и громкость управляют самим элементом (KVUION-LIVE). */
+var LIVE_VID=null;
+var LIVE_Q='';            /* качество живого потока: fhd|hd|sd */
+var LIVE_QUALITY_FN=null; /* хук меню качества в живом режиме (ставит KVUION-LIVE) */
 const PLQ={cur:'1080p',items:['Авто','2160p','1080p','720p','480p']};
 const PLS={cur:'Выкл',items:['Выкл','Русские','English']};
 const stage=$('#playerStage');
@@ -3874,7 +3885,18 @@ function plSetPlaying(on){
   else{clearTimeout(PL.idleT);stage.classList.add('is-idle');}   /* на паузе панель видна всегда */
   audioSync();
 }
-function plToggle(){plSetPlaying(!PL.playing);}
+function plToggle(){
+  /* живой поток: play/пауза у самого <video>, состояние придёт событием */
+  if(LIVE_VID){
+    try{LIVE_VID.paused?LIVE_VID.play().catch(function(){}):LIVE_VID.pause();}catch(_){}
+    return;
+  }
+  plSetPlaying(!PL.playing);
+}
+/* перенос позиции в живое видео после перемотки нашими контролами */
+function liveSeekSync(){
+  if(LIVE_VID){try{LIVE_VID.currentTime=PL.t;}catch(_){}}
+}
 /* ---------- источники-плееры ----------
    Реестр всех известных плееров; в списке у тайтла — все, но
    недоступные (тайтла нет) стоят внизу приглушёнными. native —
@@ -3886,8 +3908,9 @@ function plToggle(){plSetPlaying(!PL.playing);}
    всё. Если источника нет у тайтла, приоритет дефолта:
    Alloha → Kodik → любой доступный. */
 const SRC_ALL=[
-  {id:'alloha',name:'Alloha',native:true,fallback:true,hue:'#22D3EE'},
-  {id:'kodik',name:'Kodik',native:true,fallback:true,hue:'#818CF8'},
+  {id:'alloha',name:'Alloha',native:false,fallback:false,hue:'#22D3EE',cap:{seasons:true,eps:true,voice:true}},
+  {id:'kodik',name:'Kodik',native:false,fallback:false,hue:'#818CF8',cap:{seasons:true,eps:true,voice:true}},
+  {id:'kinobox',name:'Kinobox',native:false,hue:'#F472B6',cap:{seasons:false,eps:false,voice:false}},
   {id:'anilibria',name:'Anilibria',native:true,hls:true},
   {id:'veoveo',name:'VeoVeo',native:false,hue:'#2DD4BF',cap:{seasons:false,eps:false,voice:false}},
   {id:'turbo',name:'Turbo',native:false,hue:'#F87171'},
@@ -3925,9 +3948,9 @@ const SRC_SEASONS={
 };
 /* демо «Лаборатории»: полный набор / нет Alloha / только внешние */
 const SRC_POOLS={
-  full:['alloha','kodik','anilibria','veoveo','collaps','videoseed'],
-  noalloha:['kodik','anilibria','veoveo','collaps','videoseed'],
-  iframe:['veoveo','collaps','videoseed'],
+  full:['alloha','kodik','kinobox','anilibria','veoveo','collaps','videoseed'],
+  noalloha:['kodik','kinobox','anilibria','veoveo','collaps','videoseed'],
+  iframe:['kinobox','veoveo','collaps','videoseed'],
 };
 let srcPool=SRC_POOLS.full;
 /* фолбэк-режим (демо в «Лаборатории»): наш метод сбора потока
@@ -4303,15 +4326,15 @@ stage.addEventListener('dblclick',e=>{
 stage.addEventListener('keydown',e=>{
   if(stage.classList.contains('is-embed'))return;   /* внешний плеер: клавиатура у него */
   if(e.key===' '||e.key.toLowerCase()==='k'){e.preventDefault();plToggle();}
-  else if(e.key==='ArrowRight'){PL.t=Math.min(PL.dur,PL.t+5);plPaint();}
-  else if(e.key==='ArrowLeft'){PL.t=Math.max(0,PL.t-5);plPaint();}
+  else if(e.key==='ArrowRight'){PL.t=Math.min(PL.dur,PL.t+5);liveSeekSync();plPaint();}
+  else if(e.key==='ArrowLeft'){PL.t=Math.max(0,PL.t-5);liveSeekSync();plPaint();}
   else if(e.key.toLowerCase()==='m'){VOL.muted=!VOL.muted;volUI();audioSync();}
   else if(e.key.toLowerCase()==='f'){plFullToggle();}
   else if(e.key.toLowerCase()==='n'){nextEpisode();}
 });
-/* тикер демо-времени */
+/* тикер демо-времени (живое видео считает время само — timeupdate) */
 PL.tick=setInterval(()=>{
-  if(!PL.playing)return;
+  if(!PL.playing||LIVE_VID)return;
   PL.t+=.25;
   if(PL.t>=PL.dur){PL.t=PL.dur;plSetPlaying(false);}
   plPaint();
@@ -4323,7 +4346,7 @@ PL.tick=setInterval(()=>{
   const setFromX=x=>{
     const r=seek.getBoundingClientRect();
     const frac=Math.min(1,Math.max(0,(x-r.left)/r.width));
-    PL.t=frac*PL.dur;plPaint();
+    PL.t=frac*PL.dur;liveSeekSync();plPaint();
   };
   seek.addEventListener('pointerdown',e=>{
     drag=true;seek.classList.add('dragging');
@@ -4395,7 +4418,8 @@ $('#plPop').addEventListener('click',e=>{
   const v=it.dataset.v,kind=$('#plPop').dataset.kind;
   if(kind==='q'){
     PLQ.cur=v;$('#plQ').textContent=v;
-    toast(v==='2160p'?'Качество: 2160p — с подпиской Kuvion+ (демо)':'Качество: '+v+' (демо)');
+    if(typeof LIVE_QUALITY_FN==='function')LIVE_QUALITY_FN(v);
+    else toast(v==='2160p'?'Качество: 2160p — с подпиской Kuvion+ (демо)':'Качество: '+v+' (демо)');
   }else{
     PLS.cur=v;
     toast(v==='Выкл'?'Субтитры выключены (демо)':'Субтитры: '+v+' (демо)');
@@ -5564,8 +5588,11 @@ document.addEventListener('keydown',e=>{
    В live-режиме плеер перестаёт быть демо-макетом:
    • список источников — GET /api/v1/titles/{id}/players (без входа);
    • ссылка на поток — POST /api/v1/players/resolve;
-   • kind=iframe (Kodik и внешние) — настоящий <iframe> на сцене;
-   • kind=hls (Anilibria) — свой <video> + hls.js (нативные контролы);
+   • правило владельца: ВСЕ плееры — внешний iframe (kind=iframe),
+     и Kinobox (kind=kinobox — грузит kinobox.js и ищет по ID
+     Кинопоиска), и ТОЛЬКО Anilibria (kind=hls) играет в собственном
+     плеере сайта: <video> без браузерных контролов + hls.js,
+     управляют наши полоса/кнопки/громкость (мост LIVE_VID);
    • трейлер — если у тайтла есть tp.trailer (YouTube) — настоящий,
      если нет — кнопка «Трейлер» и фейковая миниатюра скрываются;
    • превью карточек берёт wideList с бэкенда (не wide2..4).
@@ -5589,6 +5616,7 @@ document.addEventListener('keydown',e=>{
   var liveHasEps=false;
   var liveHlsInst=null;
   var liveLoadedScripts={};
+  var liveSeekPct=null;     /* восстановить позицию после смены качества */
 
   /* демо-версии — пока источники не получены, плеер работает как макет */
   var vwApplyDemo=vwApply,plStartDemo=plStart,nextEpisodeDemo=nextEpisode,
@@ -5596,6 +5624,8 @@ document.addEventListener('keydown',e=>{
       plLoadSwapDemo=plLoadSwap,pvFillDemo=pvFill;
 
   function liveClearStage(){
+    LIVE_VID=null;
+    liveSeekPct=null;
     var f=stage.querySelector('.pl-live-iframe');
     if(f)f.remove();
     var v=stage.querySelector('.pl-live-video');
@@ -5629,19 +5659,56 @@ document.addEventListener('keydown',e=>{
     document.head.appendChild(s);
   }
 
-  function livePlayVideo(url){
+  /* Anilibria (и прямые файлы): играем в СОБСТВЕННОМ плеере сайта —
+     <video> без браузерных контролов; наша панель (кнопка, полоса,
+     время, громкость, качество, фуллскрин) управляет им через LIVE_VID */
+  function liveNativeVideo(url){
     liveClearStage();
     var v=document.createElement('video');
     v.className='pl-live-video';
-    v.controls=true;
     v.playsInline=true;
     v.setAttribute('playsinline','');
+    v.preload='auto';
     stage.appendChild(v);
-    stage.classList.add('is-embed','is-live-hls');
+    /* is-embed НЕ добавляем: наша панель остаётся на сцене */
+    stage.classList.add('is-live-hls');
+    LIVE_VID=v;
+    /* звук — общий слайдер плеера; стартуем со звуком, если браузер
+       запретит автоплей — перезапустимся без звука (как YouTube) */
+    VOL.muted=false;
+    try{v.volume=VOL.level;v.muted=false;}catch(_){ }
+    volUI();
+    PL.dur=0;PL.t=0;plPaint();plSetPlaying(false);
+    v.addEventListener('loadedmetadata',function(){
+      if(isFinite(v.duration)&&v.duration>0){
+        PL.dur=v.duration;plPaint();
+        /* позиция после смены качества/источника */
+        if(liveSeekPct!=null){
+          try{v.currentTime=liveSeekPct*v.duration;}catch(_){ }
+          liveSeekPct=null;
+        }
+      }
+    });
+    v.addEventListener('timeupdate',function(){PL.t=v.currentTime||0;plPaint();});
+    v.addEventListener('play',function(){plSetPlaying(true);});
+    v.addEventListener('pause',function(){plSetPlaying(false);});
+    v.addEventListener('ended',function(){
+      plSetPlaying(false);
+      PL.t=PL.dur;plPaint();
+      /* автопереход к следующей серии — как в старой версии */
+      if(liveAutoplay&&liveHasEps&&!PL.trailer)nextEpisode();
+    });
+    v.addEventListener('error',function(){
+      if(liveHlsInst)return;
+      toast('Поток недоступен — попробуйте другой источник');
+    });
     var tryPlay=function(){
       if(!liveAutoplay)return;
       var p=v.play();
-      if(p&&p.catch)p.catch(function(){v.muted=true;var q=v.play();if(q&&q.catch)q.catch(function(){});});
+      if(p&&p.catch)p.catch(function(){
+        v.muted=true;VOL.muted=true;volUI();
+        var q=v.play();if(q&&q.catch)q.catch(function(){});
+      });
     };
     if(/\.m3u8(\?|#|$)/i.test(url)&&!v.canPlayType('application/vnd.apple.mpegurl')){
       liveLoadScript([
@@ -5661,6 +5728,44 @@ document.addEventListener('keydown',e=>{
       v.src=url;
       tryPlay();
     }
+  }
+
+  /* Kinobox: скрипт kinobox.js ищет балансировщики по ID Кинопоиска
+     (то же, что в старой версии: window.kinobox + search.kinopoisk) */
+  function liveKinobox(kpId){
+    liveClearStage();
+    var d=document.createElement('div');
+    d.className='pl-live-iframe';
+    d.id='kinobox-root';
+    stage.appendChild(d);
+    stage.classList.add('is-embed','is-live-embed');
+    var boot=function(){
+      if(!window.kinobox){toast('Kinobox не загрузился');return;}
+      try{
+        window.kinobox('#kinobox-root',{
+          baseUrl:'https://fbphdplay.top/',
+          search:{kinopoisk:kpId}
+        });
+      }catch(_){toast('Ошибка Kinobox');}
+    };
+    if(window.kinobox){boot();return;}
+    var s=document.getElementById('kinobox-script');
+    if(s){
+      /* скрипт уже грузится — ждём появления window.kinobox */
+      var t0=Date.now();
+      (function wait(){
+        if(window.kinobox){boot();return;}
+        if(Date.now()-t0>15000){toast('Таймаут загрузки Kinobox');return;}
+        setTimeout(wait,200);
+      })();
+      return;
+    }
+    s=document.createElement('script');
+    s.id='kinobox-script';
+    s.src='https://fbphdplay.top/kinobox.js';
+    s.onload=function(){liveLoadedScripts['kinobox']=1;boot();};
+    s.onerror=function(){toast('Не удалось загрузить Kinobox');};
+    document.head.appendChild(s);
   }
 
   /* трейлер: настоящий, если у тайтла есть ссылка (YouTube/видео) */
@@ -5717,18 +5822,45 @@ document.addEventListener('keydown',e=>{
       source:src.id,
       season:liveHasEps?VW.season:null,
       episode:liveHasEps?VW.ep:null,
-      voice:(src.caps&&src.caps.voice&&VW.voice)?VW.voice:null
+      voice:(src.caps&&src.caps.voice&&VW.voice)?VW.voice:null,
+      quality:LIVE_Q||null
     }).then(function(r){
       stage.classList.remove('is-loading');
       if(!r||!r.url){toast('У источника «'+src.name+'» пока нет потока');return;}
-      if(r.kind==='hls')livePlayVideo(r.url);
-      else liveEmbedIframe(r.url);
+      if(r.kind==='hls'){
+        /* свой плеер: меню качества реально переключает поток */
+        PLQ.items=['Авто','1080p','720p','480p'];
+        PLQ.cur=({'fhd':'1080p','hd':'720p','sd':'480p'})[LIVE_Q||'hd']||'720p';
+        $('#plQ').textContent=PLQ.cur;
+        liveNativeVideo(r.url);
+      }else{
+        /* внешний iframe / kinobox — качество и озвучки у них свои */
+        PLQ.items=['Авто','2160p','1080p','720p','480p'];
+        PLQ.cur='Авто';
+        $('#plQ').textContent=PLQ.cur;
+        if(r.kind==='kinobox'&&r.kinopoisk_id)liveKinobox(r.kinopoisk_id);
+        else liveEmbedIframe(r.url);
+      }
     }).catch(function(e){
       stage.classList.remove('is-loading');
       liveClearStage();
       toast('«'+src.name+'»: '+(e&&e.message?e.message:'поток недоступен'));
     });
   }
+
+  /* выбор качества в живом режиме: реально работает у Anilibria (HLS),
+     у внешних iframe качество переключает сам плеер источника */
+  LIVE_QUALITY_FN=function(v){
+    if(!LIVE_VID){
+      toast('Качество переключает сам плеер источника');
+      return;
+    }
+    var q={'Авто':'hd','1080p':'fhd','720p':'hd','480p':'sd'}[v]||'hd';
+    if(q===LIVE_Q)return;
+    LIVE_Q=q;
+    liveSeekPct=PL.dur?PL.t/PL.dur:0;   /* вернём позицию после пересбора */
+    liveApply();
+  };
 
   /* подменяем демо-пайплайн: все переключатели сходятся в vwApply */
   vwApply=function(resume){
@@ -5749,7 +5881,7 @@ document.addEventListener('keydown',e=>{
       $('#plSrcChip').classList.add('hidden');
       $('#plNext').classList.add('hidden');
       PL.dur=0;PL.t=0;plPaint();
-      if(/\.(mp4|webm)(\?|#|$)/i.test(liveTrailer))livePlayVideo(liveTrailer);
+      if(/\.(mp4|webm)(\?|#|$)/i.test(liveTrailer))liveNativeVideo(liveTrailer);
       else liveEmbedIframe(liveTrailer);
       return;
     }
