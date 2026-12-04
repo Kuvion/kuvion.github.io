@@ -1014,7 +1014,7 @@ if(__cs==='s'||__cs==='l'){
         <div style="position:relative" id="userArea">
           <button class="icobtn" id="bellBtn" aria-label="Уведомления" aria-expanded="false">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-            <span class="bell-badge" id="bellBadge">2</span>
+            <span class="bell-badge" id="bellBadge"></span>
           </button>
 
           <div class="dd bell-dd dd-right hidden" id="bellDd" role="menu">
@@ -1032,14 +1032,14 @@ if(__cs==='s'||__cs==='l'){
         <!-- Аватар: клик открывает меню (как на YouTube) -->
         <div style="position:relative" id="avatarWrap">
           <button class="avatar-btn" id="avatarBtn" aria-label="Аккаунт" aria-expanded="false">
-            <span class="avatar-core" id="avatarCore">D</span>
+            <span class="avatar-core" id="avatarCore"></span>
           </button>
 
           <div class="dd acct-dd dd-right hidden" id="acctDd" role="menu">
             <div class="acct-head">
-              <span class="avatar-core" id="avatarCoreMenu">D</span>
+              <span class="avatar-core" id="avatarCoreMenu"></span>
               <div style="min-width:0">
-                <p class="acct-name">danil</p>
+                <p class="acct-name"></p>
                 <p class="acct-handle"><span class="acct-dot"></span>в сети</p>
               </div>
             </div>
@@ -1175,7 +1175,7 @@ if(__cs==='s'||__cs==='l'){
   </div>
   <div class="footer-bottom">
     <span>© 2026 Kuvion</span>
-    <span class="footer-version">Демо-прототип интерфейса</span>
+    <span class="footer-version">Kuvion</span>
   </div>
 </footer>
 
@@ -1301,7 +1301,7 @@ if(__cs==='s'||__cs==='l'){
       </div>
 
     </div>
-    <p class="auth-note">Демо-макет: подойдут любые email и пароль.</p>
+    <p class="auth-note">Вход через бэкенд Kuvion.</p>
   </div>
 </div>
 
@@ -1454,7 +1454,6 @@ if(__cs==='s'||__cs==='l'){
    ================================================================ */
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
-const CDN='https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/';
 
 /* ---------- иконки ---------- */
 const I={
@@ -1935,60 +1934,15 @@ function updatePvStatus(t){
    попадания в список, fav — избранное (живёт поверх статуса).
    В продакшене массив приходит с бэкенда и наполняется отметками
    с карточек каталога и страниц тайтлов. */
-const MYLIST=[
-  /* смотрю */
-  {id:'aot',       st:'watching', ep:18, of:25, score:9,  added:'2026-09-02', fav:true},
-  {id:'dandadan',  st:'watching', ep:7,  of:12, score:8,  added:'2026-10-21'},
-  {id:'kaiju',     st:'watching', ep:11, of:12,           added:'2026-10-28'},
-  {id:'severance', st:'watching', ep:15, of:19, score:9,  added:'2026-10-05', fav:true},
-  /* буду смотреть */
-  {id:'dune2',     st:'planned',  added:'2026-09-30', fav:true},
-  {id:'frieren',   st:'planned',  added:'2026-10-12'},
-  {id:'tlou',      st:'planned',  added:'2026-08-30'},
-  {id:'solo',      st:'planned',  added:'2026-10-19'},
-  {id:'hotd',      st:'planned',  added:'2026-06-28'},
-  /* просмотрено */
-  {id:'interstellar',st:'watched', ep:1,  of:1,  score:10, added:'2025-08-14', fav:true},
-  {id:'fmab',      st:'watched', ep:64, of:64, score:10, added:'2025-07-08'},
-  {id:'breaking',  st:'watched', ep:62, of:62, score:10, added:'2025-01-25'},
-  {id:'yourname',  st:'watched', ep:1,  of:1,  score:9,  added:'2025-10-18'},
-  {id:'darkknight',st:'watched', ep:1,  of:1,  score:9,  added:'2025-03-14'},
-  /* отложено */
-  {id:'monster',   st:'onhold', ep:24, of:74, score:8, added:'2025-07-25'},
-  {id:'dark',      st:'onhold', ep:9,  of:26,          added:'2025-06-19'},
-  /* брошено */
-  {id:'naruto',    st:'dropped', ep:120, of:220, score:6, added:'2025-02-14'},
-  {id:'squid',     st:'dropped', ep:3,  of:9,           added:'2025-09-05'},
-];
+/* список строится из карточек пространства mylist: бэкенд
+   уже пометил статус в каждой карточке (status) — демо-набора нет */
+const MYLIST=Object.keys(TITLES)
+  .map(function(id){const t=TITLES[id];return{id:id,st:t.status||null,score:t.score||0,added:t.added||null}})
+  .filter(e=>e.st);
 
 /* каталог манги для строк списка (выжимка из раздела «Манга»:
    постер, год, тип, число глав, жанры; в проде — один бэкенд) */
-const MGDATA={
-  'aot':{"title": "Атака титанов", "poster": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/79c6eeb6a0aa.jpg", "year": 2009, "type": "Манга", "chapters": 139, "genres": ["Экшен", "Драма", "Тёмное фэнтези"]},
-  'onepiece':{"title": "Ван Пис", "poster": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/306108982d99.jpg", "year": 1997, "type": "Манга", "chapters": 1128, "genres": ["Приключения", "Сёнэн", "Фэнтези"]},
-  'fmab':{"title": "Стальной алхимик", "poster": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/66da3352847d.jpg", "year": 2001, "type": "Манга", "chapters": 116, "genres": ["Экшен", "Фэнтези", "Драма"]},
-  'demonslayer':{"title": "Клинок, рассекающий демонов", "poster": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/0096bfaf4a86.jpeg", "year": 2016, "type": "Манга", "chapters": 205, "genres": ["Экшен", "Сёнэн", "Сверхъестественное"]},
-  'jjk':{"title": "Магическая битва", "poster": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/5b3078fa95b2.jpg", "year": 2018, "type": "Манга", "chapters": 271, "genres": ["Экшен", "Сверхъестественное", "Драма"]},
-  'deathnote':{"title": "Тетрадь смерти", "poster": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/8ae63b852f2c.jpg", "year": 2003, "type": "Манга", "chapters": 108, "genres": ["Триллер", "Драма", "Психологическое"]},
-  'berserk':{"title": "Берсерк", "poster": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/8822a7d2f6e1.jpg", "year": 1989, "type": "Манга", "chapters": 375, "genres": ["Экшен", "Тёмное фэнтези", "Драма"]},
-  'vagabond':{"title": "Странник", "poster": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/a749569c450e.jpeg", "year": 1998, "type": "Манга", "chapters": 327, "genres": ["Дзидайгэки", "Драма", "Экшен"]},
-  'csm':{"title": "Человек-бензопила", "poster": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/3781d6ec1d0b.jpg", "year": 2018, "type": "Манга", "chapters": 208, "genres": ["Экшен", "Комедия", "Хоррор"]},
-  'dandadan':{"title": "Дандадан", "poster": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/07580587b7e9.jpg", "year": 2021, "type": "Манга", "chapters": 185, "genres": ["Экшен", "Комедия", "Сверхъестественное"]},
-  'nausicaa':{"title": "Наусикая из Долины Ветров", "poster": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/76ff46aa0786.jpg", "year": 1982, "type": "Манга", "chapters": 59, "genres": ["Фантастика", "Драма", "Приключения"]},
-  'monster':{"title": "Монстр", "poster": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/a864f2ddb669.jpg", "year": 1994, "type": "Манга", "chapters": 162, "genres": ["Триллер", "Драма", "Детектив"]},
-  'cb20':{"title": "20th Century Boys", "poster": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/49380e77b905.jpg", "year": 1999, "type": "Манга", "chapters": 249, "genres": ["Триллер", "Детектив", "Фантастика"]},
-  'kaiju8':{"title": "Кайдзю № 8", "poster": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/ecc0afaea159.jpg", "year": 2020, "type": "Манга", "chapters": 112, "genres": ["Экшен", "Фантастика", "Сёнэн"]},
-  'tokyorev':{"title": "Токийские мстители", "poster": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/7dcd042641e8.jpg", "year": 2017, "type": "Манга", "chapters": 278, "genres": ["Экшен", "Драма", "Фантастика"]},
-  'fireforce':{"title": "Пламенная бригада пожарных", "poster": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/96f00771ad46.png", "year": 2015, "type": "Манга", "chapters": 304, "genres": ["Экшен", "Сёнэн", "Сверхъестественное"]},
-  'opm':{"title": "Ван-Панчмен", "poster": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/743806d9698b.jpeg", "year": 2012, "type": "Манга", "chapters": 248, "genres": ["Экшен", "Комедия", "Сверхъестественное"]},
-  'slamdunk':{"title": "Слэм-данк", "poster": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/7f8dc39f29e0.jpg", "year": 1990, "type": "Манга", "chapters": 276, "genres": ["Спорт", "Драма", "Комедия"]},
-  'solo':{"title": "Соло левеллинг", "poster": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/b2df6c694eb1.png", "year": 2018, "type": "Манхва", "chapters": 179, "genres": ["Экшен", "Фэнтези", "Сёнэн"]},
-  'tog':{"title": "Властелин башни", "poster": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/d9cf1f70604e.jpg", "year": 2010, "type": "Манхва", "chapters": 551, "genres": ["Фэнтези", "Экшен", "Мистика"]},
-  'lookism':{"title": "Внешность", "poster": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/5c243cc95e73.jpg", "year": 2017, "type": "Манхва", "chapters": 512, "genres": ["Драма", "Комедия", "Экшен"]},
-  'gohs':{"title": "Бог старшей школы", "poster": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/9053c28bceb0.jpg", "year": 2011, "type": "Манхва", "chapters": 568, "genres": ["Экшен", "Фэнтези", "Боевые искусства"]},
-  'noblesse':{"title": "Дворянство", "poster": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/249bb1e6158c.jpeg", "year": 2007, "type": "Манхва", "chapters": 544, "genres": ["Экшен", "Сверхъестественное", "Мистика"]},
-  'kingsavatar':{"title": "Повелитель", "poster": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/9e53743a5b13.jpg", "year": 2011, "type": "Маньхуа", "chapters": 640, "genres": ["Экшен", "Спорт", "Комедия"]},
-};
+const MGDATA={};   /* манга-справочник появится с бэкендом */
 const MG_ST={watching:'Читаю',planned:'Буду читать',watched:'Прочитано',onhold:'Отложено',dropped:'Бросил'};
 /* состояние чтения — общее хранилище раздела «Манга» */
 /* демо-дефолты — те же, что сеет раздел «Манга» (MG_DEFAULT):
@@ -2031,48 +1985,12 @@ const mgPluralCh=n=>{const a=n%10,b=n%100;return a===1&&b!==11?'глава':(a>=
 const CS_KEY='kuvion_collsaved_v1';
 function csList(){try{const a=JSON.parse(localStorage.getItem(CS_KEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&x.id):[]}catch(e){return[]}}
 function csRemove(id){try{localStorage.setItem(CS_KEY,JSON.stringify(csList().filter(x=>x.id!==id)))}catch(e){}}
-const COLL_POSTERS={
-  tlou:'078136c3e9d7.jpg',stranger:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/d7aa7aa98ff8.jpg',
-  hotd:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/28853c314411.jpg',squid:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/d69134429911.jpg',
-  dark:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/0d1c6d89dfa4.jpg',chernobyl:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/9eefa807d02a.jpg',
-  deathnote:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/dbae99da2de3.jpeg',psychopass:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/139d2fea5700.jpg',
-  interstellar:'85bb955e60e9.jpg',dune2:'d4500e7dac80.jpg',br2049:'71b996fefac1.jpg',
-  martian:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/9257150c70e5.jpg',walle:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/a4c63836c432.jpg',
-  inception:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/f77c053f518d.jpeg',aot:'9a35191d1d09.jpg',
-  fmab:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/0b4034f752c6.jpg',monster:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/bbf81394593e.jpg',
-  eva:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/18cd40b094d3.jpg',fireflies:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/4ce765f0c314.jpg',
-  rezero:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/d3687f77d518.jpg',matrix:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/55b87ebaa5b2.jpg',
-  darkknight:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/82a5f83fce15.jpg',pulp:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/b015d90fa0de.jpeg',
-  bebop:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/9f9b3348ec9e.jpg',yourname:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/0b6a6b5e4164.jpeg',
-  spirited:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/1bea669ab3af.jpg',howl:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/fab348fd8713.jpg',
-  mononoke:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/3ff66b83d9c0.jpg',coco:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/e18e3257cac8.jpg',
-  severance:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/b22e1179a791.jpg',breaking:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/895101998087.jpg',
-  oppenheimer:'a1fd704339d9.jpg',
-};
-const COLL_DEMO=[
-  {id:'c-horror',name:'Хоррор, от которого не отвести глаз',author:'kira',likes:341,made:'2026-08-14',
-   titles:['tlou','stranger','hotd','squid','dark','chernobyl','deathnote','psychopass']},
-  {id:'c-space',name:'Космос: тишина и бесконечность',author:'vega',likes:287,made:'2026-09-02',
-   titles:['interstellar','dune2','br2049','martian','walle','inception']},
-  {id:'c-punch',name:'Аниме, после которого нужно отойти',author:'tsuki',likes:412,made:'2026-07-19',
-   titles:['aot','fmab','monster','eva','deathnote','psychopass','fireflies','rezero']},
-  {id:'c-noir',name:'Неон, дождь и нуар',author:'mirror',likes:198,made:'2026-10-01',
-   titles:['br2049','matrix','darkknight','pulp','bebop','psychopass']},
-  {id:'c-cozy',name:'Тёплый вечер: кино для отдыха',author:'yuki',likes:265,made:'2026-09-25',
-   titles:['yourname','spirited','howl','mononoke','coco','walle']},
-  {id:'c-detective',name:'Детективы, где нельзя моргнуть',author:'coldcase',likes:176,made:'2026-10-11',
-   titles:['deathnote','monster','dark','severance','breaking','chernobyl']},
-];
+const COLL_POSTERS={};   /* постеры приходят в карточках */
+const COLL_DEMO=[];   /* публичные подборки — с бэкенда (пространство colls) */
 const mlCollPoster=id=>{
   if(id&&TITLES[id]&&TITLES[id].poster)return TITLES[id].poster;
-  /* остальное (в т.ч. манга с суффиксом -m) знает поисковый индекс */
-  if(id){
-    const s=typeof SDB!=='undefined'?SDB.find(x=>x.id===id):null;
-    if(s)return s.poster;
-  }
   const p=id?COLL_POSTERS[id]:null;
-  if(!p)return null;
-  return p.indexOf('http')===0?p:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/'+p;
+  return (typeof p==='string'&&p.indexOf('http')===0)?p:null;
 };
 const fmtKC=n=>{
   n=n||0;
@@ -2547,7 +2465,7 @@ safeOverlayClose($('#logoutModal'),()=>$('#logoutModal').classList.add('hidden')
 
 /* ---------- инициализация ---------- */
 renderMyList();
-setUser('user');
+setUser('guest');   /* сеанс восстановит kuvion-auth при живом входе */
 
 /* навигация по макетам: главная и меню */
 $('#mobHomeBtn').addEventListener('click',()=>{location.href='/';});
@@ -2583,80 +2501,20 @@ const NT_IC={
   plus:'<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9Z"/></svg>',
   sys:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
 };
-/* миниатюры серий — те же постеры, что в каталоге */
-const NT_THUMB={
-  aot:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/9a35191d1d09.jpg',
-  jjk:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/235414089ff8.jpg',
-  tlou:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/078136c3e9d7.jpg',
-  frieren:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/c458046a4f08.jpg',
-};
+/* миниатюры: уведомления бэкенда без постеров — thumb не используется */
+const NT_THUMB={};
 
 /* демо-набор: ts — сколько часов назад от якоря «сейчас»
    (5 ноября 2026, как у комментариев); read:1 — прочитанные
    при первом визите. Непрочитанных в свежем профиле три:
    серия, глава и Kuvion+; у серий — постер-миниатюра, у глав
    и служебных событий — цветная иконка */
-const NT_DEMO=[
-  {id:'n-ep-aot19',k:'ep',ts:2,
-   title:'Вышла новая серия',text:'«Атака титанов» — 4 сезон, серия 19',
-   thumb:NT_THUMB.aot,href:'/title/'},
-  {id:'n-ch-csm',k:'ch',ts:5,
-   title:'Вышла новая глава',text:'«Человек-бензопила» — глава 209',
-   href:'/manga/?m=csm'},
-  {id:'n-ep-jjk',k:'ep',ts:9,read:1,
-   title:'Вышла новая серия',text:'«Магическая битва» — 2 сезон, серия 11',
-   thumb:NT_THUMB.jjk,href:'/catalog/'},
-  {id:'n-sys-plus',k:'plus',ts:26,
-   title:'Kuvion+',text:'Ранний доступ к главам манги — на три дня раньше бесплатного релиза',
-   href:'/plus/'},
-  {id:'n-ep-tlou',k:'ep',ts:30,read:1,
-   title:'Вышла новая серия',text:'«Последние из нас» — 2 сезон, серия 3',
-   thumb:NT_THUMB.tlou,href:'/catalog/'},
-  {id:'n-ep-aot18',k:'ep',ts:50,read:1,
-   title:'Вышла новая серия',text:'«Атака титанов» — 4 сезон, серия 18',
-   thumb:NT_THUMB.aot,href:'/title/'},
-  {id:'n-sys-manga',k:'sys',ts:74,read:1,
-   title:'Манга уже на Kuvion',text:'Читайте любимые тайтлы в новой читалке — манга, манхва и маньхуа',
-   href:'/manga/'},
-  {id:'n-ch-op',k:'ch',ts:96,read:1,
-   title:'Вышла новая глава',text:'«Ван Пис» — глава 1129',
-   href:'/manga/?m=onepiece'},
-  {id:'n-ch-csm208',k:'ch',ts:120,read:1,
-   title:'Вышла новая глава',text:'«Человек-бензопила» — глава 208',
-   href:'/manga/?m=csm'},
-  {id:'n-sys-dune',k:'sys',ts:880,read:1,
-   title:'Новый тайтл в каталоге',text:'«Дюна: Часть вторая» — уже доступна к просмотру',
-   href:'/catalog/'},
-  {id:'n-ep-frieren',k:'ep',ts:900,read:1,
-   title:'Вышла новая серия',text:'«Провожающая в последний путь Фрирен» — 2 сезон, серия 12',
-   thumb:NT_THUMB.frieren,href:'/catalog/'},
-  {id:'n-sys-hi',k:'sys',ts:1400,read:1,
-   title:'Добро пожаловать в Kuvion',text:'Соберите первый список и оцените просмотренное — так заработают рекомендации',
-   href:'/profile/'},
-];
+/* Демо-уведомлений больше нет: лента приходит с бэкенда
+   /api/v1/users/me/notifications (нужен вход; гость видит пусто). */
+const NT_DEMO=[];
 
 /* живые события: ответ и лайк на самый свежий свой комментарий
    (появляются, только если вы уже писали на странице тайтла) */
-function ntMine(){
-  let arr=null;
-  try{arr=JSON.parse(localStorage.getItem('kuvion_tcomments_v1')||'null')}catch(e){}
-  if(!Array.isArray(arr)||!arr.length)return [];
-  /* цель — самый свежий корневой комментарий: на ответ никто
-     не «отвечает» (один уровень вложенности), уведомление о
-     ответе на ответ не соберётся */
-  const m=arr.find(x=>!x.parent)||arr[0];
-  const ntEsc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const cut=ntEsc(String(m.text||'').replace(/\s+/g,' ').trim().slice(0,54));
-  return [
-    {id:'n-reply-'+m.id,k:'reply',ts:3,
-     title:'Новый ответ',text:'kira ответил(а) на ваш комментарий «'+cut+'…»',
-     href:'/title/?cmt='+encodeURIComponent(m.id)},
-    {id:'n-like-'+m.id,k:'like',ts:8,
-     title:'Ваш комментарий оценили',text:'vega и ещё 3 человека поставили лайк комментарию «'+cut+'…»',
-     href:'/title/?cmt='+encodeURIComponent(m.id)},
-  ];
-}
-
 /* состояние: набор прочитанных id */
 let NT_READ=new Set(),NT_TOP=5;
 try{
@@ -2664,7 +2522,21 @@ try{
   if(s&&Array.isArray(s.read))s.read.forEach(id=>NT_READ.add(id));
 }catch(e){}
 function ntSave(){try{localStorage.setItem(NT_KEY,JSON.stringify({read:[...NT_READ]}))}catch(e){}}
-function ntList(){return ntMine().concat(NT_DEMO).sort((a,b)=>a.ts-b.ts)}
+var NT_API=[];        /* уведомления с бэкенда (нужен вход) */
+function ntList(){return NT_API}
+function ntHoursAgo(iso){
+  if(!iso)return 0;
+  return Math.max(0,Math.round((Date.now()-new Date(iso))/36e5));
+}
+function ntLoad(){
+  KuvionData.api.notifsList().then(function(r){
+    NT_API=(r&&r.items||[]).map(function(n){
+      return {id:n.id,k:n.kind||'info',title:n.title||'',text:n.body||'',
+              href:n.url||'#',read:!!n.isRead,ts:ntHoursAgo(n.createdAt)};
+    });
+    ntRender();
+  }).catch(function(){NT_API=[];ntRender();});
+}
 
 function ntWhen(h){
   const pl=(n,a,b,c)=>{const m=n%10,k=n%100;return m===1&&k!==11?a:(m>=2&&m<=4&&(k<10||k>=20)?b:c)};
@@ -2712,18 +2584,20 @@ function ntRender(){
 
 /* «Отметить прочитанными»: помним выбор между визитами */
 $('#bellClear').addEventListener('click',()=>{
-  ntList().forEach(n=>NT_READ.add(n.id));
-  ntSave();ntRender();
-  toast('Уведомления отмечены прочитанными');
+  KuvionData.api.notifsRead().then(function(){
+    ntLoad();
+    toast('Уведомления отмечены прочитанными');
+  }).catch(function(e){toast((e&&e.message)||'Не удалось')});
 });
 /* клик по уведомлению: помечаем прочитанным и уходим по ссылке */
 $('#bellList').addEventListener('click',e=>{
   const a=e.target.closest('.notif');
   if(!a)return;
-  NT_READ.add(a.dataset.id);
-  ntSave();
+  a.classList.add('is-read');
+  var dot=a.querySelector('.n-dot');if(dot)dot.remove();
 });
-ntRender();
+ntRender();      /* каркас; данные подгрузит ntLoad */
+ntLoad();         /* живая лента — гость видит пусто */
 
 /* вход: все кнопки-триггеры */
 $('#loginBtn').addEventListener('click',()=>openAuth('login'));
@@ -2922,9 +2796,7 @@ if(typeof mlFade!=='undefined')window.mlFade=mlFade;
 if(typeof setUser!=='undefined')window.setUser=setUser;
 if(typeof NT_KEY!=='undefined')window.NT_KEY=NT_KEY;
 if(typeof NT_IC!=='undefined')window.NT_IC=NT_IC;
-if(typeof NT_THUMB!=='undefined')window.NT_THUMB=NT_THUMB;
 if(typeof NT_DEMO!=='undefined')window.NT_DEMO=NT_DEMO;
-if(typeof ntMine!=='undefined')window.ntMine=ntMine;
 if(typeof NT_READ!=='undefined')window.NT_READ=NT_READ;
 if(typeof ntSave!=='undefined')window.ntSave=ntSave;
 if(typeof ntList!=='undefined')window.ntList=ntList;
