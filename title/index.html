@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<meta name="description" content="«Атака титанов» на Kuvion: описание, сезоны и хронология, кадры, персонажи и озвучки, похожее и комментарии.">
-<meta property="og:title" content="Атака титанов — смотреть на Kuvion">
-<meta property="og:description" content="«Атака титанов» на Kuvion: описание, сезоны и хронология, кадры, персонажи и озвучки, похожее и комментарии.">
+<meta name="description" content="Страница тайтла на Kuvion: описание, сезоны и хронология, кадры, персонажи, похожее и комментарии.">
+<meta property="og:title" content="Тайтл — Kuvion">
+<meta property="og:description" content="Страница тайтла на Kuvion: описание, сезоны и хронология, кадры, персонажи, похожее и комментарии.">
 <meta property="og:type" content="website">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%230b0b0e'/%3E%3Crect%20x='1.5'%20y='1.5'%20width='61'%20height='61'%20rx='12.5'%20fill='none'%20stroke='rgba(255,255,255,.18)'%20stroke-width='3'/%3E%3Cpath%20d='M17%2014h8v14l12-14h11l-16%2017%2016%2019h-11l-12-14v14h-8z'%20fill='%23fff'/%3E%3C/svg%3E">
-<title>Атака титанов — смотреть на Kuvion</title>
+<title>Тайтл — Kuvion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Onest:wght@300;400;500;600;700;800;900&family=Rubik:wght@700;800;900&display=swap" rel="stylesheet">
@@ -2173,30 +2173,21 @@ KuvionData.part(['colls'],function(KVCL){
 const COLL_KEY=KVCL.key,COLL_POSTERS=KVCL.posters,COLL_DEMO=KVCL.demo,COLL_SEED=KVCL.seed;
 
 
+/* подборки пользователя — с бэкенда (пространство colls):
+   localStorage-копилка демо-версии больше не используется;
+   изменения (добавление/удаление тайтла, создание) идут через API */
 function collLoad(){
-  let list=null;
-  try{list=JSON.parse(localStorage.getItem(COLL_KEY)||'null')}catch(e){}
-  if(!Array.isArray(list)){
-    list=COLL_SEED.map(c=>Object.assign({},c,{titles:c.titles.slice()}));
-    try{localStorage.setItem(COLL_KEY,JSON.stringify(list))}catch(e){}
-  }else if(!localStorage.getItem('kuvion_colls_seed_v2')){
-    /* одноразовое обновление демо-набора: доливаем стартовые
-       подборки, которых нет в хранилище — созданные пользователем
-       не трогаем */
-    const have={};list.forEach(c=>have[c.id]=1);
-    COLL_SEED.forEach(c=>{if(!have[c.id])list.push(Object.assign({},c,{titles:c.titles.slice()}));});
-    try{localStorage.setItem(COLL_KEY,JSON.stringify(list))}catch(e){}
-    try{localStorage.setItem('kuvion_colls_seed_v2','1')}catch(e){}
-  }
-  return list;
+  try{localStorage.removeItem(COLL_KEY)}catch(e){}
+  return (COLL_SEED||[]).map(c=>Object.assign({},c,{titles:(c.titles||[]).slice()}));
 }
-function collSave(list){try{localStorage.setItem(COLL_KEY,JSON.stringify(list))}catch(e){}}
-function collAll(){return collLoad().concat(COLL_DEMO)}
+function collSave(list){/* сохранение — на бэкенде (collAddItem/collRemoveItem) */}
+function collAll(){return collLoad().concat(COLL_DEMO||[])}
 function collFind(id){return collAll().find(c=>c.id===id)||null}
 function collPoster(id){
-  const p=COLL_POSTERS[id];
-  if(!p)return null;
-  return p.indexOf('http')===0?p:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/'+p;
+  /* постеры подборок приходят с бэкенда (COLL_POSTERS) полными
+     ссылками; демо-CDN фолбэка больше нет */
+  const p=COLL_POSTERS&&COLL_POSTERS[id];
+  return (typeof p==='string'&&p.indexOf('http')===0)?p:null;
 }/* ---------- общие хелперы рендера ----------
    Используются на странице «Подборки» и во вкладке «Подборки»
    профиля. TITLES берётся со страницы-хоста (обложка коллажа
@@ -2346,7 +2337,7 @@ if(typeof KVCL!=='undefined')window.KVCL=KVCL;
         <div style="position:relative" id="userArea">
           <button class="icobtn" id="bellBtn" aria-label="Уведомления" aria-expanded="false">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-            <span class="bell-badge" id="bellBadge">2</span>
+            <span class="bell-badge" id="bellBadge"></span>
           </button>
 
           <div class="dd bell-dd dd-right hidden" id="bellDd" role="menu">
@@ -2364,14 +2355,14 @@ if(typeof KVCL!=='undefined')window.KVCL=KVCL;
         <!-- Аватар: клик открывает меню (как на YouTube) -->
         <div style="position:relative" id="avatarWrap">
           <button class="avatar-btn" id="avatarBtn" aria-label="Аккаунт" aria-expanded="false">
-            <span class="avatar-core" id="avatarCore">D</span>
+            <span class="avatar-core" id="avatarCore"></span>
           </button>
 
           <div class="dd acct-dd dd-right hidden" id="acctDd" role="menu">
             <div class="acct-head">
-              <span class="avatar-core" id="avatarCoreMenu">D</span>
+              <span class="avatar-core" id="avatarCoreMenu"></span>
               <div style="min-width:0">
-                <p class="acct-name">danil</p>
+                <p class="acct-name"></p>
                 <p class="acct-handle"><span class="acct-dot"></span>в сети</p>
               </div>
             </div>
@@ -2413,9 +2404,9 @@ if(typeof KVCL!=='undefined')window.KVCL=KVCL;
 </header>
 
 <!-- ================= HERO СТРАНИЦЫ ТАЙТЛА ================= -->
-<section class="tp-hero" aria-label="Атака титанов">
+<section class="tp-hero" aria-label="Страница тайтла">
   <div class="tp-backdrop">
-    <img src="https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/7ef1d59fcd14.jpg" alt="">
+    <img alt="">
   </div>
   <div class="tp-shade tp-shade--top"></div>
   <div class="tp-shade tp-shade--bottom"></div>
@@ -2425,7 +2416,7 @@ if(typeof KVCL!=='undefined')window.KVCL=KVCL;
       <span class="tc-sep">/</span>
       <a href="#" data-stub="Аниме">Аниме</a>
       <span class="tc-sep">/</span>
-      <span class="tc-cur">Атака титанов</span>
+      <span class="tc-cur"></span>
     </nav>
     <div class="tp-main">
       <!-- постер раскрывается в лайтбокс, как кадры: значок-стрелки
@@ -2433,22 +2424,15 @@ if(typeof KVCL!=='undefined')window.KVCL=KVCL;
            инфоблоке справа. Статус тайтла — на самом постере, внизу
            слева, ровно как на карточке главной -->
       <div class="tp-poster" id="tpPoster" tabindex="0" role="button" aria-label="Открыть постер в полном размере">
-        <img src="https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/9a35191d1d09.jpg" alt="Постер «Атака титанов»">
+        <img alt="">
         <span class="tp-expand" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="M9 21H3v-6"/><path d="m3 21 7-7"/></svg></span>
-        <span class="status-chip tp-statuschip" id="tpStatusChip"><span class="sc-dot"></span><span class="sc-t">Смотрю</span></span>
+        <span class="status-chip tp-statuschip" id="tpStatusChip"><span class="sc-dot"></span><span class="sc-t"></span></span>
       </div>
       <div class="tp-info">
-        <h1 class="tp-title">Атака титанов</h1>
-        <p class="tp-orig">進撃の巨人 · Shingeki no Kyojin</p>
-        <div class="tp-meta">
-          <span class="rating-pill rating-pill--hi" style="position:static"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7-5.4-4.7 7.1-.6z"/></svg> 9.0</span>
-          <span class="hm-sep">·</span><span>2013</span>
-          <span class="hm-sep">·</span><span>Аниме</span>
-          <span class="hm-sep">·</span><span>25 серий</span>
-          <span class="hm-sep">·</span><span>16+</span>
-          <span class="hm-sep">·</span><span>Сёнэн, Экшен, Драма</span>
-        </div>
-        <p class="tp-desc">Человечество сражается за выживание за огромными стенами, защищающими от гигантских пожирателей людей — титанов. После падения стены Мария юный Эрен Йегер клянётся уничтожить их всех и вступает в разведывательный корпус. Впереди — история о свободе, цене войны и тайнах, спрятанных в подвале его родного дома.</p>
+        <h1 class="tp-title"></h1>
+        <p class="tp-orig"></p>
+        <div class="tp-meta"></div>
+        <p class="tp-desc"></p>
         <div class="tp-actions">
           <button class="btn btn-watch" id="tpWatch">Смотреть</button>
           <button class="btn btn-ghost" id="tpTrailer">Трейлер</button>
@@ -2472,14 +2456,14 @@ if(typeof KVCL!=='undefined')window.KVCL=KVCL;
         <div class="tp-rate" id="tpRate">
           <span class="tp-rate-label">Ваша оценка</span>
           <span class="tp-stars" id="tpStars" role="radiogroup" aria-label="Ваша оценка тайтла"></span>
-          <span class="tp-rate-val" id="tpRateVal">8 / 10</span>
+          <span class="tp-rate-val" id="tpRateVal">— / 10</span>
         </div>
         <div class="tp-resume" id="tpResume">
           <div class="tp-resume-head">
-            <span>Вы остановились: <b>сезон 4 · серия 24</b></span>
-            <span>78%</span>
+            <span>Вы остановились: <b></b></span>
+            <span></span>
           </div>
-          <div class="cw-progress"><div class="cw-bar" style="width:78%"></div></div>
+          <div class="cw-progress"><div class="cw-bar" style="width:0"></div></div>
         </div>
       </div>
     </div>
@@ -2496,26 +2480,26 @@ if(typeof KVCL!=='undefined')window.KVCL=KVCL;
      номера). «Смотреть» и «Трейлер» в hero скроллят сюда и запускают
      демо-фрагмент (с 78%, как в «вы остановились») или трейлер. -->
 <section class="player" id="playerBlock" aria-label="Плеер">
-  <div class="player-stage is-idle" id="playerStage" tabindex="0" aria-label="Плеер: Атака титанов">
-    <img class="pl-frame" id="plFrame" src="https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/5b0f4111e774.jpg" alt="">
+  <div class="player-stage is-idle" id="playerStage" tabindex="0" aria-label="Плеер">
+    <img class="pl-frame" id="plFrame" alt="">
     <div class="pl-shade"></div>
     <div class="pl-embed" id="plEmbed">
       <div class="ple-top">
         <span class="ple-brand" id="pleBrand">VeoVeo</span>
-        <span class="ple-ep" id="pleEp">Сезон 4 · серия 24</span>
+        <span class="ple-ep" id="pleEp"></span>
       </div>
       <button class="ple-play" id="plePlay" aria-label="Воспроизвести"></button>
       <div class="ple-bar">
-        <span class="ple-time" id="pleTime">18:43</span>
+        <span class="ple-time" id="pleTime">0:00</span>
         <span class="ple-rail"><span class="ple-fill" id="pleFill"></span></span>
-        <span class="ple-dur" id="pleDur">24:00</span>
+        <span class="ple-dur" id="pleDur">0:00</span>
       </div>
-      <span class="ple-mark" id="pleMark">внешний плеер · демо</span>
+      <span class="ple-mark" id="pleMark">внешний плеер</span>
     </div>
     <div class="pl-top">
       <span class="pl-name">Атака титанов</span>
-      <span class="pl-chip" id="plChip">Сезон 4 · серия 24</span>
-      <span class="pl-chip pl-chip--src" id="plSrcChip">Alloha</span>
+      <span class="pl-chip" id="plChip"></span>
+      <span class="pl-chip pl-chip--src" id="plSrcChip"></span>
     </div>
     <button class="pl-big" id="plBig" aria-label="Смотреть"></button>
     <div class="pl-bar">
@@ -2523,15 +2507,15 @@ if(typeof KVCL!=='undefined')window.KVCL=KVCL;
       <button class="pl-btn" id="plNext" aria-label="Следующая серия" title="Следующая серия (N)">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5.3v13.4c0 .8.9 1.3 1.6.9l10.5-6.7c.6-.4.6-1.4 0-1.8L7.6 4.4c-.7-.4-1.6.1-1.6.9Z"/><rect x="18.6" y="5" width="2.4" height="14" rx="1.1"/></svg>
       </button>
-      <span class="pl-time" id="plTimeCur">18:43</span>
+      <span class="pl-time" id="plTimeCur">0:00</span>
       <div class="pl-seek" id="plSeek" role="slider" aria-label="Позиция воспроизведения">
         <span class="rail">
-          <span class="pl-buf" id="plBuf" style="width:94%"></span>
-          <span class="pl-fill" id="plFill" style="width:78%"></span>
-          <span class="pl-thumb" id="plThumb" style="left:78%"></span>
+          <span class="pl-buf" id="plBuf" style="width:0"></span>
+          <span class="pl-fill" id="plFill" style="width:0"></span>
+          <span class="pl-thumb" id="plThumb" style="left:0"></span>
         </span>
       </div>
-      <span class="pl-time" id="plTimeDur">24:00</span>
+      <span class="pl-time" id="plTimeDur">0:00</span>
       <div class="pl-vol" id="plVol">
         <div class="pl-vol-track">
           <div class="pl-vol-slider" id="plVsSlider" role="slider" aria-label="Громкость" aria-valuemin="0" aria-valuemax="100" aria-valuenow="55" tabindex="0">
@@ -2569,21 +2553,21 @@ if(typeof KVCL!=='undefined')window.KVCL=KVCL;
   <div class="pl-panel" id="plPanel">
     <div class="pl-dd" id="ddSrc">
       <button class="pl-dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false" title="Источник видео">
-        <span class="pl-dd-txt"><span class="pl-dd-cap">Плеер</span><span class="pl-dd-val" id="ddSrcVal">Alloha</span></span>
+        <span class="pl-dd-txt"><span class="pl-dd-cap">Плеер</span><span class="pl-dd-val" id="ddSrcVal"></span></span>
         <svg class="pl-dd-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
       </button>
       <div class="pl-dd-menu hidden" id="ddSrcMenu" role="listbox" aria-label="Источник-плеер"></div>
     </div>
     <div class="pl-dd" id="ddVoice">
       <button class="pl-dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false" title="Озвучка">
-        <span class="pl-dd-txt"><span class="pl-dd-cap">Озвучка</span><span class="pl-dd-val" id="ddVoiceVal">AniLibria</span></span>
+        <span class="pl-dd-txt"><span class="pl-dd-cap">Озвучка</span><span class="pl-dd-val" id="ddVoiceVal"></span></span>
         <svg class="pl-dd-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
       </button>
       <div class="pl-dd-menu hidden" id="ddVoiceMenu" role="listbox" aria-label="Озвучка"></div>
     </div>
     <div class="pl-dd" id="ddSeason">
       <button class="pl-dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false" title="Сезон">
-        <span class="pl-dd-txt"><span class="pl-dd-cap">Сезон</span><span class="pl-dd-val" id="ddSeasonVal">Сезон 4</span></span>
+        <span class="pl-dd-txt"><span class="pl-dd-cap">Сезон</span><span class="pl-dd-val" id="ddSeasonVal"></span></span>
         <svg class="pl-dd-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
       </button>
       <div class="pl-dd-menu hidden" id="ddSeasonMenu" role="listbox" aria-label="Сезон"></div>
@@ -2618,20 +2602,17 @@ if(typeof KVCL!=='undefined')window.KVCL=KVCL;
     <div class="row-head" style="padding:0;margin-bottom:12px">
       <h2 class="row-title">О тайтле</h2>
     </div>
-    <div class="facts-grid">
-      <div class="fact"><p class="f-label">Годы выхода</p><p class="f-value">2013</p></div>
-      <div class="fact"><p class="f-label">Страна</p><p class="f-value">Япония</p></div>
-      <div class="fact"><p class="f-label">Студия</p><p class="f-value">WIT Studio</p></div>
-      <div class="fact"><p class="f-label">Режиссёр</p><p class="f-value">Тэцуро Араки</p></div>
-      <div class="fact"><p class="f-label">Жанры</p><p class="f-value">Сёнэн, Экшен, Драма</p></div>
-      <div class="fact"><p class="f-label">Длительность серии</p><p class="f-value">24 мин</p></div>
-      <div class="fact"><p class="f-label">Всего серий</p><p class="f-value">25</p></div>
-      <div class="fact"><p class="f-label">Статус</p><p class="f-value">Завершён</p></div>
-      <div class="fact"><p class="f-label">Возраст</p><p class="f-value">16+</p></div>
-      <!-- первоисточник — факт только для аниме: данные берём из
-           Shikimori, и там первоисточник указан только как «манга».
-           У фильмов и сериалов этого факта не будет вовсе -->
-      <div class="fact"><p class="f-label">Первоисточник</p><p class="f-value">Манга Хадзиме Исаямы</p></div>
+    <!-- факты заполняет fillFacts(TP) из live-карточки тайтла;
+         карточка без данных прячется -->
+    <div class="facts-grid" id="factsGrid">
+      <div class="fact" data-f="years"><p class="f-label">Годы выхода</p><p class="f-value"></p></div>
+      <div class="fact" data-f="country"><p class="f-label">Страна</p><p class="f-value"></p></div>
+      <div class="fact" data-f="type"><p class="f-label">Тип</p><p class="f-value"></p></div>
+      <div class="fact" data-f="genres"><p class="f-label">Жанры</p><p class="f-value"></p></div>
+      <div class="fact" data-f="duration"><p class="f-label">Длительность</p><p class="f-value"></p></div>
+      <div class="fact" data-f="season"><p class="f-label">Сезон во франшизе</p><p class="f-value"></p></div>
+      <div class="fact" data-f="status"><p class="f-label">Статус</p><p class="f-value"></p></div>
+      <div class="fact" data-f="age"><p class="f-label">Возраст</p><p class="f-value"></p></div>
     </div>
   </section>
 
@@ -2640,7 +2621,7 @@ if(typeof KVCL!=='undefined')window.KVCL=KVCL;
        текущий выделен белой рамкой и меткой «Сейчас здесь» -->
   <section class="row-group" id="rowChrono" aria-label="Хронология франшизы">
     <div class="row-head">
-      <h2 class="row-title">Хронология <span class="rt-count">сезоны и связанные тайтлы · 6</span></h2>
+      <h2 class="row-title">Хронология <span class="rt-count"></span></h2>
       <div class="row-arrows">
         <button class="row-arrow" data-dir="-1" aria-label="Назад"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
         <button class="row-arrow" data-dir="1" aria-label="Вперёд"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
@@ -2652,7 +2633,7 @@ if(typeof KVCL!=='undefined')window.KVCL=KVCL;
   <!-- Кадры: лента с драг-скроллом, клик открывает лайтбокс -->
   <section class="row-group">
     <div class="row-head">
-      <h2 class="row-title">Кадры <span class="rt-count">9</span></h2>
+      <h2 class="row-title">Кадры <span class="rt-count"></span></h2>
       <div class="row-arrows">
         <button class="row-arrow" data-dir="-1" aria-label="Назад"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
         <button class="row-arrow" data-dir="1" aria-label="Вперёд"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
@@ -2683,7 +2664,7 @@ if(typeof KVCL!=='undefined')window.KVCL=KVCL;
   <!-- Похожее: обычные карточки с превью-панелью, меню состояния и «стеной» -->
   <section class="row-group">
     <div class="row-head">
-      <h2 class="row-title">Похожее <span class="rt-count">7</span></h2>
+      <h2 class="row-title">Похожее <span class="rt-count"></span></h2>
       <a href="#" class="row-link" data-stub="Каталог">Все
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
       </a>
@@ -2773,7 +2754,7 @@ if(typeof KVCL!=='undefined')window.KVCL=KVCL;
   </div>
   <div class="footer-bottom">
     <span>© 2026 Kuvion</span>
-    <span class="footer-version">Демо-прототип интерфейса</span>
+    <span class="footer-version">Kuvion</span>
   </div>
 </footer>
 
@@ -2899,7 +2880,7 @@ if(typeof KVCL!=='undefined')window.KVCL=KVCL;
       </div>
 
     </div>
-    <p class="auth-note">Демо-макет: подойдут любые email и пароль.</p>
+    <p class="auth-note">Вход через бэкенд Kuvion.</p>
   </div>
 </div>
 
@@ -3038,7 +3019,7 @@ if(typeof KVCL!=='undefined')window.KVCL=KVCL;
     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
   </button>
   <div class="lb-frame">
-    <img id="lbImg" src="" alt="Кадр из аниме «Атака титанов»">
+    <img id="lbImg" src="" alt="Кадр">
     <span class="lb-count" id="lbCount"></span>
   </div>
   <button class="lb-nav lb-nav--next" id="lbNext" aria-label="Следующий кадр">
@@ -3150,7 +3131,6 @@ if(typeof KVCL!=='undefined')window.KVCL=KVCL;
    ================================================================ */
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
-const CDN='https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/';
 
 /* ---------- иконки ---------- */
 const I={
@@ -3191,6 +3171,27 @@ const STATUS=KUV.status,TITLES=KUV.titles;
 const TP=KUV.tp,STILLS=KUV.stills,CHARS=KUV.chars,CAST_PEOPLE=KUV.castPeople,CHRONOLOGY=KUV.chronology,SEASONS=KUV.seasons,SIMILAR=KUV.similar,POPULAR=KUV.popular;
 /* KVUION-LIVE: заполняем статичную демо-разметку hero данными TP.
    Самодостаточно: не ссылается на хелперы части (TDZ до их объявления). */
+/* факты «О тайте»: заполняются live-карточкой тайтла (tp);
+   карточка без данных скрывается — демо-значений больше нет */
+function fillFacts(t){
+  if(!t)return;
+  var set=function(k,v){
+    var el=document.querySelector('.fact[data-f="'+k+'"]');
+    if(!el)return;
+    if(v==null||v===''){el.style.display='none';return;}
+    el.style.display='';
+    var val=el.querySelector('.f-value');
+    if(val)val.textContent=v;
+  };
+  set('years',t.year?String(t.year)+(t.endYear&&t.endYear!==t.year?'–'+t.endYear:''):null);
+  set('country',(t.country||[]).join(', ')||null);
+  set('type',t.type||null);
+  set('genres',(t.genres||[]).join(', ')||null);
+  set('duration',t.duration?String(t.duration)+' мин':null);
+  set('season',t.seasonNumber?'Сезон '+t.seasonNumber:null);
+  set('status',t.ongoing?'Выходит':'Завершён');
+  set('age',t.age||null);
+}
 (function(){
   try{
     var q=function(s){return document.querySelector(s)};
@@ -3221,8 +3222,24 @@ const TP=KUV.tp,STILLS=KUV.stills,CHARS=KUV.chars,CAST_PEOPLE=KUV.castPeople,CHR
     }
     var chip=q('#tpStatusChip');
     if(chip&&!TP.status)chip.style.display='none';
+    /* «вы остановились»: заполняем из live-прогресса */
     var res=q('#tpResume');
-    if(res&&!TP.progress)res.style.display='none';
+    if(res){
+      if(!TP.progress)res.style.display='none';
+      else{
+        res.style.display='';
+        var parts=[];
+        if(TP.progress.season)parts.push('сезон '+TP.progress.season);
+        if(TP.progress.ep)parts.push('серия '+TP.progress.ep);
+        var b=res.querySelector('b');
+        if(b)b.textContent=parts.join(' · ')||'продолжить';
+        var spans=res.querySelectorAll('.tp-resume-head span');
+        if(spans[1])spans[1].textContent=Math.round((TP.progress.pct||0)*100)+'%';
+        var bar=res.querySelector('.cw-bar');
+        if(bar)bar.style.width=Math.round((TP.progress.pct||0)*100)+'%';
+      }
+    }
+    fillFacts(TP);
   }catch(e){console.warn('[kuvion-live] hero тайтла:',e)}
 })();
 /* ---------- тосты ---------- */
@@ -3722,7 +3739,7 @@ $('#pvStatusBtn').addEventListener('click',e=>{
    Демо-юзер уже поставил 8. Наведение — предпросмотр заливки,
    клик по уже выбранной звезде снимает оценку. Гостю виджет
    спрятан (оценки хранит аккаунт). */
-const RATE={val:8,hover:0};
+const RATE={val:0,hover:0};
 function ratePaint(){
   const n=RATE.hover||RATE.val;
   $$('#tpStars .tp-star').forEach((b,i)=>{
@@ -3748,9 +3765,14 @@ $('#tpStars').addEventListener('mouseleave',()=>{RATE.hover=0;ratePaint();});
 ratePaint();
 
 /* ---------- постер в hero: раскрытие в лайтбокс, как кадры ---------- */
-$('#tpPoster').addEventListener('click',()=>lbOpen([TP.poster],0,'Постер «Атака титанов»'));
+$('#tpPoster').addEventListener('click',()=>{
+  if(TP&&TP.poster)lbOpen([TP.poster],0,'Постер «'+(TP.title||'')+'»');
+});
 $('#tpPoster').addEventListener('keydown',e=>{
-  if(e.key==='Enter'||e.key===' '){e.preventDefault();lbOpen([TP.poster],0,'Постер «Атака титанов»');}
+  if(e.key==='Enter'||e.key===' '){
+    e.preventDefault();
+    if(TP&&TP.poster)lbOpen([TP.poster],0,'Постер «'+(TP.title||'')+'»');
+  }
 });
 
 /* ---------- меню состояния тайтла («⋮» на карточке и в превью) ---------- */
@@ -4603,14 +4625,20 @@ clmEl.addEventListener('click',e=>{
   if(e.target.closest('#clmNew')){closeCollMenu();openCollCreate();}
 });
 function collToggleTitle(id){
-  const list=collLoad();
-  const c=list.find(x=>x.id===id);
+  const c=collLoad().find(x=>String(x.id)===String(id));
   if(!c)return;
-  const i=c.titles.indexOf(TP.id);
-  if(i>=0){c.titles.splice(i,1);toast('Убрано из «'+c.name+'»');}
-  else{c.titles.push(TP.id);toast('Добавлено в «'+c.name+'»');}
-  collSave(list);
-  renderCollMenu();
+  const has=(c.titles||[]).some(t=>String(t)===String(TP.id));
+  const req=has?KuvionData.api.collRemoveItem(id,TP.id):KuvionData.api.collAddItem(id,TP.id);
+  req.then(function(){
+    if(has){
+      c.titles=(c.titles||[]).filter(t=>String(t)!==String(TP.id));
+      toast('Убрано из «'+c.name+'»');
+    }else{
+      (c.titles=c.titles||[]).push(TP.id);
+      toast('Добавлено в «'+c.name+'»');
+    }
+    renderCollMenu();
+  }).catch(function(e){toast((e&&e.message)||'Не удалось изменить подборку')});
 }
 function openCollCreate(){
   $('#clcName').value='';$('#clcDesc').value='';
@@ -4624,14 +4652,19 @@ safeOverlayClose($('#collCreateModal'),closeCollCreate);
 $('#clcSave').addEventListener('click',()=>{
   const name=$('#clcName').value.trim();
   if(name.length<2){toast('Название — минимум 2 символа');$('#clcName').focus();return;}
-  const list=collLoad();
-  list.unshift({id:'u'+Date.now(),name,desc:$('#clcDesc').value.trim(),
-    author:'danil',user:true,likes:0,
-    made:new Date().toISOString().slice(0,10),
-    titles:[TP.id]});
-  collSave(list);
-  closeCollCreate();
-  toast('Подборка «'+name+'» создана');
+  /* создание — на бэкенде; тайтл сразу попадает в состав */
+  KuvionData.api.collCreate({title:name,description:$('#clcDesc').value.trim()||null,is_public:true})
+    .then(function(c){
+      if(!c||!c.id){toast('Не удалось создать подборку');return}
+      return KuvionData.api.collAddItem(c.id,TP.id).then(function(){
+        (COLL_SEED||[]).unshift({id:c.id,name,desc:$('#clcDesc').value.trim(),
+          author:'',user:true,likes:0,made:new Date().toISOString().slice(0,10),
+          titles:[TP.id]});
+        closeCollCreate();
+        toast('Подборка «'+name+'» создана');
+      });
+    })
+    .catch(function(e){toast((e&&e.message)||'Не удалось создать подборку')});
 });
 
 
@@ -4675,7 +4708,7 @@ $('#reportSend').addEventListener('click',()=>{
    кадры или одиночный постер (тогда стрелки и счётчик прячутся) */
 $('#row-stills').innerHTML=STILLS.map((src,i)=>`
   <figure class="still-card" data-i="${i}" tabindex="0" role="button" aria-label="Кадр ${i+1} из ${STILLS.length}">
-    <img src="${src}" alt="Кадр из аниме «Атака титанов»" loading="lazy">
+    <img src="${src}" alt="Кадр из тайтла" loading="lazy">
     <span class="still-zoom">${I.expand}</span>
   </figure>`).join('');
 const LB={list:STILLS,idx:0};
@@ -4824,7 +4857,7 @@ const CMT_TRASH='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" str
 
 /* мои данные: ник и аватар — из «Настроек», рамка — из подписки */
 const CMT_ME=(()=>{
-  const me={handle:'danil',ava:null,plus:false};
+  const me={handle:'',ava:null,plus:false};
   try{
     const s=JSON.parse(localStorage.getItem('kuvion_profile_v1')||'null');
     if(s){
@@ -4837,92 +4870,9 @@ const CMT_ME=(()=>{
   return me;
 })();
 
-/* демо-набор: ts — сколько часов назад от якоря; у ответов parent —
-   id корневого комментария (в демо ответы вложены в replies),
-   replyTo — кому отвечаем */
-const CMT_DEMO=[
-  {id:'c1',u:'kira',plus:1,ts:2,likes:47,
-   text:'Пересматриваю третий раз — и всё равно мурашки от первой сцены с Колоссом. WIT Studio знала, как снимать масштаб.'},
-  {id:'c2',u:'sougo',ts:5,likes:12,
-   text:'Ребят, какую озвучку посоветуете для первого просмотра? Не хочу испортить себе впечатление.',
-   replies:[
-     {id:'c2r1',u:'meiko',plus:1,ts:4,likes:9,
-      text:'Оригинал с субтитрами — Эрен там звучит ровно так, как задумано. Но JAM CLUB тоже очень достойно.'},
-     {id:'c2r2',u:'goshan',ts:3,likes:4,
-      text:'Слушаю только JAM CLUB. Субтитры читаю со скоростью третьей серии — выбор очевиден.'},
-   ]},
-  {id:'c3',u:'vega',ts:9,likes:31,
-   text:'Саундтрек — отдельный вид искусства. После финальной сцены сезона сразу пошла гуглить, кто композитор. Савано, благослови.'},
-  {id:'c4',u:'meiko',plus:1,ts:26,likes:18,spoil:1,
-   text:'Манга заканчивается совсем не так, как ждёшь после третьего сезона. Дочитайте до конца: финал у Исаямы спорный, но очень смелый.'},
-  {id:'c5',u:'artem',ts:50,likes:9,
-   text:'Смотрю с женой — она в шоке от каждой серии. Второй сезон чуть медленнее, но сцена в лесу… вы знаете, о чём я.',
-   replies:[
-     {id:'c5r1',u:'kira',plus:1,ts:49,likes:6,
-      text:'Второй сезон — это разгон перед третьим. Держитесь: дальше лучший сезон франшизы.'},
-   ]},
-  {id:'c6',u:'lena',ts:74,likes:14,
-   text:'Пришла сюда за экшеном, осталась за персонажами. У каждого своя правда — даже антагонистов жалко.'},
-  {id:'c7',u:'yui',ts:122,likes:7,spoil:1,
-   text:'Финал финального сезона разбил мне сердце. Пересматриваю последние серии и плачу как в первый раз.',
-   replies:[
-     {id:'c7r1',u:'tsuki',ts:120,likes:5,
-      text:'А теперь представьте, сколько людей ждали этого четыре года.'},
-     {id:'c7r2',u:'kira',plus:1,ts:98,likes:3,
-      text:'Четыре года — и ни одного проходного финального сезона. Редчайший случай.'},
-     {id:'c7r3',u:'vega',ts:96,likes:1,
-      text:'Я на неделю ушла из соцсетей, пока все обсуждали. Не жалею.'},
-   ]},
-  {id:'c8',u:'tsuki',ts:170,likes:22,
-   text:'Начал смотреть из принципа «да что все находят в этом аниме». Пять лет и полный фандом спустя: я был неправ.'},
-  {id:'c9',u:'goshan',ts:340,likes:5,
-   text:'Досмотрел третий сезон, хочу в мангу. С какой главы продолжать, чтобы ничего не пропустить?',
-   replies:[
-     {id:'c9r1',u:'meiko',plus:1,ts:338,likes:11,
-      text:'С 91-й главы: третий сезон заканчивается на 90-й, дальше — ровно финальная арка. Счастливого погружения.'},
-   ]},
-];
-let CMT_MINE=(()=>{try{return JSON.parse(localStorage.getItem(CMT_KEY)||'[]')}catch(e){return[]}})();
-
-/* ---------- утилиты ---------- */
-const cmtEsc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function cmtPl(n,a,b,c){const m=n%10,h=n%100;return m===1&&h!==11?a:(m>=2&&m<=4&&(h<10||h>=20)?b:c)}
-function cmtWhen(h){
-  if(h<=0)return 'только что';
-  if(h<24)return h+' '+cmtPl(h,'час','часа','часов')+' назад';
-  const d=Math.round(h/24);
-  if(d===1)return 'вчера';
-  if(d<7)return d+' '+cmtPl(d,'день','дня','дней')+' назад';
-  if(d<31){const w=Math.round(d/7);return w===1?'неделю назад':w+' '+cmtPl(w,'неделю','недели','недель')+' назад'}
-  const mo=Math.round(d/30);
-  return mo===1?'месяц назад':mo+' '+cmtPl(mo,'месяц','месяца','месяцев')+' назад';
-}
-function cmtAva(u,img,plus){
-  const ring=plus?' cmt-ava--plus':'';
-  const inner=img?`<img src="${cmtEsc(img)}" alt="">`:cmtEsc((u||'?').slice(0,1).toUpperCase());
-  return `<span class="cmt-ava${ring}" aria-hidden="true">${inner}</span>`;
-}
-function cmtGrow(ta){ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,190)+'px'}
-
-/* ---------- демо-отклик на свои комментарии ----------
-   Свежие комментарии в макете не остаются безынтересными: у них
-   появляются лайки (0–5) и ответы (0–2) от демо-участников.
-   Числа детерминированы от id — профиль показывает ровно те же
-   значения, что и эта страница. */
-const CMT_ENG_CAST=['kira','vega','sougo','meiko','goshan','lena'];
-const CMT_ENG_TEXTS=[
-  'Полностью с вами согласен — ровно мои мысли.',
-  'Плюсую! Тоже так подумал, но не решился написать.',
-  'Хорошо сказано. Отправил другу, он как раз спрашивал.',
-  'Забавно, я услышал ровно противоположное, но написано здорово.',
-  'Спасибо, что написали — именно этот контекст искал.',
-  'Вот из-за таких комментариев этот раздел и читаю.',
-];
-function cmtEngHash(s){let h=0;for(let i=0;i<s.length;i++)h=(h*33+s.charCodeAt(i))>>>0;return h}
-function cmtEngage(id){
-  const h=cmtEngHash(id);
-  return{likes:h%6,reps:(h>>3)%3};
-}
+/* Демо-комментариев больше нет: список приходит с бэкенда
+   /api/v1/comments/title/{id} — см. cmtLoad ниже. */
+const CMT_DEMO=[];
 
 /* ---------- модель: демо + свои, текущая сортировка ---------- */
 let CMT_SORT='new',CMT_SHOWN=5,CMT_REPLY_FOR=null;
@@ -4931,35 +4881,36 @@ const CMT_RSHOW=2,CMT_REX={};   /* раскрытые ветки ответов 
    («Показать ещё», смена сортировки, публикация): раскрытые
    спойлеры и поставленные лайки запоминаются по id комментария */
 const CMT_LIKED=new Set(),CMT_SPOIL_OPEN=new Set();
-function cmtModel(){
-  const demo=CMT_DEMO.map(c=>({
-    id:c.id,u:c.u,plus:c.plus||0,ts:c.ts,likes:c.likes,spoil:c.spoil||0,text:c.text,
-    replies:(c.replies||[]).map(r=>({id:r.id,u:r.u,plus:r.plus||0,ts:r.ts,likes:r.likes,
-      spoil:r.spoil||0,text:r.text,replyTo:r.replyTo||null})),
-  }));
-  const byId={};demo.forEach(c=>byId[c.id]=c);
-  const mine=[];
-  CMT_MINE.forEach(m=>{
-    const eng=cmtEngage(m.id);
-    /* у корневого комментария тайтла — история уведомлений:
-       ровно 4 лайка («vega и ещё 3») и ответ kira; движок
-       показывает то же, о чём рассказывает колокольчик */
-    const item={id:m.id,u:CMT_ME.handle,mine:1,plus:CMT_ME.plus?1:0,ts:m.ts,
-      likes:m.parent?eng.likes:4,
-      spoil:m.spoil?1:0,text:m.text,replyTo:m.replyTo||null};
-    if(m.parent&&byId[m.parent]){byId[m.parent].replies.push(item);return}
-    const root={...item,replies:[]};
-    root.replies.push({id:'k'+m.id,u:'kira',plus:1,ts:m.ts-1,likes:2,spoil:0,
-      text:CMT_ENG_TEXTS[cmtEngHash(m.id+'k')%CMT_ENG_TEXTS.length],replyTo:CMT_ME.handle});
-    for(let i=0;i<eng.reps;i++){
-      const h=cmtEngHash(m.id+'-'+i);
-      root.replies.push({id:'e'+m.id+'-'+i,u:CMT_ENG_CAST[h%CMT_ENG_CAST.length],
-        plus:(h>>2)%3===0?1:0,ts:m.ts-2-i,likes:(h>>5)%4,spoil:0,
-        text:CMT_ENG_TEXTS[h%CMT_ENG_TEXTS.length],replyTo:CMT_ME.handle});
-    }
-    mine.push(root);
+/* ---------- живой список комментариев (бэкенд) ----------
+   Форма ответа /api/v1/comments/title/{id} совпадает с моделью
+   рендера: {id,u,ava,plus,ts(часы назад),likes,liked,text,spoil,
+   deleted,mine,replies[]}. Сортировка — серверная (new|pop). */
+var CMT_API=[];        /* корневые комментарии с ответами */
+var CMT_TITLE_ID=null;
+function cmtApiMap(items){
+  return (items||[]).map(function(c){
+    return {
+      id:c.id,u:c.u||'?',ava:c.ava||null,plus:c.plus?1:0,ts:c.ts||0,
+      likes:c.likes||0,liked:!!c.liked,spoil:c.spoil?1:0,deleted:!!c.deleted,
+      mine:!!c.mine,text:c.text||'',replyTo:c.replyTo||null,
+      replies:cmtApiMap(c.replies),
+    };
   });
-  return mine.concat(demo).sort((a,b)=>CMT_SORT==='hot'?b.likes-a.likes:a.ts-b.ts);
+}
+function cmtModel(){return CMT_API}
+function cmtLoad(quiet){
+  if(!CMT_TITLE_ID){CMT_API=[];return Promise.resolve()}
+  return KuvionData.api.comments('title',CMT_TITLE_ID,{sort:CMT_SORT,page:1,limit:30})
+    .then(function(r){
+      CMT_API=cmtApiMap(r&&r.items);
+      CMT_SHOWN=5;
+      cmtRender();
+    })
+    .catch(function(e){
+      CMT_API=[];
+      if(!quiet)console.warn('[comments] бэкенд недоступен:',e&&e.message);
+      cmtRender();
+    });
 }
 
 /* ---------- рендер ---------- */
@@ -5024,35 +4975,36 @@ function cmtRender(){
 }
 
 /* ---------- публикация ---------- */
+/* ---------- публикация (бэкенд, нужен вход) ---------- */
 function cmtPost(o){
-  /* id — по максимальному числовому суффиксу: после удаления
-     «m3» новый комментарий не должен получить занятый id */
-  const id='m'+(CMT_MINE.reduce((mx,m)=>Math.max(mx,parseInt(String(m.id).replace(/\D/g,''),10)||0),0)+1);
-  /* at — реальное время публикации: по нему «Мои комментарии»
-     в профиле сортируются от новых к старым */
-  const at=Date.now();
-  const ts=Math.min(-1,Math.round((CMT_NOW.getTime()-at)/36e5));
-  CMT_MINE.unshift({id,parent:o.parent||null,replyTo:o.replyTo||null,text:o.text,spoil:o.spoil?1:0,ts,at});
-  try{localStorage.setItem(CMT_KEY,JSON.stringify(CMT_MINE))}catch(e){}
-  cmtCloseReply();
-  /* сортировка возвращается на «Новые», чтобы новый комментарий
-     был виден сразу; если отвечали в ветку за пределами показанных —
-     раскрываем список до неё */
-  CMT_SORT='new';
-  $$('#cmtSort button').forEach(b=>b.classList.toggle('is-on',b.dataset.sort==='new'));
-  cmtGlide();
-  if(o.parent){
-    CMT_REX[o.parent]=true;   /* ветку раскрываем, чтобы ответ был виден сразу */
-    const idx=cmtModel().findIndex(c=>c.id===o.parent);
-    if(idx>-1)CMT_SHOWN=Math.max(CMT_SHOWN,idx+1);
-  }
-  cmtRender();
-  const el=$('#cmtList')?.querySelector(`[data-id="${CSS.escape(id)}"]`);
-  if(el){
-    el.classList.add('is-new');
-    el.scrollIntoView({block:'center',behavior:'smooth'});
-  }
-  toast(o.parent?'Ответ опубликован':'Комментарий опубликован');
+  if(!CMT_TITLE_ID){toast('Комментарии недоступны');return}
+  const payload={
+    body:o.text,
+    is_spoiler:!!o.spoil,
+    parent_id:o.parent?Number(o.parent):null,   /* вложенность — один уровень */
+  };
+  KuvionData.api.commentPost('title',CMT_TITLE_ID,payload).then(function(item){
+    const it=cmtApiMap([item])[0]||{};
+    it.replies=it.replies||[];
+    if(o.parent){
+      const root=CMT_API.find(c=>String(c.id)===String(o.parent));
+      if(root){root.replies.push(it);CMT_REX[root.id]=true;}
+      else{CMT_API.unshift(it)}
+    }else{
+      CMT_API.unshift(it);
+      CMT_SORT='new';
+      $$('#cmtSort button').forEach(b=>b.classList.toggle('is-on',b.dataset.sort==='new'));
+      cmtGlide();
+    }
+    cmtCloseReply();
+    cmtRender();
+    const el=$('#cmtList')?.querySelector(`[data-id="${CSS.escape(String(it.id))}"]`);
+    if(el){
+      el.classList.add('is-new');
+      el.scrollIntoView({block:'center',behavior:'smooth'});
+    }
+    toast(o.parent?'Ответ опубликован':'Комментарий опубликован');
+  }).catch(function(e){toast((e&&e.message)||'Не удалось опубликовать')});
 }
 
 /* ---------- удаление своего комментария ----------
@@ -5060,12 +5012,16 @@ function cmtPost(o){
    Вместе с корнем уходят и ответы на него (в макете они
    демо-откликом висят на самом комментарии). */
 function cmtDelete(id){
-  CMT_MINE=CMT_MINE.filter(m=>m.id!==id&&m.parent!==id);
-  try{localStorage.setItem(CMT_KEY,JSON.stringify(CMT_MINE))}catch(e){}
-  CMT_LIKED.delete(id);CMT_SPOIL_OPEN.delete(id);delete CMT_REX[id];
-  if(CMT_REPLY_FOR&&CMT_REPLY_FOR.id===id)cmtCloseReply();
-  cmtRender();
-  toast('Комментарий удалён');
+  KuvionData.api.commentDelete(id).then(function(){
+    CMT_API=CMT_API.filter(c=>{
+      c.replies=(c.replies||[]).filter(r=>String(r.id)!==String(id));
+      return String(c.id)!==String(id);
+    });
+    CMT_LIKED.delete(id);CMT_SPOIL_OPEN.delete(id);delete CMT_REX[id];
+    if(CMT_REPLY_FOR&&String(CMT_REPLY_FOR.id)===String(id))cmtCloseReply();
+    cmtRender();
+    toast('Комментарий удалён');
+  }).catch(function(e){toast((e&&e.message)||'Не удалось удалить')});
 }
 
 /* ---------- глубокая ссылка: доехать до комментария ----------
@@ -5159,12 +5115,15 @@ $('#cmtSection').addEventListener('click',e=>{
   if(like){
     if(document.body.classList.contains('is-guest')){openAuth('login');return;}
     const host=like.closest('.cmt-item,.cmt-reply');
-    const on=like.classList.toggle('is-on');
-    if(on&&host)CMT_LIKED.add(host.dataset.id);
-    else if(host)CMT_LIKED.delete(host.dataset.id);
-    like.setAttribute('aria-pressed',on);
-    const base=Number(like.dataset.base)||0;
-    like.querySelector('span').textContent=base+(on?1:0);
+    if(!host)return;
+    /* лайк — живой: бэкенд переключает и возвращает {liked,likes} */
+    KuvionData.api.commentLike(host.dataset.id).then(function(r){
+      if(!r||typeof r.likes!=='number')return;
+      const on=!!r.liked;
+      like.classList.toggle('is-on',on);
+      like.setAttribute('aria-pressed',on);
+      like.querySelector('span').textContent=r.likes;
+    }).catch(function(e){toast((e&&e.message)||'Не удалось оценить')});
     return;
   }
   const rbtn=e.target.closest('[data-rbtn]');
@@ -5213,7 +5172,7 @@ $$('#cmtSort button').forEach(b=>b.addEventListener('click',()=>{
   CMT_SORT=b.dataset.sort;CMT_SHOWN=5;
   $$('#cmtSort button').forEach(x=>x.classList.toggle('is-on',x===b));
   cmtGlide(b);
-  cmtRender();
+  cmtLoad();          /* сортировка — серверная (new|pop) */
 }));
 cmtGlide();
 addEventListener('resize',cmtGlide);
@@ -5248,7 +5207,8 @@ $('#cmtFake').addEventListener('click',()=>openAuth('login'));
   });
 })();
 
-cmtRender();
+CMT_TITLE_ID=TP&&TP.id?Number(TP.id):null;
+cmtLoad();      /* живые комментарии тайтла */
 
 /* ---------- глубокая ссылка ?cmt=<id>: доехать до комментария ----------
    Профиль и уведомления ссылаются на конкретный комментарий —
@@ -5270,7 +5230,7 @@ vwApply(true);
 plSetPlaying(false);
 renderCast();
 wireRows();
-setUser('user');
+setUser('guest');   /* сеанс восстановит kuvion-auth при живом входе */
 
 /* шапка: фон при скролле */
 window.addEventListener('scroll',()=>$('#appHeader').classList.toggle('scrolled',scrollY>40),{passive:true});
@@ -5302,80 +5262,13 @@ const NT_IC={
   plus:'<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9Z"/></svg>',
   sys:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
 };
-/* миниатюры серий — те же постеры, что в каталоге */
-const NT_THUMB={
-  aot:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/9a35191d1d09.jpg',
-  jjk:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/235414089ff8.jpg',
-  tlou:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/078136c3e9d7.jpg',
-  frieren:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/c458046a4f08.jpg',
-};
 
-/* демо-набор: ts — сколько часов назад от якоря «сейчас»
-   (5 ноября 2026, как у комментариев); read:1 — прочитанные
-   при первом визите. Непрочитанных в свежем профиле три:
-   серия, глава и Kuvion+; у серий — постер-миниатюра, у глав
-   и служебных событий — цветная иконка */
-const NT_DEMO=[
-  {id:'n-ep-aot19',k:'ep',ts:2,
-   title:'Вышла новая серия',text:'«Атака титанов» — 4 сезон, серия 19',
-   thumb:NT_THUMB.aot,href:'/title/'},
-  {id:'n-ch-csm',k:'ch',ts:5,
-   title:'Вышла новая глава',text:'«Человек-бензопила» — глава 209',
-   href:'/manga/?m=csm'},
-  {id:'n-ep-jjk',k:'ep',ts:9,read:1,
-   title:'Вышла новая серия',text:'«Магическая битва» — 2 сезон, серия 11',
-   thumb:NT_THUMB.jjk,href:'/catalog/'},
-  {id:'n-sys-plus',k:'plus',ts:26,
-   title:'Kuvion+',text:'Ранний доступ к главам манги — на три дня раньше бесплатного релиза',
-   href:'/plus/'},
-  {id:'n-ep-tlou',k:'ep',ts:30,read:1,
-   title:'Вышла новая серия',text:'«Последние из нас» — 2 сезон, серия 3',
-   thumb:NT_THUMB.tlou,href:'/catalog/'},
-  {id:'n-ep-aot18',k:'ep',ts:50,read:1,
-   title:'Вышла новая серия',text:'«Атака титанов» — 4 сезон, серия 18',
-   thumb:NT_THUMB.aot,href:'/title/'},
-  {id:'n-sys-manga',k:'sys',ts:74,read:1,
-   title:'Манга уже на Kuvion',text:'Читайте любимые тайтлы в новой читалке — манга, манхва и маньхуа',
-   href:'/manga/'},
-  {id:'n-ch-op',k:'ch',ts:96,read:1,
-   title:'Вышла новая глава',text:'«Ван Пис» — глава 1129',
-   href:'/manga/?m=onepiece'},
-  {id:'n-ch-csm208',k:'ch',ts:120,read:1,
-   title:'Вышла новая глава',text:'«Человек-бензопила» — глава 208',
-   href:'/manga/?m=csm'},
-  {id:'n-sys-dune',k:'sys',ts:880,read:1,
-   title:'Новый тайтл в каталоге',text:'«Дюна: Часть вторая» — уже доступна к просмотру',
-   href:'/catalog/'},
-  {id:'n-ep-frieren',k:'ep',ts:900,read:1,
-   title:'Вышла новая серия',text:'«Провожающая в последний путь Фрирен» — 2 сезон, серия 12',
-   thumb:NT_THUMB.frieren,href:'/catalog/'},
-  {id:'n-sys-hi',k:'sys',ts:1400,read:1,
-   title:'Добро пожаловать в Kuvion',text:'Соберите первый список и оцените просмотренное — так заработают рекомендации',
-   href:'/profile/'},
-];
+/* Демо-уведомлений больше нет: лента приходит с бэкенда
+   /api/v1/users/me/notifications (нужен вход; гость видит пусто). */
+const NT_DEMO=[];
 
 /* живые события: ответ и лайк на самый свежий свой комментарий
    (появляются, только если вы уже писали на странице тайтла) */
-function ntMine(){
-  let arr=null;
-  try{arr=JSON.parse(localStorage.getItem('kuvion_tcomments_v1')||'null')}catch(e){}
-  if(!Array.isArray(arr)||!arr.length)return [];
-  /* цель — самый свежий корневой комментарий: на ответ никто
-     не «отвечает» (один уровень вложенности), уведомление о
-     ответе на ответ не соберётся */
-  const m=arr.find(x=>!x.parent)||arr[0];
-  const ntEsc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const cut=ntEsc(String(m.text||'').replace(/\s+/g,' ').trim().slice(0,54));
-  return [
-    {id:'n-reply-'+m.id,k:'reply',ts:3,
-     title:'Новый ответ',text:'kira ответил(а) на ваш комментарий «'+cut+'…»',
-     href:'/title/?cmt='+encodeURIComponent(m.id)},
-    {id:'n-like-'+m.id,k:'like',ts:8,
-     title:'Ваш комментарий оценили',text:'vega и ещё 3 человека поставили лайк комментарию «'+cut+'…»',
-     href:'/title/?cmt='+encodeURIComponent(m.id)},
-  ];
-}
-
 /* состояние: набор прочитанных id */
 let NT_READ=new Set(),NT_TOP=5;
 try{
@@ -5383,7 +5276,21 @@ try{
   if(s&&Array.isArray(s.read))s.read.forEach(id=>NT_READ.add(id));
 }catch(e){}
 function ntSave(){try{localStorage.setItem(NT_KEY,JSON.stringify({read:[...NT_READ]}))}catch(e){}}
-function ntList(){return ntMine().concat(NT_DEMO).sort((a,b)=>a.ts-b.ts)}
+var NT_API=[];        /* уведомления с бэкенда (нужен вход) */
+function ntList(){return NT_API}
+function ntHoursAgo(iso){
+  if(!iso)return 0;
+  return Math.max(0,Math.round((Date.now()-new Date(iso))/36e5));
+}
+function ntLoad(){
+  KuvionData.api.notifsList().then(function(r){
+    NT_API=(r&&r.items||[]).map(function(n){
+      return {id:n.id,k:n.kind||'info',title:n.title||'',text:n.body||'',
+              href:n.url||'#',read:!!n.isRead,ts:ntHoursAgo(n.createdAt)};
+    });
+    ntRender();
+  }).catch(function(){NT_API=[];ntRender();});
+}
 
 function ntWhen(h){
   const pl=(n,a,b,c)=>{const m=n%10,k=n%100;return m===1&&k!==11?a:(m>=2&&m<=4&&(k<10||k>=20)?b:c)};
@@ -5431,18 +5338,21 @@ function ntRender(){
 
 /* «Отметить прочитанными»: помним выбор между визитами */
 $('#bellClear').addEventListener('click',()=>{
-  ntList().forEach(n=>NT_READ.add(n.id));
-  ntSave();ntRender();
-  toast('Уведомления отмечены прочитанными');
+  KuvionData.api.notifsRead().then(function(){
+    ntLoad();
+    toast('Уведомления отмечены прочитанными');
+  }).catch(function(e){toast((e&&e.message)||'Не удалось')});
 });
 /* клик по уведомлению: помечаем прочитанным и уходим по ссылке */
 $('#bellList').addEventListener('click',e=>{
   const a=e.target.closest('.notif');
   if(!a)return;
-  NT_READ.add(a.dataset.id);
-  ntSave();
+  /* статус «прочитано» — на бэкенде; локально просто гасим точку */
+  a.classList.add('is-read');
+  var dot=a.querySelector('.n-dot');if(dot)dot.remove();
 });
-ntRender();
+ntRender();      /* каркас; данные подгрузит ntLoad */
+ntLoad();         /* живая лента — гость увидит пусто */
 
 /* вход: кнопки-триггеры */
 $('#loginBtn').addEventListener('click',()=>openAuth('login'));
@@ -6109,16 +6019,11 @@ if(typeof CMT_CHEV!=='undefined')window.CMT_CHEV=CMT_CHEV;
 if(typeof CMT_TRASH!=='undefined')window.CMT_TRASH=CMT_TRASH;
 if(typeof CMT_ME!=='undefined')window.CMT_ME=CMT_ME;
 if(typeof CMT_DEMO!=='undefined')window.CMT_DEMO=CMT_DEMO;
-if(typeof CMT_MINE!=='undefined')window.CMT_MINE=CMT_MINE;
 if(typeof cmtEsc!=='undefined')window.cmtEsc=cmtEsc;
 if(typeof cmtPl!=='undefined')window.cmtPl=cmtPl;
 if(typeof cmtWhen!=='undefined')window.cmtWhen=cmtWhen;
 if(typeof cmtAva!=='undefined')window.cmtAva=cmtAva;
 if(typeof cmtGrow!=='undefined')window.cmtGrow=cmtGrow;
-if(typeof CMT_ENG_CAST!=='undefined')window.CMT_ENG_CAST=CMT_ENG_CAST;
-if(typeof CMT_ENG_TEXTS!=='undefined')window.CMT_ENG_TEXTS=CMT_ENG_TEXTS;
-if(typeof cmtEngHash!=='undefined')window.cmtEngHash=cmtEngHash;
-if(typeof cmtEngage!=='undefined')window.cmtEngage=cmtEngage;
 if(typeof CMT_SORT!=='undefined')window.CMT_SORT=CMT_SORT;
 if(typeof CMT_RSHOW!=='undefined')window.CMT_RSHOW=CMT_RSHOW;
 if(typeof CMT_LIKED!=='undefined')window.CMT_LIKED=CMT_LIKED;
@@ -6134,9 +6039,7 @@ if(typeof cmtCloseReply!=='undefined')window.cmtCloseReply=cmtCloseReply;
 if(typeof cmtGlide!=='undefined')window.cmtGlide=cmtGlide;
 if(typeof NT_KEY!=='undefined')window.NT_KEY=NT_KEY;
 if(typeof NT_IC!=='undefined')window.NT_IC=NT_IC;
-if(typeof NT_THUMB!=='undefined')window.NT_THUMB=NT_THUMB;
 if(typeof NT_DEMO!=='undefined')window.NT_DEMO=NT_DEMO;
-if(typeof ntMine!=='undefined')window.ntMine=ntMine;
 if(typeof NT_READ!=='undefined')window.NT_READ=NT_READ;
 if(typeof ntSave!=='undefined')window.ntSave=ntSave;
 if(typeof ntList!=='undefined')window.ntList=ntList;
