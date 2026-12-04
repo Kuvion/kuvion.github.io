@@ -116,7 +116,7 @@ function loadSpace(space,params){
   });
 }
 
-/* ---------- api: методы страниц ---------- */
+/* ---------- api: методы страниц (контракт = пространство демо-базы) ---------- */
 var api={
   home:function(){return loadSpace('home')},
   catalog:function(limit){return loadSpace('catalog',limit?{limit:limit}:{})},
@@ -157,16 +157,24 @@ var api={
   /* уведомления авторизованного пользователя */
   notifsList:function(page){return callApi('/api/v1/users/me/notifications'+(page?'?page='+page:''))},
   notifsRead:function(){return callApi('/api/v1/users/me/notifications/read',{method:'POST',body:[]})},
+  /* подборки: список/создание/добавление-удаление тайтла */
+  collsList:function(mine){return callApi('/api/v1/collections'+(mine?'?mine=1':''))},
+  collCreate:function(data){return callApi('/api/v1/collections',{method:'POST',body:data||{}})},
+  collAddItem:function(collId,titleId){return callApi('/api/v1/collections/'+encodeURIComponent(collId)+'/items/'+encodeURIComponent(titleId),{method:'POST',body:{}})},
+  collRemoveItem:function(collId,titleId){return callApi('/api/v1/collections/'+encodeURIComponent(collId)+'/items/'+encodeURIComponent(titleId),{method:'DELETE'})},
   /* плееры тайтла и ссылка на поток — вне пространств (callApi):
      доступны без входа, прогресс просмотра — отдельно */
   players:function(id){return callApi('/api/v1/titles/'+encodeURIComponent(id)+'/players')},
   resolve:function(data){return callApi('/api/v1/players/resolve',{method:'POST',body:data||{}})}
 };
 
-/* ---------- пустой скелет пространства (замена демо-базы) ---------- */
+/* ---------- демо-база (снимок пространств) ---------- */
 function resolve(key){
   return new Promise(function(ok,fail){try{ok(page(key))}catch(e){fail(e)}});
 }
+/* Снимок пространства: страницы получают копию и не могут испортить базу,
+   а общие объекты (tp === titles.aot, тайтлы в нескольких рядах)
+   сохраняют идентичность ссылок — как в исходных данных. */
 function deepClone(x,memo){
   if(Array.isArray(x)){
     if(memo.has(x))return memo.get(x);
