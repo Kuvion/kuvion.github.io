@@ -1709,8 +1709,9 @@ const ratingColor=v=>v>=7?'#86EFAC':v>=5?'#FDE047':'#FCA5A5';
 
 function posterCard(t){
   const st=t.status?STATUS[t.status]:null;
+  const yearTxt=t.year==null?'':String(t.year);
   return `
-  <article class="poster-card" tabindex="0" role="button" data-id="${t.id}" data-title="${t.title}" aria-label="${t.title}, ${t.year}">
+  <article class="poster-card" tabindex="0" role="button" data-id="${t.id}" data-title="${t.title}" aria-label="${t.title}${yearTxt?', '+yearTxt:''}">
     <div class="poster-wrap">
       <img class="poster-img" src="${t.poster}" alt="" loading="lazy">
       <div class="poster-scrim"></div>
@@ -1724,9 +1725,9 @@ function posterCard(t){
     <div class="card-caption">
       <p class="cc-title">${t.title}</p>
       <p class="cc-meta">
-        <span>${t.year}</span><span class="cm-sep">·</span>
+        <span>${yearTxt}</span><span class="cm-sep">·</span>
         <span class="cm-type">${t.type}</span><span class="cm-sep">·</span>
-        <span class="cm-genres" title="${t.genres.join(', ')}">${t.genres.join(', ')}</span>
+        <span class="cm-genres" title="${(t.genres||[]).join(', ')}">${(t.genres||[]).join(', ')}</span>
       </p>
     </div>
   </article>`;
@@ -2131,26 +2132,28 @@ const pluralT=n=>{const a=n%10,b=n%100;return a===1&&b!==11?'тайтл':(a>=2&&
 const byPop=()=>Object.values(TITLES).slice().sort((a,b)=>b.pop-a.pop);
 const eraOf=y=>y>=2020?'2020':y>=2010?'2010':y>=2000?'2000':'old';
 const eraMatch=(t,e)=>e==='old'?t.year<2000:eraOf(t.year)===e;
-/* жанры для панели: по частоте среди тайтлов */
+/* KVUION-LIVE-DEF: бэкендные карточки могут прийти без страны
+   (тайтл без стран в базе) — без || [] цикл падал на TypeError
+   и уводил с собой всю страницу каталога */
 const GENRES=(()=>{
   const f={};
-  Object.values(TITLES).forEach(t=>t.genres.forEach(g=>f[g]=(f[g]||0)+1));
+  Object.values(TITLES).forEach(t=>(t.genres||[]).forEach(g=>f[g]=(f[g]||0)+1));
   return Object.keys(f).sort((a,b)=>f[b]-f[a]||a.localeCompare(b,'ru'));
 })();
 /* страны производства для панели: по частоте среди тайтлов */
 const COUNTRIES=(()=>{
   const f={};
-  Object.values(TITLES).forEach(t=>t.country.forEach(c=>f[c]=(f[c]||0)+1));
+  Object.values(TITLES).forEach(t=>(t.country||[]).forEach(c=>f[c]=(f[c]||0)+1));
   return Object.keys(f).sort((a,b)=>f[b]-f[a]||a.localeCompare(b,'ru'));
 })();
 
 function catFiltered(){
   let list=Object.values(TITLES);
   if(CAT.type)list=list.filter(t=>t.type===CAT.type);
-  if(CAT.genres.size)list=list.filter(t=>[...CAT.genres].every(g=>t.genres.includes(g)));
-  if(CAT.exGenres.size)list=list.filter(t=>![...CAT.exGenres].some(g=>t.genres.includes(g)));   /* исключённые жанры вычитаем */
-  if(CAT.countries.size)list=list.filter(t=>t.country.some(c=>CAT.countries.has(c)));          /* страна: любая из выбранных */
-  if(CAT.exCountries.size)list=list.filter(t=>![...CAT.exCountries].some(c=>t.country.includes(c)));
+  if(CAT.genres.size)list=list.filter(t=>[...CAT.genres].every(g=>(t.genres||[]).includes(g)));
+  if(CAT.exGenres.size)list=list.filter(t=>![...CAT.exGenres].some(g=>(t.genres||[]).includes(g)));   /* исключённые жанры вычитаем */
+  if(CAT.countries.size)list=list.filter(t=>(t.country||[]).some(c=>CAT.countries.has(c)));          /* страна: любая из выбранных */
+  if(CAT.exCountries.size)list=list.filter(t=>![...CAT.exCountries].some(c=>(t.country||[]).includes(c)));
   if(CAT.era)list=list.filter(t=>eraMatch(t,CAT.era));
   if(CAT.rate)list=list.filter(t=>CAT.rate==='low'?t.rating<7:t.rating>=Number(CAT.rate));
   if(CAT.ongo)list=list.filter(t=>CAT.ongo==='ongoing'?t.ongoing:!t.ongoing);
@@ -2160,13 +2163,13 @@ function catFiltered(){
       t.title.toLowerCase().includes(n)||
       t.type.toLowerCase().includes(n)||
       String(t.year).includes(n)||
-      t.genres.join(' ').toLowerCase().includes(n)||
-      t.country.join(' ').toLowerCase().includes(n));
+      (t.genres||[]).join(' ').toLowerCase().includes(n)||
+      (t.country||[]).join(' ').toLowerCase().includes(n));
   }
   const S=CAT.sort;
   list.sort((a,b)=>S==='pop'?b.pop-a.pop
     :S==='rating'?b.rating-a.rating
-    :S==='new'?b.added.localeCompare(a.added)
+    :S==='new'?(b.added||'').localeCompare(a.added||'')
     :S==='year'?b.year-a.year
     :a.title.localeCompare(b.title,'ru'));
   return list;
@@ -2226,7 +2229,7 @@ function buildFdd(id){
     const isG=id==='genre';
     const sel=isG?CAT.genres:CAT.countries, ex=isG?CAT.exGenres:CAT.exCountries;
     const items=isG?GENRES:COUNTRIES;
-    const cnt=v=>Object.values(TITLES).filter(t=>(!CAT.type||t.type===CAT.type)&&(isG?t.genres.includes(v):t.country.includes(v))).length;
+    const cnt=v=>Object.values(TITLES).filter(t=>(!CAT.type||t.type===CAT.type)&&(isG?(t.genres||[]).includes(v):(t.country||[]).includes(v))).length;
     const n=sel.size,e=ex.size;
     const hint=(n||e)
       ?(n?`выбрано <b>${n}</b>`:'')+(n&&e?' · ':'')+(e?`исключено <b>${e}</b>`:'')
