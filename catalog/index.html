@@ -2629,80 +2629,21 @@ const NT_IC={
   plus:'<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9Z"/></svg>',
   sys:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
 };
-/* миниатюры серий — те же постеры, что в каталоге */
-const NT_THUMB={
-  aot:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/9a35191d1d09.jpg',
-  jjk:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/235414089ff8.jpg',
-  tlou:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/078136c3e9d7.jpg',
-  frieren:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/c458046a4f08.jpg',
-};
+/* миниатюры серий: уведомления бэкенда приходят без постеров —
+   поле thumb не используется, демо-CDN удалён */
+const NT_THUMB={};
 
 /* демо-набор: ts — сколько часов назад от якоря «сейчас»
    (5 ноября 2026, как у комментариев); read:1 — прочитанные
    при первом визите. Непрочитанных в свежем профиле три:
    серия, глава и Kuvion+; у серий — постер-миниатюра, у глав
    и служебных событий — цветная иконка */
-const NT_DEMO=[
-  {id:'n-ep-aot19',k:'ep',ts:2,
-   title:'Вышла новая серия',text:'«Атака титанов» — 4 сезон, серия 19',
-   thumb:NT_THUMB.aot,href:'/title/'},
-  {id:'n-ch-csm',k:'ch',ts:5,
-   title:'Вышла новая глава',text:'«Человек-бензопила» — глава 209',
-   href:'/manga/?m=csm'},
-  {id:'n-ep-jjk',k:'ep',ts:9,read:1,
-   title:'Вышла новая серия',text:'«Магическая битва» — 2 сезон, серия 11',
-   thumb:NT_THUMB.jjk,href:'/catalog/'},
-  {id:'n-sys-plus',k:'plus',ts:26,
-   title:'Kuvion+',text:'Ранний доступ к главам манги — на три дня раньше бесплатного релиза',
-   href:'/plus/'},
-  {id:'n-ep-tlou',k:'ep',ts:30,read:1,
-   title:'Вышла новая серия',text:'«Последние из нас» — 2 сезон, серия 3',
-   thumb:NT_THUMB.tlou,href:'/catalog/'},
-  {id:'n-ep-aot18',k:'ep',ts:50,read:1,
-   title:'Вышла новая серия',text:'«Атака титанов» — 4 сезон, серия 18',
-   thumb:NT_THUMB.aot,href:'/title/'},
-  {id:'n-sys-manga',k:'sys',ts:74,read:1,
-   title:'Манга уже на Kuvion',text:'Читайте любимые тайтлы в новой читалке — манга, манхва и маньхуа',
-   href:'/manga/'},
-  {id:'n-ch-op',k:'ch',ts:96,read:1,
-   title:'Вышла новая глава',text:'«Ван Пис» — глава 1129',
-   href:'/manga/?m=onepiece'},
-  {id:'n-ch-csm208',k:'ch',ts:120,read:1,
-   title:'Вышла новая глава',text:'«Человек-бензопила» — глава 208',
-   href:'/manga/?m=csm'},
-  {id:'n-sys-dune',k:'sys',ts:880,read:1,
-   title:'Новый тайтл в каталоге',text:'«Дюна: Часть вторая» — уже доступна к просмотру',
-   href:'/catalog/'},
-  {id:'n-ep-frieren',k:'ep',ts:900,read:1,
-   title:'Вышла новая серия',text:'«Провожающая в последний путь Фрирен» — 2 сезон, серия 12',
-   thumb:NT_THUMB.frieren,href:'/catalog/'},
-  {id:'n-sys-hi',k:'sys',ts:1400,read:1,
-   title:'Добро пожаловать в Kuvion',text:'Соберите первый список и оцените просмотренное — так заработают рекомендации',
-   href:'/profile/'},
-];
+/* Демо-уведомлений больше нет: лента приходит с бэкенда
+   /api/v1/users/me/notifications (нужен вход; гость видит пусто). */
+const NT_DEMO=[];
 
 /* живые события: ответ и лайк на самый свежий свой комментарий
    (появляются, только если вы уже писали на странице тайтла) */
-function ntMine(){
-  let arr=null;
-  try{arr=JSON.parse(localStorage.getItem('kuvion_tcomments_v1')||'null')}catch(e){}
-  if(!Array.isArray(arr)||!arr.length)return [];
-  /* цель — самый свежий корневой комментарий: на ответ никто
-     не «отвечает» (один уровень вложенности), уведомление о
-     ответе на ответ не соберётся */
-  const m=arr.find(x=>!x.parent)||arr[0];
-  const ntEsc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const cut=ntEsc(String(m.text||'').replace(/\s+/g,' ').trim().slice(0,54));
-  return [
-    {id:'n-reply-'+m.id,k:'reply',ts:3,
-     title:'Новый ответ',text:'kira ответил(а) на ваш комментарий «'+cut+'…»',
-     href:'/title/?cmt='+encodeURIComponent(m.id)},
-    {id:'n-like-'+m.id,k:'like',ts:8,
-     title:'Ваш комментарий оценили',text:'vega и ещё 3 человека поставили лайк комментарию «'+cut+'…»',
-     href:'/title/?cmt='+encodeURIComponent(m.id)},
-  ];
-}
-
 /* состояние: набор прочитанных id */
 let NT_READ=new Set(),NT_TOP=5;
 try{
@@ -2710,7 +2651,21 @@ try{
   if(s&&Array.isArray(s.read))s.read.forEach(id=>NT_READ.add(id));
 }catch(e){}
 function ntSave(){try{localStorage.setItem(NT_KEY,JSON.stringify({read:[...NT_READ]}))}catch(e){}}
-function ntList(){return ntMine().concat(NT_DEMO).sort((a,b)=>a.ts-b.ts)}
+var NT_API=[];        /* уведомления с бэкенда (нужен вход) */
+function ntList(){return NT_API}
+function ntHoursAgo(iso){
+  if(!iso)return 0;
+  return Math.max(0,Math.round((Date.now()-new Date(iso))/36e5));
+}
+function ntLoad(){
+  KuvionData.api.notifsList().then(function(r){
+    NT_API=(r&&r.items||[]).map(function(n){
+      return {id:n.id,k:n.kind||'info',title:n.title||'',text:n.body||'',
+              href:n.url||'#',read:!!n.isRead,ts:ntHoursAgo(n.createdAt)};
+    });
+    ntRender();
+  }).catch(function(){NT_API=[];ntRender();});
+}
 
 function ntWhen(h){
   const pl=(n,a,b,c)=>{const m=n%10,k=n%100;return m===1&&k!==11?a:(m>=2&&m<=4&&(k<10||k>=20)?b:c)};
@@ -2758,18 +2713,20 @@ function ntRender(){
 
 /* «Отметить прочитанными»: помним выбор между визитами */
 $('#bellClear').addEventListener('click',()=>{
-  ntList().forEach(n=>NT_READ.add(n.id));
-  ntSave();ntRender();
-  toast('Уведомления отмечены прочитанными');
+  KuvionData.api.notifsRead().then(function(){
+    ntLoad();
+    toast('Уведомления отмечены прочитанными');
+  }).catch(function(e){toast((e&&e.message)||'Не удалось')});
 });
 /* клик по уведомлению: помечаем прочитанным и уходим по ссылке */
 $('#bellList').addEventListener('click',e=>{
   const a=e.target.closest('.notif');
   if(!a)return;
-  NT_READ.add(a.dataset.id);
-  ntSave();
+  a.classList.add('is-read');
+  var dot=a.querySelector('.n-dot');if(dot)dot.remove();
 });
-ntRender();
+ntRender();      /* каркас; данные подгрузит ntLoad */
+ntLoad();         /* живая лента — гость видит пусто */
 
 /* вход: все кнопки-триггеры */
 $('#loginBtn').addEventListener('click',()=>openAuth('login'));
@@ -2958,9 +2915,7 @@ if(typeof randomTitle!=='undefined')window.randomTitle=randomTitle;
 if(typeof setUser!=='undefined')window.setUser=setUser;
 if(typeof NT_KEY!=='undefined')window.NT_KEY=NT_KEY;
 if(typeof NT_IC!=='undefined')window.NT_IC=NT_IC;
-if(typeof NT_THUMB!=='undefined')window.NT_THUMB=NT_THUMB;
 if(typeof NT_DEMO!=='undefined')window.NT_DEMO=NT_DEMO;
-if(typeof ntMine!=='undefined')window.ntMine=ntMine;
 if(typeof NT_READ!=='undefined')window.NT_READ=NT_READ;
 if(typeof ntSave!=='undefined')window.ntSave=ntSave;
 if(typeof ntList!=='undefined')window.ntList=ntList;
