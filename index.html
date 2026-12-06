@@ -1107,47 +1107,9 @@ if(__cs==='s'||__cs==='l'){
     <button class="btn btn-ghost" id="cgRegister" style="height:38px">Создать аккаунт</button>
   </section>
 
-  <section class="row-group" id="sectionTrend">
-    <div class="row-head">
-      <h2 class="row-title">В тренде <span class="rt-count">9</span></h2>
-      <a href="#" class="row-link" data-stub="Каталог">Все
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-      </a>
-      <div class="row-arrows">
-        <button class="row-arrow" data-dir="-1" aria-label="Назад"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
-        <button class="row-arrow" data-dir="1" aria-label="Вперёд"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
-      </div>
-    </div>
-    <div class="row-scroller" id="row-trend"></div>
-  </section>
-
-  <section class="row-group">
-    <div class="row-head">
-      <h2 class="row-title">Аниме <span class="rt-count">5</span></h2>
-      <a href="#" class="row-link" data-stub="Аниме">Все
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-      </a>
-      <div class="row-arrows">
-        <button class="row-arrow" data-dir="-1" aria-label="Назад"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
-        <button class="row-arrow" data-dir="1" aria-label="Вперёд"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
-      </div>
-    </div>
-    <div class="row-scroller" id="row-anime"></div>
-  </section>
-
-  <section class="row-group">
-    <div class="row-head">
-      <h2 class="row-title">Новинки <span class="rt-count">6</span></h2>
-      <a href="#" class="row-link" data-stub="Каталог">Все
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-      </a>
-      <div class="row-arrows">
-        <button class="row-arrow" data-dir="-1" aria-label="Назад"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
-        <button class="row-arrow" data-dir="1" aria-label="Вперёд"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
-      </div>
-    </div>
-    <div class="row-scroller" id="row-new"></div>
-  </section>
+  <!-- KVUION-LIVE-ROWS v2.2: ряды главной строит бэкенд — как в старой
+     версии сайта (тренды/популярное/топы/новинки/сериалы/аниме) -->
+  <div id="dynRows"></div>
 
   <!-- Манга уже здесь: клик ведёт в раздел (/manga/) -->
   <section class="soon-banner" data-stub="Манга" role="button" tabindex="0">
@@ -2165,9 +2127,39 @@ safeOverlayClose($('#logoutModal'),()=>$('#logoutModal').classList.add('hidden')
 /* ---------- инициализация ---------- */
 buildHero();
 $('#row-continue').innerHTML=CONTINUE.map(cwCard).join('');
-$('#row-trend').innerHTML=ROWS.trend.map(posterCard).join('');
-$('#row-anime').innerHTML=ROWS.anime.map(posterCard).join('');
-$('#row-new').innerHTML=ROWS.new.map(posterCard).join('');
+/* KVUION-LIVE-ROWS v2.2: ряды главной — как в старой версии сайта.
+   Бэкенд собирает их по каталогу (популярность = голоса, топы = рейтинг);
+   порядок и заголовки — константы ниже. Ряды, которых бэкенд не прислал
+   (или пустые), не рисуются. */
+(function(){
+  const host=$('#dynRows');if(!host)return;
+  const META={
+    trend:{t:'В тренде',href:'/catalog/'},
+    popular:{t:'Популярное сейчас',href:'/catalog/?type=film'},
+    top:{t:'Лучшие по рейтингу',href:'/catalog/?type=film&sort=rating'},
+    new:{t:'Новинки',href:'/catalog/?sort=year'},
+    series:{t:'Популярные сериалы',href:'/catalog/?type=serial'},
+    topSeries:{t:'Лучшие сериалы',href:'/catalog/?type=serial&sort=rating'},
+    anime:{t:'Аниме',href:'/catalog/?type=anime'}
+  };
+  const CH_L='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>';
+  const CH_R='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>';
+  const ARR='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+  const order=Object.keys(META).filter(k=>ROWS[k]&&ROWS[k].length);
+  host.innerHTML=order.map(k=>`
+  <section class="row-group" data-row="${k}">
+    <div class="row-head">
+      <h2 class="row-title">${META[k].t} <span class="rt-count">${ROWS[k].length}</span></h2>
+      <a href="${META[k].href}" class="row-link">Все ${ARR}</a>
+      <div class="row-arrows">
+        <button class="row-arrow" data-dir="-1" aria-label="Назад">${CH_L}</button>
+        <button class="row-arrow" data-dir="1" aria-label="Вперёд">${CH_R}</button>
+      </div>
+    </div>
+    <div class="row-scroller" id="row-${k}"></div>
+  </section>`).join('');
+  order.forEach(k=>{$('#row-'+k).innerHTML=ROWS[k].map(posterCard).join('');});
+})();
 wireRows();
 setUser('guest');   /* сеанс восстановит kuvion-auth при живом входе */
 heroTimer=setTimeout(()=>heroShow(heroIdx+1),HERO_DUR);
