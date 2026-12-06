@@ -1502,8 +1502,9 @@ const ratingColor=v=>v>=7?'#86EFAC':v>=5?'#FDE047':'#FCA5A5';
 
 function posterCard(t){
   const st=t.status?STATUS[t.status]:null;
+  const yearTxt=t.year==null?'':String(t.year);
   return `
-  <article class="poster-card" tabindex="0" role="button" data-id="${t.id}" data-title="${t.title}" aria-label="${t.title}, ${t.year}">
+  <article class="poster-card" tabindex="0" role="button" data-id="${t.id}" data-title="${t.title}" aria-label="${t.title}${yearTxt?', '+yearTxt:''}">
     <div class="poster-wrap">
       <img class="poster-img" src="${t.poster}" alt="" loading="lazy">
       <div class="poster-scrim"></div>
@@ -1517,9 +1518,9 @@ function posterCard(t){
     <div class="card-caption">
       <p class="cc-title">${t.title}</p>
       <p class="cc-meta">
-        <span>${t.year}</span><span class="cm-sep">·</span>
+        <span>${yearTxt}</span><span class="cm-sep">·</span>
         <span class="cm-type">${t.type}</span><span class="cm-sep">·</span>
-        <span class="cm-genres">${t.genres.join(', ')}</span>
+        <span class="cm-genres">${(t.genres||[]).join(', ')}</span>
       </p>
     </div>
   </article>`;
