@@ -2042,9 +2042,9 @@ $('#pvVMute').addEventListener('click',()=>{
   },{passive:false});
   volUI();
 })();
-/* «Смотреть» из превью: у «Атаки титанов» ведём на готовую страницу */
+/* «Смотреть» из превью: ведём на страницу тайтла (плеер — там) */
 const pvGoWatch=()=>{
-  if(PVD.card&&PVD.card.dataset.id==='aot'){location.href='/title/';return;}
+  if(PVD.card&&PVD.card.dataset.id){location.href='/title/?id='+encodeURIComponent(PVD.card.dataset.id);return;}
   toast('Плеер — в разработке (демо-макет)');
 };
 $('#pvPlay').addEventListener('click',pvGoWatch);
@@ -2170,16 +2170,18 @@ $('#logoutConfirm').addEventListener('click',()=>{
 });
 safeOverlayClose($('#logoutModal'),()=>$('#logoutModal').classList.add('hidden'));
 
-/* ---------- страница результатов поиска ---------- */
-/* Полные списки того, что нашёл дропдаун: тайтлы / персоны / подборки,
-   до SRS_STEP строк в группе, дальше — «Показать ещё». Запрос живёт
-   в адресе (?q=…). Поиск идёт с индикатором загрузки, как в дропдауне:
-   спиннер «Идёт поиск» со скелетоном, при пустом результате — второй
-   этап «Расширяем поиск» (редкие и неточные совпадения — без
-   упоминания сторонних площадок) и только потом пустое состояние;
-   Enter досрочно завершает загрузку и открывает первый результат. */
+/* ---------- страница результатов поиска (живой бэкенд) ----------
+   Полная выдача: тайтлы / манга / персоны / подборки — всё из
+   GET /api/v1/search?q=…&full=1 (адрес и токен — слой kuvion-data).
+   До SRS_STEP строк в группе, дальше — «Показать ещё»; счётчики в
+   заголовках — полное число совпадений на бэкенде. Запрос живёт
+   в адресе (?q=…). Бэкенд недоступен — честное пустое состояние,
+   остальная страница работает. Enter — первый результат (когда
+   выдача готова). Пустой запрос — витрина «Популярно сейчас»
+   (топ каталога бэкенда). */
 const SRS_STEP=10;
-let SRS_SHOWN={t:SRS_STEP,p:SRS_STEP,c:SRS_STEP};
+let SRS_SHOWN={t:SRS_STEP,m:SRS_STEP,p:SRS_STEP,c:SRS_STEP};
+let SRS_LAST=null;   /* последний ответ бэкенда (для «Показать ещё») */
 const srsInput=$('#srsInput');
 
 function srsGroup(kind,label,items,render){
@@ -2194,108 +2196,103 @@ function srsGroup(kind,label,items,render){
     ${more}
   </section>`;
 }
-/* скелетон загрузки: строка со спиннером + четыре строки-заглушки */
-function srsLoadHtml(q,ext){
+/* скелетон загрузки: строка со спиннером + строки-заглушки */
+function srsLoadHtml(q){
   const qq=(q||'').trim();
   const row='<div class="srs-sk-row"><span class="srs-sk-img"></span><span class="srs-sk-ln"><i></i><i></i></span><span class="srs-sk-side"></span></div>';
-  return `<div class="sov-load sov-load--page${ext?' sov-load--ext':''}" role="status">
-    <p class="sov-load-row"><span class="sov-spin" aria-hidden="true"></span><span>${ext?'Расширяем поиск':'Идёт поиск'}${qq?' «'+sovEsc(qq)+'»':''}…</span></p>
-    ${ext?'<p class="sov-load-note">Проверяем редкие и неточные совпадения — это занимает пару секунд</p>':''}
+  return `<div class="sov-load sov-load--page" role="status">
+    <p class="sov-load-row"><span class="sov-spin" aria-hidden="true"></span><span>Идёт поиск${qq?' «'+sovEsc(qq)+'»':''}…</span></p>
     <div class="srs-sk" aria-hidden="true">${row.repeat(4)}</div>
   </div>`;
 }
-/* расчёт выдачи без записи в DOM: {sub, body} — им пользуются и
-   спиннер-обёртка, и «Показать ещё», и досрочный Enter */
-function srsCompute(q){
-  const parse=sovParse(q);
-  if(parse.kind==='empty'){
-    return{sub:'',body:`
-      <p class="sov-label">Популярно сейчас</p>
-      <div class="srs-list">${SDB_POP.map(id=>SDB.find(t=>t.id===id)).filter(Boolean).map(t=>srItem(t,null,false)).join('')}</div>
-      <p class="sov-label">Поиск понимает ID и ссылки</p>
-      <div class="sov-chips">${SOV_EXAMPLES.map(x=>`<button class="sov-chip" data-q="${sovEsc(x.q)}">${sovEsc(x.q)} · ${x.cap}</button>`).join('')}</div>
-      <p class="sov-hint">Ссылки и ID Кинопоиска и Shikimori открывают тайтл напрямую. Персоны ищутся по имени и роли, подборки — по названию и автору.</p>`};
+/* пустой запрос — витрина: популярные тайтлы бэкенда + подсказка */
+function srsShowcase(){
+  $('#srsSub').textContent='';
+  $('#srsBody').innerHTML=
+    `<p class="sov-label">Популярно сейчас</p>
+     <div class="srs-list" id="srsPopular"></div>
+     <p class="sov-hint">Поиск понимает названия (русские и оригинальные), имена персон, названия подборок, ссылки и ID Кинопоиска / Shikimori.</p>`;
+  sovPopular(12).then(items=>{
+    const box=$('#srsPopular');
+    if(!box)return;
+    if(!items.length){box.closest('.sov-label')?.remove();box.remove();return}
+    box.innerHTML=items.map(t=>srItem(sovTitleCard(t),null,false)).join('');
+  });
+}
+/* выдача по ответу бэкенда: {sub, body} */
+function srsCompute(q,data,err){
+  const qq=(q||'').trim();
+  if(!qq)return{sub:'',body:''};
+  if(err){
+    return{sub:'',
+      body:srMiss('Поиск недоступен',
+        'Не удалось связаться с бэкендом'+(err&&err.message?' ('+sovEsc(err.message)+')':'')+'. Проверьте, запущен ли сервер, и попробуйте ещё раз.')};
   }
-  if(parse.kind!=='text'){
-    let html='';
-    if(parse.kind==='kp'||parse.kind==='shiki'){
-      const src=parse.kind==='kp'?'Кинопоиска':'Shikimori';
-      const found=sovByExt(parse.kind,parse.id);
-      html+=found.length
-        ?srExact(found,`Ссылка ${src} распознана · ${parse.path}`)
-        :srMiss(`Ссылка ${src} распознана · ${parse.path}`,
-          `В демо-базе нет тайтла с таким ID — в реальном сервисе ссылка открыла бы его страницу с ${src}. Попробуйте демо-примеры ниже.`);
-    }else if(parse.kind==='num'){
-      const found=[...sovByExt('kp',parse.id),...sovByExt('shiki',parse.id)];
-      html+=found.length
-        ?srExact(found,`Внешний ID · ${parse.id}`)
-        :srMiss(`Внешний ID · ${parse.id}`,
-          `Такого ID нет в демо-базе. Это может быть номер с Кинопоиска или Shikimori — вставьте ссылку целиком или попробуйте примеры ниже.`);
-    }else if(parse.kind==='badlink'){
-      html+=srMiss('Ссылка не распознана',
-        `Это адрес ${parse.host}, но номер тайтла в нём не виден. Нужна ссылка на страницу тайтла: kinopoisk.ru/film/258687 или shikimori.one/animes/16498.`);
-    }
-    if(/sr-exact--miss/.test(html))html+=sovExamplesHtml();
-    return{sub:'',body:html};
-  }
-  const norm=parse.norm;
-  const titles=sovByText(parse);
-  const pers=sovPersByText(parse);
-  const colls=sovCollsByText(parse);
-  const total=titles.length+pers.length+colls.length;
+  const g=sovGroups(data);
+  const total=g.titles.count+g.manga.count+g.persons.count+g.collections.count;
   if(!total){
-    return{sub:`По запросу «${sovEsc(q)}» ничего не нашлось`,
-      body:`<p class="sov-empty">По запросу «${sovEsc(q)}» ничего не нашлось — попробуйте иначе: другой язык названия, имя персоны, автора подборки или ссылку Кинопоиска / Shikimori.</p>`+sovExamplesHtml()};
+    return{sub:`По запросу «${sovEsc(qq)}» ничего не нашлось`,
+      body:`<p class="sov-empty">По запросу «${sovEsc(qq)}» ничего не нашлось — попробуйте иначе: другой язык названия, имя персоны, автора подборки или ссылку Кинопоиска / Shikimori.</p>`};
   }
-  const sub='По запросу «'+sovMark(q,norm.length>1?norm:null)+'» нашлось: '+[
-    titles.length?`<b>${titles.length}</b> ${sovPlural(titles.length,'тайтл','тайтла','тайтлов')}`:'',
-    pers.length?`<b>${pers.length}</b> ${sovPlural(pers.length,'персона','персоны','персон')}`:'',
-    colls.length?`<b>${colls.length}</b> ${sovPlural(colls.length,'подборка','подборки','подборок')}`:''
+  const norm=qq.length>1?qq.toLowerCase():null;
+  const sub='По запросу «'+sovMark(qq,norm)+'» нашлось: '+[
+    g.titles.count?`<b>${g.titles.count}</b> ${sovPlural(g.titles.count,'тайтл','тайтла','тайтлов')}`:'',
+    g.manga.count?`<b>${g.manga.count}</b> ${sovPlural(g.manga.count,'манга','манги','манги')}`:'',
+    g.persons.count?`<b>${g.persons.count}</b> ${sovPlural(g.persons.count,'персона','персоны','персон')}`:'',
+    g.collections.count?`<b>${g.collections.count}</b> ${sovPlural(g.collections.count,'подборка','подборки','подборок')}`:''
   ].filter(Boolean).join(' · ');
   return{sub,body:
-    srsGroup('t','Тайтлы',titles,x=>srItem(x,norm))+
-    srsGroup('p','Персоны',pers,x=>srPerson(x,norm))+
-    srsGroup('c','Подборки',colls,x=>srColl(x,norm))};
+    srsGroup('t','Тайтлы',g.titles.items.map(sovTitleCard),x=>srItem(x,norm))+
+    srsGroup('m','Манга',g.manga.items.map(sovMangaCard),x=>srItem(x,norm))+
+    srsGroup('p','Персоны',g.persons.items.map(sovPersonCard),x=>srPerson(x,norm))+
+    srsGroup('c','Подборки',g.collections.items.map(sovCollCard),x=>srColl(x,norm))};
 }
 function srsShow(r){
   $('#srsSub').innerHTML=r.sub;
   $('#srsBody').innerHTML=r.body;
 }
 function srsReset(){
-  SRS_SHOWN={t:SRS_STEP,p:SRS_STEP,c:SRS_STEP};
+  SRS_SHOWN={t:SRS_STEP,m:SRS_STEP,p:SRS_STEP,c:SRS_STEP};
 }
 function srsSyncUrl(q){
   try{history.replaceState(null,'',q.trim()?'?q='+encodeURIComponent(q):location.pathname)}catch(err){}
 }
-/* поиск с индикатором: те же две фазы, что в дропдауне; пустой
-   запрос рисуется сразу — это не поиск, а витрина */
-let srsT1=null,srsT2=null,srsSeq=0;
-function srsStop(){
-  if(srsT1){clearTimeout(srsT1);srsT1=null}
-  if(srsT2){clearTimeout(srsT2);srsT2=null}
-}
+/* поиск: спиннер → запрос бэкенда → выдача; поздние вводы
+   перезапускают последовательность (seq-защита, как в дропдауне) */
+let srsSeq=0,srsPending=null;
 function srsSearch(q){
-  srsStop();srsReset();
+  srsSeq++;
+  srsReset();
   srsSyncUrl(q);
-  if(sovParse(q).kind==='empty'){srsShow(srsCompute(q));return}
-  const seq=++srsSeq;
+  const qq=(q||'').trim();
+  if(!qq){srsShowcase();return}
+  const seq=srsSeq;
   $('#srsSub').textContent='';
-  $('#srsBody').innerHTML=srsLoadHtml(q,false);
-  srsT1=setTimeout(()=>{
-    if(seq!==srsSeq)return;
-    const r=srsCompute(q);
-    if(!/sr-item/.test(r.body)){
-      $('#srsBody').innerHTML=srsLoadHtml(q,true);
-      srsT2=setTimeout(()=>{if(seq!==srsSeq)return;srsShow(r)},SOV_DELAY_EXT);
-    }else srsShow(r);
-  },SOV_DELAY);
+  $('#srsBody').innerHTML=srsLoadHtml(qq);
+  const p=sovApi('/api/v1/search?q='+encodeURIComponent(qq)+'&full=1')
+    .then(data=>{
+      if(seq!==srsSeq)return;
+      SRS_LAST={q:qq,data:data,err:null};
+      srsShow(srsCompute(qq,data,null));
+    },err=>{
+      if(seq!==srsSeq)return;
+      SRS_LAST={q:qq,data:null,err:err};
+      srsShow(srsCompute(qq,null,err));
+    });
+  srsPending={seq:seq,promise:p};
 }
-/* Enter не ждёт спиннера: досрочно дорисовывает выдачу, чтобы правило
-   «Enter — первый результат» работало и во время загрузки */
-function srsFlush(){
-  if(!srsT1&&!srsT2)return;
-  srsStop();srsSeq++;
-  srsShow(srsCompute(srsInput.value));
+/* Enter: первый результат, когда выдача готова (или запрос завершится) */
+function srsEnter(){
+  const qq=srsInput.value.trim();
+  if(!qq)return;
+  const go=()=>{
+    const first=$('#srsBody .sr-item');
+    if(first){sovSaveRecent(qq);first.click();}
+  };
+  if(SRS_LAST&&SRS_LAST.q===qq){go();return}
+  if(srsPending&&srsPending.seq===srsSeq){
+    srsPending.promise.then(go);
+  }
 }
 function srsStart(){
   let q='';
@@ -2306,28 +2303,17 @@ function srsStart(){
 }
 srsInput.addEventListener('input',()=>srsSearch(srsInput.value));
 srsInput.addEventListener('keydown',e=>{
-  if(e.key==='Enter'){
-    srsFlush();
-    const first=$('#srsBody .sr-item');
-    if(first)first.click();
-  }
+  if(e.key==='Enter'){e.preventDefault();srsEnter()}
 });
 $('#srsBody').addEventListener('click',e=>{
-  const chip=e.target.closest('.sov-chip');
-  if(chip){
-    srsInput.value=chip.dataset.q;
-    srsSearch(chip.dataset.q);
-    srsInput.focus();
-    return;
-  }
   const more=e.target.closest('.srs-more');
   if(more){
     SRS_SHOWN[more.dataset.kind]+=SRS_STEP;
-    srsShow(srsCompute(srsInput.value));
+    if(SRS_LAST)srsShow(srsCompute(SRS_LAST.q,SRS_LAST.data,SRS_LAST.err));
     return;
   }
   /* строка выдачи: запомнить запрос — переход сделает общий
-     документ-обработчик (data-href / data-local / тост) */
+     документ-обработчик (data-href / data-local) */
   const row=e.target.closest('.sr-item');
   if(row)sovSaveRecent(srsInput.value);
 });
@@ -2504,10 +2490,9 @@ document.addEventListener('click',e=>{
   }
   const hw=e.target.closest('[data-hero-watch]');
   if(hw){
-    /* у тайтла с готовой страницей (затычка «Атаки титанов») кнопка
-       «Смотреть» ведёт на страницу тайтла, а не в заглушку плеера */
+    /* кнопка «Смотреть» ведёт на страницу тайтла — плеер там */
     const slide=hw.closest('.hero-slide');
-    if(slide&&slide.dataset.id==='aot'){location.href='/title/';return;}
+    if(slide&&slide.dataset.id){location.href='/title/?id='+encodeURIComponent(slide.dataset.id);return;}
     toast('Плеер — в разработке (демо-макет)');return;
   }
   const hf=e.target.closest('[data-hero-fav]');
@@ -2519,8 +2504,8 @@ document.addEventListener('click',e=>{
   const card=e.target.closest('.poster-card,.cw-card');
   if(card){
     hidePreview();
-    /* для «Атаки титанов» страница-макет уже готова — ведём на неё */
-    if(card.dataset.id==='aot'){location.href='/title/';return;}
+    /* карточка ведёт на страницу тайтла */
+    if(card.dataset.id){location.href='/title/?id='+encodeURIComponent(card.dataset.id);return;}
     toast('Страница «'+card.dataset.title+'» — в разработке');
     return;
   }
@@ -2550,7 +2535,7 @@ document.addEventListener('keydown',e=>{
   if(e.key!=='Enter')return;
   const card=e.target.closest?.('.poster-card,.cw-card');
   if(card){
-    if(card.dataset.id==='aot'){location.href='/title/';return;}
+    if(card.dataset.id){location.href='/title/?id='+encodeURIComponent(card.dataset.id);return;}
     toast('Страница «'+card.dataset.title+'» — в разработке');
   }
 });

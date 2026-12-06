@@ -2712,6 +2712,9 @@ function updatePvStatus(t){
    #notify): ссылкой можно поделиться, кнопка «назад» из
    другого раздела возвращает к последнему открытому. */
 
+/* база картинок статических пресетов (баннеры профиля); демо-контент
+   каталога здесь не участвует — до вынесения пресетов в настройки бэкенда */
+const CDN='https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/';
 const PF_BANNERS=[
   {id:'none',     kind:'none', name:'Без баннера'},
   {id:'nebula',   kind:'img',  name:'Туманность',      url:CDN+'0098ff7224b3.jpg'},

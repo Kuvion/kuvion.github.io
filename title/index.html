@@ -4887,6 +4887,24 @@ const CMT_LIKED=new Set(),CMT_SPOIL_OPEN=new Set();
    deleted,mine,replies[]}. Сортировка — серверная (new|pop). */
 var CMT_API=[];        /* корневые комментарии с ответами */
 var CMT_TITLE_ID=null;
+/* хелперы рендера комментариев (унифицированы со страницей манги) */
+const cmtEsc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function cmtPl(n,a,b,c){const m=n%10,h=n%100;return m===1&&h!==11?a:(m>=2&&m<=4&&(h<10||h>=20)?b:c)}
+function cmtWhen(h){
+  if(h<=0)return 'только что';
+  if(h<24)return h+' '+cmtPl(h,'час','часа','часов')+' назад';
+  const d=Math.round(h/24);
+  if(d===1)return 'вчера';
+  if(d<7)return d+' '+cmtPl(d,'день','дня','дней')+' назад';
+  if(d<31){const w=Math.round(d/7);return w===1?'неделю назад':w+' '+cmtPl(w,'неделю','недели','недель')+' назад'}
+  const mo=Math.round(d/30);
+  return mo===1?'месяц назад':mo+' '+cmtPl(mo,'месяц','месяца','месяцев')+' назад';
+}
+function cmtAva(u,img,plus){
+  const ring=plus?' cmt-ava--plus':'';
+  const inner=img?`<img src="${cmtEsc(img)}" alt="">`:cmtEsc((u||'?').slice(0,1).toUpperCase());
+  return `<span class="cmt-ava${ring}" aria-hidden="true">${inner}</span>`;
+}
 function cmtApiMap(items){
   return (items||[]).map(function(c){
     return {
