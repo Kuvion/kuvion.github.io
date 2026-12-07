@@ -5512,7 +5512,7 @@ document.addEventListener('keydown',e=>{
   }catch(e){}
 })();
 
-/* ---------- KVUION-LIVE: живые плееры и трейлер из бэкенда ----------
+/* ---------- KVUION-LIVE: живые плееры и трейлер из бэкенда (v3) ----------
    В live-режиме плеер перестаёт быть демо-макетом:
    • список источников — GET /api/v1/titles/{id}/players (без входа);
    • ссылка на поток — POST /api/v1/players/resolve;
@@ -5524,8 +5524,11 @@ document.addEventListener('keydown',e=>{
    • трейлер — если у тайтла есть tp.trailer (YouTube) — настоящий,
      если нет — кнопка «Трейлер» и фейковая миниатюра скрываются;
    • превью карточек берёт wideList с бэкенда (не wide2..4).
-   Если источников у тайтла нет — честная плашка вместо фейковых
-   дропдаунов. В демо-режиме всё работает как раньше. */
+   v3 (правило владельца: «заглушек плееров не должно быть»):
+   если источников нет ИЛИ API плееров недоступен — демо-макет
+   плеера скрывается (is-live-empty), остаётся честная плашка.
+   Источники добавляются динамически: в списке выбора — только
+   реально существующие (как в старой версии сайта). */
 (function(){
   if(KuvionData.mode!=='live')return;
   if(!TP||!TP.id)return;
@@ -5535,7 +5538,9 @@ document.addEventListener('keydown',e=>{
     '.pl-live-iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:7;background:#000}'+
     '.pl-live-video{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:7;background:#000}'+
     '.player-stage.is-live-embed .pl-frame,.player-stage.is-live-hls .pl-frame{display:none}'+
-    '.player-stage.is-live-embed .pl-embed,.player-stage.is-live-hls .pl-embed{display:none}';
+    '.player-stage.is-live-embed .pl-embed,.player-stage.is-live-hls .pl-embed{display:none}'+
+    /* нет источников — прячем демо-макет плеера, остаётся плашка */
+    '.player-stage.is-live-empty .pl-frame,.player-stage.is-live-empty .pl-embed{display:none}';
   document.head.appendChild(liveCss);
 
   var liveItems=[];
@@ -5562,7 +5567,7 @@ document.addEventListener('keydown',e=>{
       v.remove();
     }
     if(liveHlsInst){try{liveHlsInst.destroy();}catch(_){ }liveHlsInst=null;}
-    stage.classList.remove('is-live-embed','is-live-hls');
+    stage.classList.remove('is-live-embed','is-live-hls','is-live-empty');
   }
 
   function liveEmbedIframe(url){
@@ -5714,13 +5719,17 @@ document.addEventListener('keydown',e=>{
     if(!liveItems.length){
       liveClearStage();
       stage.classList.remove('is-loading','is-embed');
+      /* демо-макет не показываем: честное пустое состояние */
+      stage.classList.add('is-live-empty');
       $('#plPanel').classList.add('hidden');
       $('#plEpsWrap').classList.add('hidden');
       $('#plNext').classList.add('hidden');
       $('#plNotice').classList.remove('hidden');
-      $('#plNoticeText').innerHTML='У этого тайтла пока <b>нет добавленных плееров</b>. Источники появятся, когда их зальют в базу.';
+      $('#plNoticeText').innerHTML='Плееры для этого тайтла <b>пока не найдены</b>. '+
+        'Если у источника они появятся — обнови страницу позже.';
       return;
     }
+    stage.classList.remove('is-live-empty');
     var src=null;
     for(var i=0;i<liveItems.length;i++)if(liveItems[i].id===VW.src){src=liveItems[i];break;}
     if(!src)src=liveItems[0];
@@ -5772,6 +5781,7 @@ document.addEventListener('keydown',e=>{
     }).catch(function(e){
       stage.classList.remove('is-loading');
       liveClearStage();
+      stage.classList.add('is-live-empty');
       toast('«'+src.name+'»: '+(e&&e.message?e.message:'поток недоступен'));
     });
   }
@@ -5895,7 +5905,12 @@ document.addEventListener('keydown',e=>{
     VW.voice=(SRC_VOICES[VW.src]||[])[0]||'';
     liveApply();
   }).catch(function(e){
+    /* API недоступен/ошибка — честная заглушка, а не молчаливый
+       возврат к фейковому демо-плееру (заглушек быть не должно) */
     console.warn('[kuvion-live] плееры: '+e.message);
+    liveReady=true;
+    liveItems=[];
+    liveApply();
   });
 })();
 
