@@ -24,6 +24,15 @@
    «невидимая стена», драг-скролл, превью-панель и меню состояния.
    Всё та же защита от «залипания» hover после драга — .is-hover
    вешается только реальным движением мыши.
+   Доработка v8 (08.12, только собственный плеер — решение владельца):
+   • макеты плееров удалены: демо-реестр источников (Alloha, Kodik,
+     Kinobox, VeoVeo, Turbo, Collaps, Gencit, Videoseed), демо-озвучки
+     и «Лаборатория» (наборы источников, iframe-фолбэк) вырезаны;
+   • в live-режиме остаются только HLS-источники (kind=hls — сейчас
+     Anilibria): список фильтруется, внешние встройки (iframe,
+     kinobox) и браузерный фолбэк агрегатора не используются;
+   • сцена «внешний плеер · демо» (.pl-embed) и фейковые метки
+     «просмотренных» серий удалены; трейлер (YouTube/mp4) — как был.
    Доработка v2.12 (14.11, вечер):
    • раскрытые спойлеры и лайки переживают перерисовку списка
      («Показать ещё», смена сортировки, публикация) — состояние
@@ -668,58 +677,9 @@ body.is-guest .card-dots{display:none}
 
 .preview:hover .pv-play{background:rgba(255,255,255,.28);transform:translate(-50%,-50%) scale(1.07)}
 
-
-/* «трейлер»: имитация видео — кен-бёрнс, полоса прогресса, звук */
-.pv-video{position:absolute;inset:0;z-index:1;display:none;background:#0b0b0e;overflow:hidden}
-
-.pv-media.is-trailer .pv-video{display:block}
-
-.pv-media.is-trailer>img{opacity:0}
-
-.pv-media.is-trailer{cursor:pointer}
-
-.pv-video img{width:100%;height:100%;object-fit:cover;transition:opacity .2s ease;animation:pv-kb 6.5s ease-in-out infinite alternate}
-
-@keyframes pv-kb{from{transform:scale(1.03) translate(-1.4%,0)}to{transform:scale(1.16) translate(1.4%,0)}}
-
-.pv-vchip{
-  position:absolute;top:10px;left:10px;z-index:3;
-  display:inline-flex;align-items:center;height:22px;padding:0 10px;border-radius:7px;
-  background:rgba(0,0,0,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  border:1px solid rgba(255,255,255,.14);
-  font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;
-}
-
-.pv-vbar{position:absolute;left:12px;right:12px;bottom:12px;height:3px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;z-index:3}
-
-.pv-vbar span{display:block;height:100%;background:#fff;border-radius:99px;transform-origin:left;transform:scaleX(0)}
-
-.pv-media.is-trailer:not(.is-paused) .pv-vbar span{animation:pv-progress 24s linear infinite}
-
-@keyframes pv-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-
-.pv-media.is-paused .pv-video img{animation-play-state:paused}
-
-/* громкость трейлера: кнопка + выдвижной ползунок. Поднята над
-   полосой таймлайна (bottom:26px), чтобы не наезжать на неё.
-   В проде слайдер управляет плеером YouTube (IFrame API:
-   player.setVolume(0..100)); в макете звук синтезирует WebAudio. */
-.pv-vol{
-  position:absolute;right:10px;bottom:26px;z-index:4;
-  display:flex;align-items:center;gap:7px;
-}
-
-.pv-vol-track{width:0;overflow:hidden;transition:width .28s cubic-bezier(.2,.7,.2,1)}
-
-.pv-vol:hover .pv-vol-track,.pv-vol.dragging .pv-vol-track{width:80px}
-
-.pv-vol-slider{position:relative;width:80px;height:28px;display:flex;align-items:center;cursor:pointer;touch-action:none}
-
 .vs-rail{position:relative;display:block;width:100%;height:4px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden}
 
 .vs-fill{position:absolute;top:0;bottom:0;left:0;width:55%;background:#fff;border-radius:99px}
-
-.pv-vol-slider:hover .vs-fill,.pv-vol.dragging .vs-fill{box-shadow:0 0 10px rgba(255,255,255,.45)}
 
 .vs-thumb{
   position:absolute;top:50%;left:55%;width:11px;height:11px;border-radius:50%;
@@ -727,29 +687,12 @@ body.is-guest .card-dots{display:none}
   transition:transform .15s;pointer-events:none;
 }
 
-.pv-vol-slider:hover .vs-thumb,.pv-vol.dragging .vs-thumb{transform:translate(-50%,-50%) scale(1.3)}
-
-.pv-vol.is-muted .vs-rail{opacity:.45}
-
 .vs-bubble{
   position:absolute;bottom:calc(100% - 2px);left:50%;transform:translateX(-50%);
   padding:2px 7px;border-radius:7px;background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.18);
   font-size:10px;font-weight:800;color:#fff;white-space:nowrap;pointer-events:none;
   opacity:0;transition:opacity .15s;
 }
-
-.pv-vol:hover .vs-bubble,.pv-vol.dragging .vs-bubble{opacity:1}
-
-.pv-vmute{
-  flex:none;width:30px;height:30px;border-radius:9px;
-  background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  color:#fff;display:flex;align-items:center;justify-content:center;transition:.15s;padding:0;
-}
-
-.pv-vmute:hover{background:rgba(255,255,255,.22)}
-
-.pv-vmute.is-off{color:var(--text-3)}
 
 /* стрелки переключения кадров прямо на превью */
 .pv-nav{
@@ -770,8 +713,8 @@ body.is-guest .card-dots{display:none}
 .pv-nav:hover{background:rgba(255,255,255,.24)}
 
 
-/* миниатюры: вручную переключаем «трейлер / кадры»; кадров может
-   быть много — полоса прокручивается, активная выезжает в центр */
+/* миниатюры: кадров может быть много — полоса прокручивается,
+   активная выезжает в центр */
 .pv-thumbs{
   display:flex;gap:6px;padding:10px 12px 0;
   overflow-x:auto;scrollbar-width:none;
@@ -794,15 +737,6 @@ body.is-guest .card-dots{display:none}
 .pv-thumb:hover{border-color:var(--border-3)}
 
 .pv-thumb.is-on{border-color:#fff;box-shadow:0 0 0 1px #fff}
-
-.pv-thumb--trailer{
-  flex:1.35;min-width:66px;display:flex;align-items:center;justify-content:center;gap:6px;
-  font-size:10px;font-weight:700;color:var(--text-2);white-space:nowrap;
-}
-
-.pv-thumb--trailer svg{color:#fff}
-
-.pv-thumb--trailer.is-on{color:#fff}
 
 .pv-body{padding:12px 16px 16px}
 
@@ -1523,8 +1457,6 @@ body:not(.is-guest) .cmt-fake{display:none}
   .preview{transition:none}
   .preview.waving .pv-wave::before,.pv-media.waving::after{animation:none}
   .sov-panel.is-searching::after,.sov-spin,.sov-sk-img,.sov-sk-ln i,.sov-sk-side,.srs-sk-img,.srs-sk-ln i,.srs-sk-side{animation:none}
-  .pv-video img{animation:none}
-  .pv-media.is-trailer:not(.is-paused) .pv-vbar span{animation:none}
   *{scroll-behavior:auto}
 }
 
@@ -1771,24 +1703,12 @@ body:not(.is-guest) .cmt-fake{display:none}
 
 .pl-ep:hover{background:var(--surface-2);color:#fff;border-color:var(--border-2)}
 
-/* просмотренная серия — приглушена, точка снизу */
-.pl-ep.is-watched{color:var(--text-3)}
-
-.pl-ep.is-watched::after{
-  content:'';position:absolute;left:50%;bottom:5px;width:4px;height:4px;
-  transform:translateX(-50%);border-radius:50%;background:var(--ok);
-}
-
-.pl-ep.is-watched:hover::after{background:#fff}
-
-/* текущая серия — белая, с полосой прогресса внутри */
+/* текущая серия — белая, с полоской прогресса внутри */
 .pl-ep.is-cur{background:#fff;color:#000;border-color:#fff;box-shadow:0 6px 22px -6px rgba(255,255,255,.45)}
 
 .pl-ep.is-cur:hover{background:#fff;color:#000}
 
 .pl-ep.is-cur::after{display:none}
-
-.pe-prog{position:absolute;left:0;bottom:0;height:3px;background:#000;border-radius:99px}
 
 /* подсказка сразу под видимой полосой серий отодвинута ниже: свечение
    текущей серии тает вниз на ~20px, и карточка подсказки не должна
@@ -1796,66 +1716,10 @@ body:not(.is-guest) .cmt-fake{display:none}
 #plEpsWrap:not(.hidden)+.pl-notice{margin-top:24px}
 
 
-/* --- внешний плеер: имитация iframe --- */
+/* --- внешний iframe (трейлер): наша панель и топ-бар уходят --- */
 .player-stage.is-embed .pl-top,
 .player-stage.is-embed .pl-bar,
 .player-stage.is-embed .pl-big{display:none}
-
-.pl-embed{position:absolute;inset:0;z-index:4;display:none}
-
-.player-stage.is-embed .pl-embed{display:block}
-
-.ple-top{
-  position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;
-  padding:14px 18px;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent);
-}
-
-.ple-brand{
-  display:inline-flex;align-items:center;gap:8px;flex:none;
-  font-weight:800;font-size:14px;letter-spacing:.02em;color:var(--ple-hue,#fff);
-}
-
-.ple-brand::before{
-  content:'';width:9px;height:9px;border-radius:3px;flex:none;
-  background:var(--ple-hue,#fff);box-shadow:0 0 14px var(--ple-hue,#fff);
-}
-
-.ple-ep{
-  font-size:11.5px;font-weight:600;color:rgba(255,255,255,.78);white-space:nowrap;
-  background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.1);
-  padding:3px 9px;border-radius:6px;
-}
-
-.ple-play{
-  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-  width:62px;height:62px;border-radius:16px;border:0;background:#fff;color:#000;
-  display:flex;align-items:center;justify-content:center;padding:0;
-  box-shadow:0 14px 44px rgba(0,0,0,.55);
-  transition:opacity .2s,transform .22s cubic-bezier(.2,.7,.2,1.5);
-}
-
-.ple-play:hover{transform:translate(-50%,-50%) scale(1.06)}
-
-.player-stage.is-playing .ple-play{opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.6)}
-
-.ple-bar{
-  position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;
-  padding:12px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.65));
-  pointer-events:none;
-}
-
-.ple-time,.ple-dur{flex:none;font-size:11.5px;font-weight:600;color:rgba(255,255,255,.85);font-variant-numeric:tabular-nums}
-
-.ple-rail{flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
-
-.ple-fill{display:block;height:100%;width:0;border-radius:99px;background:var(--ple-hue,#fff)}
-
-.ple-mark{
-  position:absolute;right:14px;bottom:50px;pointer-events:none;
-  font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
-  color:rgba(255,255,255,.5);background:rgba(0,0,0,.42);
-  border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:3px 8px;
-}
 
 
 /* --- смена потока: источник/серия/озвучка --- */
@@ -2076,11 +1940,6 @@ body.is-guest .tp-statuschip{display:none}
 
 body.is-guest #tpStatusBtn{display:none}
 
-/* гость не хранит историю просмотра: без меток «просмотрено» и прогресса */
-body.is-guest .pl-ep.is-watched::after{display:none}
-
-body.is-guest .pe-prog{display:none}
-
 
 /* ============ АДАПТИВ СТРАНИЦЫ ТАЙТЛА ============ */
 @media (max-width:900px){
@@ -2105,8 +1964,6 @@ body.is-guest .pe-prog{display:none}
   .pl-dd{flex:1;min-width:calc(50% - 4px)}
   .pl-dd-btn{min-width:0;width:100%}
   .pl-dd-val{max-width:none}
-  .ple-play{width:54px;height:54px;border-radius:13px}
-  .ple-mark{right:10px;bottom:48px}
   .pl-load .plt{font-size:11.5px}
   .pl-eps{gap:8px}
   .pl-eps-strip{padding:12px 8px 20px;margin:-12px -8px -20px}
@@ -2471,33 +2328,19 @@ if(typeof KVCL!=='undefined')window.KVCL=KVCL;
 </section>
 
 <!-- ================= ПЛЕЕР ================= -->
-<!-- Источники-плееры: Alloha, Kodik и Anilibria (отдаёт HLS) играют
-     в нашем плеере — потоки мы берём под свой контроль; VeoVeo, Turbo,
-     Collaps, Gencit и Videoseed — внешние iframe со своим интерфейсом
-     (в макете — имитация). Панель под сценой — по образцу animeon:
-     дропдауны источника, озвучки и сезона + полоса переключения
-     серий под самим плеером (постеров серий у нас нет — только
-     номера). «Смотреть» и «Трейлер» в hero скроллят сюда и запускают
-     демо-фрагмент (с 78%, как в «вы остановились») или трейлер. -->
+<!-- Собственный плеер сайта: играет HLS-потоки (сейчас — Anilibria),
+     управляется нашей панелью (кнопки, таймлайн, громкость, качество,
+     фуллскрин). Источники и карта серий приходят с бэкенда
+     (KVUION-LIVE ниже); внешние iframe-встройки и демо-источники
+     макета удалены. Трейлер — YouTube/mp4 по ссылке от бэкенда.
+     Панель под сценой: дропдауны источника, озвучки и сезона +
+     полоса серий выбранного сезона. -->
 <section class="player" id="playerBlock" aria-label="Плеер">
   <div class="player-stage is-idle" id="playerStage" tabindex="0" aria-label="Плеер">
     <img class="pl-frame" id="plFrame" alt="">
     <div class="pl-shade"></div>
-    <div class="pl-embed" id="plEmbed">
-      <div class="ple-top">
-        <span class="ple-brand" id="pleBrand">VeoVeo</span>
-        <span class="ple-ep" id="pleEp"></span>
-      </div>
-      <button class="ple-play" id="plePlay" aria-label="Воспроизвести"></button>
-      <div class="ple-bar">
-        <span class="ple-time" id="pleTime">0:00</span>
-        <span class="ple-rail"><span class="ple-fill" id="pleFill"></span></span>
-        <span class="ple-dur" id="pleDur">0:00</span>
-      </div>
-      <span class="ple-mark" id="pleMark">внешний плеер</span>
-    </div>
     <div class="pl-top">
-      <span class="pl-name">Атака титанов</span>
+      <span class="pl-name"></span>
       <span class="pl-chip" id="plChip"></span>
       <span class="pl-chip pl-chip--src" id="plSrcChip"></span>
     </div>
@@ -2962,22 +2805,6 @@ if(typeof KVCL!=='undefined')window.KVCL=KVCL;
   <div class="pv-wave" aria-hidden="true"></div>
   <div class="pv-media" id="pvMedia">
     <img id="pvImg" src="" alt="">
-    <div class="pv-video" aria-hidden="true">
-      <img id="pvVFrame" src="" alt="">
-      <span class="pv-vchip">Трейлер · 0:24</span>
-      <div class="pv-vbar"><span></span></div>
-      <!-- громкость: выдвижной ползунок + мьют, поднята над таймлайном -->
-      <div class="pv-vol" id="pvVol">
-        <div class="pv-vol-track">
-          <div class="pv-vol-slider" id="pvVolSlider" role="slider" aria-label="Громкость" aria-valuemin="0" aria-valuemax="100" aria-valuenow="55" tabindex="0">
-            <span class="vs-rail"><span class="vs-fill" id="vsFill"></span></span>
-            <span class="vs-thumb" id="vsThumb"></span>
-            <span class="vs-bubble" id="vsBubble">55%</span>
-          </div>
-        </div>
-        <button class="pv-vmute" id="pvVMute" aria-label="Звук"></button>
-      </div>
-    </div>
     <div class="pv-shade"></div>
     <button class="pv-nav pv-nav--prev" id="pvPrev" aria-label="Предыдущий кадр">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
@@ -3126,8 +2953,8 @@ if(typeof KVCL!=='undefined')window.KVCL=KVCL;
 /* ================================================================
    KUVION — страница тайтла · логика демо
    Все данные тестовые, предназначены только для оценки дизайна.
-   Плеер, трейлер и страницы других тайтлов — заглушки: бэкенд
-   сейчас переписывается, плеер и YouTube-трейлеры подвяжем к нему.
+   Плеер — наш собственный (live-слой ниже подключает источники);
+   данные приходят с бэкенда kuvion-api.
    ================================================================ */
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
@@ -3485,30 +3312,15 @@ function pvRunWave(el){el.classList.remove('waving');void el.offsetWidth;el.clas
 function pvSetMedia(i,opts){
   PVD.idx=i;
   const m=PVD.media[i];
+  if(!m)return;
   const media=$('#pvMedia'),img=$('#pvImg');
   $$('#pvThumbs .pv-thumb').forEach((b,k)=>b.classList.toggle('is-on',k===i));
   /* активная миниатюра выезжает в центр, если полоса прокручивается */
   const strip=$('#pvThumbs'),btn=strip.children[i];
   if(btn)strip.scrollTo({left:Math.max(0,btn.offsetLeft-(strip.clientWidth-btn.offsetWidth)/2),behavior:'smooth'});
   clearInterval(PVD.frameT);
-  if(m.kind==='trailer'){
-    media.classList.add('is-trailer');
-    media.classList.remove('is-paused');
-    const frames=PVD.media.filter(x=>x.src).map(x=>x.src);
-    $('#pvVFrame').src=frames[0]||img.src;
-    let f=0;
-    PVD.frameT=setInterval(()=>{          /* живой «трейлер»: кадры сменяют друг друга */
-      f=(f+1)%frames.length;
-      const vf=$('#pvVFrame');
-      vf.style.opacity=.25;
-      setTimeout(()=>{vf.src=frames[f];vf.style.opacity=1;},200);
-    },3200);
-  }else{
-    media.classList.remove('is-trailer','is-paused');
-    img.style.opacity=opts&&opts.auto?.35:0; /* автосмена — мягче, без «провала» */
-    setTimeout(()=>{img.src=m.src;img.style.opacity=1;},opts&&opts.auto?120:160);
-  }
-  audioSync();
+  img.style.opacity=opts&&opts.auto?.35:0; /* автосмена — мягче, без «провала» */
+  setTimeout(()=>{img.src=m.src;img.style.opacity=1;},opts&&opts.auto?120:160);
 }
 function pvFill(t){
   $('#pvTitle').textContent=t.title;
@@ -3522,11 +3334,10 @@ function pvFill(t){
      постер добавляется только если широких меньше двух */
   const wides=[t.wide,t.wide2,t.wide3,t.wide4].filter(Boolean);
   const shots=wides.length>=2?wides:wides.concat(t.poster).filter(Boolean);
-  PVD.media=[{kind:'trailer'},...shots.map(s=>({kind:'shot',src:s}))];
+  PVD.media=shots.map(s=>({kind:'shot',src:s}));
   $('#pvImg').src=shots[0]||t.poster;
-  $('#pvThumbs').innerHTML=PVD.media.map((m,i)=>m.kind==='trailer'
-    ?`<button class="pv-thumb pv-thumb--trailer is-on" data-m="0">${I.play}<span>Трейлер</span></button>`
-    :`<button class="pv-thumb" data-m="${i}"><img src="${m.src}" alt="" loading="lazy"></button>`).join('');
+  $('#pvThumbs').innerHTML=PVD.media.map((m,i)=>
+    `<button class="pv-thumb" data-m="${i}"><img src="${m.src}" alt="" loading="lazy"></button>`).join('');
   const strip=$('#pvThumbs');
   strip.scrollLeft=0;
   requestAnimationFrame(()=>strip.classList.toggle('is-scrollable',strip.scrollWidth>strip.clientWidth+4));
@@ -3582,14 +3393,11 @@ $('#pvThumbs').addEventListener('click',e=>{
   pvSetMedia(Number(b.dataset.m));
   pvRunWave($('#pvMedia'));                          /* мини-волна при смене кадра */
 });
-$('#pvMedia').addEventListener('click',e=>{
-  if(e.target.closest('button,.pv-vol'))return;      /* клики по громкости не ставят паузу */
-  if($('#pvMedia').classList.contains('is-trailer')){$('#pvMedia').classList.toggle('is-paused');audioSync();}
-});
+
 /* курсор на медиаблоке — автосмена кадров ждёт */
 $('#pvMedia').addEventListener('pointerenter',()=>PVD.mediaHover=true);
 $('#pvMedia').addEventListener('pointerleave',()=>PVD.mediaHover=false);
-/* стрелки ‹ › — листаем трейлер и кадры по кругу */
+/* стрелки ‹ › — листаем кадры по кругу */
 function pvStep(d){
   const n=PVD.media.length;
   if(!n)return;
@@ -3599,7 +3407,7 @@ function pvStep(d){
 $('#pvPrev').addEventListener('click',()=>pvStep(-1));
 $('#pvNext').addEventListener('click',()=>pvStep(1));
 /* автосмена кадров: пока превью открыт и курсор не на медиаблоке,
-   кадры сами сменяют друг друга (трейлер не трогаем — он «играет») */
+   кадры сами сменяют друг друга */
 function pvAutoStart(){
   clearInterval(PVD.autoT);
   PVD.autoT=setInterval(()=>{
@@ -3612,22 +3420,16 @@ function pvAutoStart(){
     if(n<PVD.media.length&&n!==PVD.idx)pvSetMedia(n,{auto:true});
   },3400);
 }
-/* ---------- громкость трейлера ----------
-   Трейлеры мы не храним (HLS-потоков нет) — в проде они будут
-   отдаваться через YouTube IFrame API, и этот же слайдер будет
-   дёргать плеер напрямую:
-     yt.setVolume(Math.round(VOL.level*100)); yt.mute(); yt.unMute();
-   Чтобы в макете громкость можно было реально пощупать, звук
-   синтезируется локально через WebAudio: тихий «кинематографичный»
-   гул, громкость которого и управляет ползунком. */
+/* ---------- громкость ----------
+   Уровень один на весь сайт: живое видео (LIVE_VID) берёт его
+   напрямую (мост volume/muted), панель плеера обновляет volUI. */
 const VOL={level:.55,muted:true,ctx:null,master:null};
 const volEff=()=>VOL.muted?0:VOL.level;
 const volIcon=()=>(VOL.muted||VOL.level===0)?I.volX:(VOL.level<=.5?I.volLow:I.vol);
 function volUI(){
-  /* громкость одна на превью и плеер — обновляем обе панели */
+  /* громкость плеера — обновляем панель под сценой */
   const pct=Math.round(VOL.level*100);
-  [['#vsFill','#vsThumb','#vsBubble','#pvVolSlider'],
-   ['#plVsFill','#plVsThumb','#plVsBubble','#plVsSlider']].forEach(ids=>{
+  [['#plVsFill','#plVsThumb','#plVsBubble','#plVsSlider']].forEach(ids=>{
     const f=$(ids[0]);if(!f)return;
     f.style.width=pct+'%';
     $(ids[1]).style.left=pct+'%';
@@ -3635,7 +3437,7 @@ function volUI(){
     $(ids[3]).setAttribute('aria-valuenow',String(pct));
   });
   const off=VOL.muted||VOL.level===0;
-  [['#pvVMute','#pvVol'],['#plMute','#plVol']].forEach(ids=>{
+  [['#plMute','#plVol']].forEach(ids=>{
     const m=$(ids[0]);if(!m)return;
     m.innerHTML=volIcon();
     m.classList.toggle('is-off',off);
@@ -3671,12 +3473,8 @@ function audioSync(){
     try{LIVE_VID.muted=VOL.muted;LIVE_VID.volume=VOL.level;}catch(_){}
     return;
   }
-  const media=$('#pvMedia');
-  const pvActive=pv.classList.contains('show')
-    &&media.classList.contains('is-trailer')
-    &&!media.classList.contains('is-paused');
   const plActive=typeof PL!=='undefined'&&PL.playing&&!$('#playerStage').classList.contains('is-embed');   /* наш плеер «гудит»; у внешнего звук свой */
-  const target=(pvActive||plActive)?volEff()*.16:0;
+  const target=plActive?volEff()*.16:0;
   if(target>0){
     audioEnsure();
     VOL.ctx&&VOL.ctx.resume&&VOL.ctx.resume();
@@ -3686,41 +3484,12 @@ function audioSync(){
   g.cancelScheduledValues(n);
   g.setTargetAtTime(target,n,.09);
 }
-$('#pvVMute').addEventListener('click',()=>{
-  VOL.muted=!VOL.muted;
-  volUI();audioSync();
-});
-(function(){
-  const slider=$('#pvVolSlider'),wrap=$('#pvVol');
-  let drag=false;
-  const setFromX=x=>{
-    const r=slider.getBoundingClientRect();
-    VOL.level=Math.min(1,Math.max(0,(x-r.left)/r.width));
-    if(VOL.muted&&VOL.level>0)VOL.muted=false;   /* крутанули громкость — снимаем мьют */
-    volUI();audioSync();
-  };
-  slider.addEventListener('pointerdown',e=>{
-    drag=true;wrap.classList.add('dragging');
-    try{slider.setPointerCapture(e.pointerId);}catch(_){}
-    setFromX(e.clientX);
-    e.preventDefault();
-  });
-  slider.addEventListener('pointermove',e=>{if(drag)setFromX(e.clientX);});
-  const end=()=>{drag=false;wrap.classList.remove('dragging');};
-  slider.addEventListener('pointerup',end);
-  slider.addEventListener('pointercancel',end);
-  /* колесо мыши над зоной звука — тише/громче */
-  wrap.addEventListener('wheel',e=>{
-    e.preventDefault();
-    const d=e.deltaY<0?.05:-.05;
-    VOL.level=Math.min(1,Math.max(0,Math.round((VOL.level+d)*20)/20));
-    if(VOL.muted&&VOL.level>0)VOL.muted=false;
-    volUI();audioSync();
-  },{passive:false});
-  volUI();
-})();
-$('#pvPlay').addEventListener('click',()=>toast('Плеер — в разработке (демо-макет)'));
-$('#pvWatchBtn').addEventListener('click',()=>toast('Плеер — в разработке (демо-макет)'));
+
+const pvGoWatch=()=>{
+  if(PVD.card&&PVD.card.dataset.id)location.href='/title/?id='+encodeURIComponent(PVD.card.dataset.id);
+};
+$('#pvPlay').addEventListener('click',pvGoWatch);
+$('#pvWatchBtn').addEventListener('click',pvGoWatch);
 $('#pvFav').addEventListener('click',()=>{
   const t=TITLES[PVD.card?.dataset.id];
   if(t)t.fav=!t.fav;
@@ -3888,8 +3657,6 @@ function plPaint(){
   $('#plBuf').style.width=Math.min(100,f*100+16)+'%';
   $('#plTimeCur').textContent=plFmt(PL.t);
   $('#plTimeDur').textContent=plFmt(PL.dur);
-  $('#pleFill').style.width=(f*100)+'%';
-  $('#pleTime').textContent=plFmt(PL.t);
 }
 function plWake(){
   stage.classList.add('is-idle');
@@ -3901,7 +3668,6 @@ function plSetPlaying(on){
   stage.classList.toggle('is-playing',on);
   $('#plPlay').innerHTML=on?I.pause:I.playBig;
   $('#plPlay').setAttribute('aria-label',on?'Пауза':'Воспроизвести');
-  $('#plePlay').innerHTML=on?I.pause:I.playBig;
   $('#plBig').innerHTML=PL.t>=PL.dur?I.replay:I.playHuge;
   if(on)plWake();
   else{clearTimeout(PL.idleT);stage.classList.add('is-idle');}   /* на паузе панель видна всегда */
@@ -3920,76 +3686,38 @@ function liveSeekSync(){
   if(LIVE_VID){try{LIVE_VID.currentTime=PL.t;}catch(_){}}
 }
 /* ---------- источники-плееры ----------
-   Реестр всех известных плееров; в списке у тайтла — все, но
-   недоступные (тайтла нет) стоят внизу приглушёнными. native —
-   играют в нашем плеере; fallback (Alloha, Kodik) — если наш метод
-   сбора потока откажет, источник встраивается своим iframe,
-   переключатели продолжают работать (ссылки параметризуются).
-   cap — чем управляем у внешних: VeoVeo не отдаёт ничего,
-   Collaps знает сезоны и серии, но не озвучки, Videoseed отдаёт
-   всё. Если источника нет у тайтла, приоритет дефолта:
-   Alloha → Kodik → любой доступный. */
+   По решению владельца на странице тайтла остаётся ТОЛЬКО собственный
+   плеер сайта: в нём играют HLS-источники (сейчас это Anilibria).
+   Внешние встройки (kind=iframe — Alloha/Veoveo/Collaps/Turbo…, kind=
+   kinobox) и демо-источники макета удалены. В live-режиме реестр
+   перестраивается данными бэкенда (KVUION-LIVE ниже): в списке
+   остаются только kind=hls. */
 const SRC_ALL=[
-  {id:'alloha',name:'Alloha',native:false,fallback:false,hue:'#22D3EE',cap:{seasons:true,eps:true,voice:true}},
-  {id:'kodik',name:'Kodik',native:false,fallback:false,hue:'#818CF8',cap:{seasons:true,eps:true,voice:true}},
-  {id:'kinobox',name:'Kinobox',native:false,hue:'#F472B6',cap:{seasons:false,eps:false,voice:false}},
   {id:'anilibria',name:'Anilibria',native:true,hls:true},
-  {id:'veoveo',name:'VeoVeo',native:false,hue:'#2DD4BF',cap:{seasons:false,eps:false,voice:false}},
-  {id:'turbo',name:'Turbo',native:false,hue:'#F87171'},
-  {id:'collaps',name:'Collaps',native:false,hue:'#FB923C',cap:{seasons:true,eps:true,voice:false}},
-  {id:'gencit',name:'Gencit',native:false,hue:'#38BDF8'},
-  {id:'videoseed',name:'Videoseed',native:false,hue:'#A3E635',cap:{seasons:true,eps:true,voice:true}},
 ];
-/* что есть у «Атаки титанов» в каждом источнике (демо-данные):
-   наборы сезонов не совпадают — поэтому выбор привязан к плееру,
-   а не к озвучке. Озвучки непостоянны: у каждой серии свой набор,
-   какой-то может не быть и появиться позже — бэкенд отдаёт список
-   под конкретную серию источника, дропдаун обновляется сам */
+/* озвучки источника: в live-режиме набор приходит с бэкенда под
+   конкретную серию (live-слой заполняет SRC_VOICES данными релиза),
+   дропдаун обновляется сам */
 const SRC_VOICES={
-  alloha:['AniLibria','Studio Band','Dream Cast','Оригинал · рус. субтитры'],
-  kodik:['AniDUB','JAM CLUB','SHIZA Project'],
   anilibria:['AniLibria','Оригинал · рус. субтитры'],
-  videoseed:['AniLibria','JAM CLUB'],
 };
-/* демо-правила непостоянства озвучек (в проде — данные источника):
-   Studio Band озвучила 3–4 сезоны, но не успела финал; Dream Cast
-   до финала не дошли; JAM CLUB появились на 4 сезоне; SHIZA
-   Project — старые сезоны, кроме самых первых серий */
-const VOICE_COND={
-  'Studio Band':(s,e)=>s>=3&&!(s===4&&e===25),
-  'Dream Cast':(s,e)=>!(s===4&&e===25),
-  'JAM CLUB':(s,e)=>s===4,
-  'SHIZA Project':(s,e)=>s<=3&&!(s===1&&e<=2),
-};
-const srcVoices=(id,s,e)=>(SRC_VOICES[id]||[]).filter(v=>{
-  const c=VOICE_COND[v];return !c||c(s,e);
-});
+const srcVoices=(id,s,e)=>SRC_VOICES[id]||[];
+/* карта сезонов источников: в live-режиме приходит с бэкенда
+   (у релиза Anilibria — из самого релиза) */
 const SRC_SEASONS={
-  alloha:[1,2,3,4],kodik:[1,2,3,4],anilibria:[1,2,3,4],
-  collaps:[1,2],videoseed:[3,4],
+  anilibria:[],
 };
-/* демо «Лаборатории»: полный набор / нет Alloha / только внешние */
-const SRC_POOLS={
-  full:['alloha','kodik','kinobox','anilibria','veoveo','collaps','videoseed'],
-  noalloha:['kodik','kinobox','anilibria','veoveo','collaps','videoseed'],
-  iframe:['kinobox','veoveo','collaps','videoseed'],
-};
-let srcPool=SRC_POOLS.full;
-/* фолбэк-режим (демо в «Лаборатории»): наш метод сбора потока
-   у Alloha/Kodik не сработал — они встраиваются как iframe */
-let srcFallback=false;
-/* чем играем: наш плеер, внешний iframe или iframe-фолбэк */
+let srcPool=['anilibria'];
+/* чем играем: наш плеер или внешний iframe (трейлер) */
 const srcIsEmbed=id=>{
   const s=srcMeta(id);
-  return !s||!s.native||(srcFallback&&!!s.fallback);
+  return !s||!s.native;
 };
 const PLAYER_KEY='kuvion_player_v1';
 /* состояние просмотра: источник + сезон + серия + озвучка */
-const VW={src:'alloha',season:4,ep:24,voice:'AniLibria'};
-const DEMO_PROG={'4-24':.78};   /* «вы остановились»: С4·Э24 на 78% */
+const VW={src:'anilibria',season:null,ep:null,voice:''};
 const srcMeta=id=>SRC_ALL.find(s=>s.id===id);
-/* чем управляем в источнике: свой плеер — всем (и фолбэк-iframe
-   Alloha/Kodik — тоже, ссылки параметризуются), внешний — по cap */
+/* чем управляем в источнике: свой плеер — всем */
 const srcCap=id=>{
   const s=srcMeta(id);
   if(!s)return{seasons:false,eps:false,voice:false};
@@ -3997,8 +3725,7 @@ const srcCap=id=>{
   return s.cap||{seasons:false,eps:false,voice:false};
 };
 const srcSeasonList=id=>(SRC_SEASONS[id]||[]).map(n=>SEASONS.find(x=>x.n===n)).filter(Boolean);
-const epProg=(s,e)=>DEMO_PROG[s+'-'+e]||0;
-const pickDefaultSrc=()=>srcPool.includes('alloha')?'alloha':srcPool.includes('kodik')?'kodik':srcPool[0];
+const pickDefaultSrc=()=>srcPool[0]||'anilibria';
 function vwSave(){try{localStorage.setItem(PLAYER_KEY,JSON.stringify({src:VW.src,season:VW.season,ep:VW.ep,voice:VW.voice}));}catch(_){}}
 function vwLoad(){
   let d=null;try{d=JSON.parse(localStorage.getItem(PLAYER_KEY));}catch(_){}
@@ -4015,8 +3742,8 @@ function vwLoad(){
     const vs=srcVoices(VW.src,VW.season,VW.ep);
     VW.voice=vs.includes(d.voice)?d.voice:(vs[0]||'');
   }else{
-    VW.src=pickDefaultSrc();VW.season=4;VW.ep=24;
-    VW.voice=srcVoices(VW.src,4,24)[0]||'';
+    VW.src=pickDefaultSrc();VW.season=null;VW.ep=null;
+    VW.voice=srcVoices(VW.src,null,null)[0]||'';
   }
 }
 /* кнопка «Смотреть» в hero всегда одна — без сезона и серии:
@@ -4058,48 +3785,17 @@ function renderDrops(){
     ddItem('Сезон '+s.n+(s.tag?' · '+s.tag:''),s.n===VW.season,s.count+' сер.','data-s="'+s.n+'"')).join('');
 }
 function vwApply(resume){
-  const src=srcMeta(VW.src);if(!src)return;
-  const cap=srcCap(VW.src);
-  PL.trailer=false;
-  $('#plChip').classList.remove('is-trailer');
-  $('#plChip').textContent='Сезон '+VW.season+' · серия '+VW.ep;
-  $('#plSrcChip').classList.remove('hidden');
-  $('#plSrcChip').textContent=src.name;
-  $('#plFrame').src=STILLS[(VW.season*7+VW.ep)%STILLS.length];
-  PL.dur=1440;
-  if(resume)PL.t=epProg(VW.season,VW.ep)*PL.dur;
-  else PL.t=Math.min(PL.t,PL.dur);
-  /* чем играем: наш плеер, внешний iframe или iframe-фолбэк
-     Alloha/Kodik (наш метод потока не сработал) */
-  const embed=srcIsEmbed(VW.src);
-  stage.classList.toggle('is-embed',embed);
-  if(embed){
-    stage.style.setProperty('--ple-hue',src.hue||'#fff');
-    $('#pleBrand').textContent=src.name;
-    $('#pleMark').textContent=src.fallback&&srcFallback?'iframe-фолбэк · демо':'внешний плеер · демо';
-    /* позицию на сцене пишем, только если источник отдаёт серию */
-    $('#pleEp').classList.toggle('hidden',!cap.eps);
-    if(cap.eps)$('#pleEp').textContent='Сезон '+VW.season+' · серия '+VW.ep;
-    $('#pleDur').textContent=plFmt(PL.dur);
-  }
-  $('#plNext').classList.remove('hidden');
-  renderDrops();renderEps();
-  plPaint();
+  /* демо-конвейер макета удалён: в live-режиме плеером управляет
+     live-слой KVUION-LIVE (переопределяет vwApply ниже), в пустом
+     режиме сцену скрывает заглушка NEUTRALIZER — здесь нечего делать */
 }
-/* смена потока (источник/серия/озвучка): короткая «загрузка»,
-   как переключение дорожки в реальном плеере */
+/* смена потока (источник/серия/озвучка): в live-режиме переопределяется
+   live-слоем (мгновенно, без «театра» демо); базовая версия — сразу
+   выполняет колбэк */
 let plLoadT=0;
 function plLoadSwap(label,fn,force){
-  const wasPlaying=force===true?true:PL.playing;
-  plSetPlaying(false);
-  stage.classList.add('is-loading');
-  $('#plLoadText').textContent=label;
   clearTimeout(plLoadT);
-  plLoadT=setTimeout(()=>{
-    fn();
-    stage.classList.remove('is-loading');
-    if(wasPlaying)plSetPlaying(true);
-  },620);
+  if(typeof fn==='function')fn();
 }
 /* озвучки непостоянны: после смены серии сверяем набор —
    пропавшую подменяем первой доступной (с тостом) */
@@ -4165,36 +3861,6 @@ function nextEpisode(){
   }
   toast('Это последняя серия в источнике «'+((srcMeta(VW.src)||{}).name)+'»');
 }
-/* «Лаборатория»: демо набора плееров у тайтла — недоступные
-   остаются в списке приглушёнными, приоритет Alloha → Kodik */
-function setSrcPool(mode){
-  srcPool=SRC_POOLS[mode]||SRC_POOLS.full;
-  if(!srcPool.includes(VW.src)){
-    const def=pickDefaultSrc();
-    const why=mode==='noalloha'?'Alloha недоступна для этого тайтла — включили «'
-      :mode==='iframe'?'Alloha, Kodik и Anilibria недоступны — включили внешний «'
-      :'Включили «';
-    selectSource(def,{toast:why+((srcMeta(def)||{}).name)+'»'});
-  }else renderDrops();
-}
-/* «Лаборатория»: демо фолбэка — наш метод сбора потока у Alloha
-   и Kodik отказал: плеер встраивается своим iframe, переключатели
-   серий, сезонов и озвучек продолжают работать (в проде фолбэк
-   срабатывает автоматически по ошибке потока) */
-function setSrcMethod(mode){
-  srcFallback=mode==='iframe';
-  const cur=srcMeta(VW.src);
-  if(cur&&cur.fallback){
-    plLoadSwap((srcFallback?'Наш метод не сработал — iframe: ':'Поток восстановлен: ')+cur.name,()=>vwApply(false));
-    toast(srcFallback
-      ?'Поток «'+cur.name+'» не собрался — встроили их плеер как iframe (демо)'
-      :'«'+cur.name+'» снова играет в нашем плеере (демо)');
-  }else{
-    toast(srcFallback
-      ?'Фолбэк включён — выберите Alloha или Kodik, чтобы увидеть (демо)'
-      :'Alloha и Kodik снова играют потоком в нашем плеере (демо)');
-  }
-}
 $('#plNext').addEventListener('click',nextEpisode);
 /* ---------- контроллер дропдаунов панели ----------
    Открыто максимум одно меню; закрытие — клик вне, Escape или
@@ -4248,7 +3914,6 @@ document.addEventListener('keydown',e=>{
    в тултипе. Текущая серия — белая с полоской прогресса.
    Если источник не отдаёт карту серий — полосы нет вовсе,
    вместо неё подсказка (навигация остаётся в панели плеера) */
-const epState=(s,n)=>(s<4||(s===4&&n<24))?'watched':(s===4&&n===24)?'current':'new';
 function renderEps(){
   const cap=srcCap(VW.src);
   const src=srcMeta(VW.src);
@@ -4256,26 +3921,24 @@ function renderEps(){
   if(!cap.eps){
     $('#plEpsWrap').classList.add('hidden');
     notice.classList.remove('hidden');
-    $('#plNoticeText').innerHTML='Мы не управляем <b>'+((src||{}).name)+'</b> и не знаем его серий: '
-      +'сезоны, серии и озвучку переключайте в панели самого плеера.';
+    $('#plNoticeText').innerHTML='У источника <b>'+((src||{}).name)+'</b> нет карты серий — '
+      +'плеер запустит доступный поток.';
     return;
   }
   if(!cap.voice){
     notice.classList.remove('hidden');
-    $('#plNoticeText').innerHTML='Список озвучок <b>'+((src||{}).name)+'</b> не отдаёт — '
-      +'дорожку выбирайте в панели самого плеера.';
+    $('#plNoticeText').innerHTML='Список озвучек <b>'+((src||{}).name)+'</b> не отдаёт — '
+      +'играет дорожка источника по умолчанию.';
   }else notice.classList.add('hidden');
   const list=srcSeasonList(VW.src);
   const s=list.find(x=>x.n===VW.season)||list[0];
   if(!s){$('#plEpsWrap').classList.add('hidden');return;}
   $('#plEpsWrap').classList.remove('hidden');
   $('#plEps').innerHTML=Array.from({length:s.count},(_,i)=>{
-    const n=i+1,st=epState(s.n,n),cur=n===VW.ep,pr=epProg(s.n,n);
-    return '<button class="pl-ep'+(cur?' is-cur':'')+(st==='watched'?' is-watched':'')+'" type="button"'+
+    const n=i+1,cur=n===VW.ep;
+    return '<button class="pl-ep'+(cur?' is-cur':'')+'" type="button"'+
       ' role="option" aria-selected="'+cur+'" data-ep="'+n+'"'+
-      ' title="Серия '+n+(s.titles[i]?' · '+s.titles[i]:'')+'">'+n+
-      (cur&&pr>0?'<span class="pe-prog" style="width:'+Math.round(pr*100)+'%"></span>':'')+
-      '</button>';
+      ' title="Серия '+n+(s.titles[i]?' · '+s.titles[i]:'')+'">'+n+'</button>';
   }).join('');
   const strip=$('#plEps'),cur=strip.querySelector('.pl-ep.is-cur');
   epsCenter();
@@ -4304,24 +3967,11 @@ $('#plEps').addEventListener('scroll',epsArrows,{passive:true});
 window.addEventListener('resize',()=>{epsCenter();epsArrows();});
 $('#epsPrev').addEventListener('click',()=>$('#plEps').scrollBy({left:-$('#plEps').clientWidth*.85,behavior:'smooth'}));
 $('#epsNext').addEventListener('click',()=>$('#plEps').scrollBy({left:$('#plEps').clientWidth*.85,behavior:'smooth'}));
-$('#plePlay').addEventListener('click',e=>{e.stopPropagation();plToggle();});
 function plStart(trailer){
+  /* базовая версия — только прокрутка к плееру: запуск потока/трейлера
+     переопределяет live-слой (KVUION-LIVE), пустой режим — заглушка */
   clearTimeout(plLoadT);stage.classList.remove('is-loading');
-  if(trailer){
-    PL.trailer=true;
-    $('#plChip').textContent='Трейлер';
-    $('#plChip').classList.add('is-trailer');
-    $('#plSrcChip').classList.add('hidden');
-    $('#plNext').classList.add('hidden');
-    stage.classList.remove('is-embed');
-    $('#plFrame').src=STILLS[8];
-    PL.dur=24;PL.t=0;
-    plPaint();
-  }else{
-    vwApply(true);
-  }
   $('#playerBlock').scrollIntoView({behavior:'smooth',block:'center'});
-  plSetPlaying(true);
 }
 function plFullToggle(){
   if(document.fullscreenElement)document.exitFullscreen();
@@ -4380,7 +4030,7 @@ PL.tick=setInterval(()=>{
   seek.addEventListener('pointerup',end);
   seek.addEventListener('pointercancel',end);
 })();
-/* громкость плеера — тот же VOL, что у трейлера в превью */
+/* громкость плеера — общий VOL сайта */
 (function(){
   const slider=$('#plVsSlider'),wrap=$('#plVol');
   let drag=false;
@@ -5246,6 +4896,40 @@ tpSyncFav();
 vwLoad();
 vwApply(true);
 plSetPlaying(false);
+/* ---------- пустой режим: демо-макет плеера выключен ----------
+   В live-режиме живой слой ниже сам приводит сцену в нейтральное
+   состояние и подключает источники. Здесь то же самое для пустого
+   режима (бэкенд недоступен): вместо фейкового проигрывания и
+   демо-источников — честная заглушка. Реальный плеер, его панель
+   и громкость не тронуты: включатся, когда бэкенд ответит. */
+(function(){
+  if(KuvionData.mode==='live')return;
+  var css=document.createElement('style');
+  css.textContent=
+    '.player-stage.is-live-empty .pl-frame{display:none}';
+  document.head.appendChild(css);
+  stage.classList.remove('is-embed','is-loading');
+  stage.classList.add('is-live-empty');
+  PL.trailer=false;PL.dur=0;PL.t=0;plPaint();
+  plSetPlaying(false);
+  try{$('#plFrame').removeAttribute('src');}catch(_){}
+  $('#plPanel').classList.add('hidden');
+  $('#plEpsWrap').classList.add('hidden');
+  $('#plNext').classList.add('hidden');
+  $('#plChip').classList.add('hidden');
+  $('#plSrcChip').classList.add('hidden');
+  $('#plNotice').classList.remove('hidden');
+  $('#plNoticeText').innerHTML='Бэкенд не отвечает — плееры недоступны. '+
+    'Обнови страницу, когда он заработает.';
+  /* «Смотреть»/«Трейлер» в hero: скроллим к сцене — там заглушка;
+     демо-фрагмент и фейковый трейлер больше не запускаем */
+  plStart=function(trailer){
+    clearTimeout(plLoadT);
+    $('#playerBlock').scrollIntoView({behavior:'smooth',block:'center'});
+  };
+  plToggle=function(){};
+  nextEpisode=function(){};
+})();
 renderCast();
 wireRows();
 setUser('guest');   /* сеанс восстановит kuvion-auth при живом входе */
@@ -5389,18 +5073,6 @@ $$('#castSeg button').forEach(b=>b.addEventListener('click',()=>{
   b.classList.add('is-on');
   castMode=b.dataset.cast;renderCast();
 }));
-/* лаборатория: демо приоритета источников (Alloha → Kodik → другой) */
-$$('#srcSeg button').forEach(b=>b.addEventListener('click',()=>{
-  $$('#srcSeg button').forEach(x=>x.classList.remove('is-on'));
-  b.classList.add('is-on');
-  setSrcPool(b.dataset.pool);
-}));
-/* лаборатория: демо iframe-фолбэка Alloha и Kodik */
-$$('#methodSeg button').forEach(b=>b.addEventListener('click',()=>{
-  $$('#methodSeg button').forEach(x=>x.classList.remove('is-on'));
-  b.classList.add('is-on');
-  setSrcMethod(b.dataset.method);
-}));
 
 /* горячие клавиши */
 document.addEventListener('keydown',e=>{
@@ -5434,8 +5106,6 @@ document.addEventListener('click',e=>{
     if(card)openStatusMenu(dots,card.dataset.id,card);
     return;
   }
-  const hw=e.target.closest('[data-hero-watch]');
-  if(hw){toast('Плеер — в разработке (демо-макет)');return;}
   const hf=e.target.closest('[data-hero-fav]');
   if(hf){
     const on=hf.classList.toggle('is-on');
@@ -5512,15 +5182,16 @@ document.addEventListener('keydown',e=>{
   }catch(e){}
 })();
 
-/* ---------- KVUION-LIVE: живые плееры и трейлер из бэкенда (v7) ----------
+/* ---------- KVUION-LIVE: живые плееры и трейлер из бэкенда (v8) ----------
    В live-режиме плеер перестаёт быть демо-макетом:
    • список источников — GET /api/v1/titles/{id}/players (без входа);
    • ссылка на поток — POST /api/v1/players/resolve;
-   • правило владельца: ВСЕ плееры — внешний iframe (kind=iframe),
-     и Kinobox (kind=kinobox — грузит kinobox.js и ищет по ID
-     Кинопоиска), и ТОЛЬКО Anilibria (kind=hls) играет в собственном
-     плеере сайта: <video> без браузерных контролов + hls.js,
-     управляют наши полоса/кнопки/громкость (мост LIVE_VID);
+   • правило владельца (v8): ТОЛЬКО собственный плеер сайта. В списке
+     источников остаются только HLS-потоки (kind=hls — сейчас это
+     Anilibria): <video> без браузерных контролов + hls.js, управляют
+     наши полоса/кнопки/громкость (мост LIVE_VID). Внешние встройки
+     (kind=iframe — Alloha/Veoveo/Collaps/Turbo…, kind=kinobox) и
+     браузерный фолбэк агрегатора удалены — это были макетные встройки;
    • трейлер — если у тайтла есть tp.trailer (YouTube) — настоящий,
      если нет — кнопка «Трейлер» скрывается.
    v4 (фикс «Поток недоступен»): canPlayType врёт («maybe», а MPEG-TS
@@ -5549,33 +5220,15 @@ document.addEventListener('keydown',e=>{
      переживают перезагрузку страницы;
    • F — фуллскрин работает и без фокуса на плеере (e.code — та же
      клавиша на любой раскладке).
-   v6 (фикс «иногда нет плееров, хотя ID Кинопоиска есть»):
-   • БРАУЗЕРНЫЙ ФОЛБЭК АГРЕГАТОРА: сервер собирает список Kinobox со
-     своей сети, а зеркала (за Cloudflare) рвут часть соединений —
-     половина тайтлов приезжала без плееров, хотя у агрегатора они
-     есть (старая версия сайта через kinobox.js в браузере видела их
-     всегда). Теперь, если агрегаторные источники не приехали или
-     список пуст, а у тайтла есть ID Кинопоиска/IMDb (extIds в ответе
-     /players · tp.kp в карточке · внешний запрос /titles/{id} для
-     старого бэкенда), браузер сам опрашивает зеркала агрегатора
-     (CORS открыт) и достраивает список; URL выбранных источников и
-     озвучек берутся прямо из ответа — POST /players/resolve для них
-     не нужен.
-   v7 (фикс «Загружаем плееры…» навсегда у фолбэк-тайтлов):
-   • ОВЕРЛЕЙ ЗАГРУЗКИ: liveEmbedIframe/liveKinobox не снимали
-     is-loading — iframe плеера встраивался, но плашка «Загружаем
-     плееры…» оставалась поверх него навсегда. Теперь is-loading
-     снимает liveClearStage() (его вызывают все ветки показа: iframe,
-     kinobox, видео, заглушка);
-   • ФОЛБЭК БЕЗ ЗАВИСАНИЙ: зеркала опрашиваются ПАРАЛЛЕЛЬНО (раньше —
-     цепочкой, и повисшее ПЕРВОЕ зеркало подвешивало весь список; с
-     части сетей недоступен именно первый — fbphdplay.top), у каждого
-     таймаут 7с (AbortController); побеждает первый НЕПУСТОЙ ответ —
-     пустой ответ одного зеркала не должен перекрывать плееры,
-     которые отдало другое; потолок ожидания — 7с, затем заглушка;
-   • ТАЙМАУТ НА ПЕРВИЧНЫЙ /players — 25с (гонка): пока сервер на
-     холодном кэше опрашивает молчащие зеркала, браузер не ждёт его
-     вечно — уходит в браузерный фолбэк по ID тайтла. */
+   v8 (только собственный плеер — решение владельца):
+   • ВНЕШНИЕ ВСТРОЙКИ УДАЛЕНЫ: liveKinobox, ветки kind=iframe и
+     браузерный фолбэк агрегатора (зеркала Kinobox из браузера, v6/v7)
+     вырезаны. Список источников фильтруется по kind=hls: остаётся
+     Anilibria в собственном плеере; у тайтла без HLS-источника —
+     честная заглушка «нет плеера». Трейлер (YouTube/mp4) — как был;
+   • ТАЙМАУТ НА ПЕРВИЧНЫЙ /players — 25с (гонка): сервер на холодном
+     кэше может отвечать медленно — дольше не ждём, показываем
+     заглушку. */
 (function(){
   if(KuvionData.mode!=='live')return;
   if(!TP||!TP.id)return;
@@ -5604,35 +5257,6 @@ document.addEventListener('keydown',e=>{
   var liveRecoverN=0,liveRecoverT=0;
   var VOL_KEY='kuvion_vol_v1';
   var pvFillDemo=pvFill;   /* базовое заполнение превью (перед wideList) */
-
-  /* v6: браузерный фолбэк Kinobox — как в старой версии сайта.
-     Сервер собирает список плееров агрегатора со своей сети, но
-     зеркала (за Cloudflare) периодически рвут часть соединений — тогда
-     список приходит пустым, хотя ID Кинопоиска у тайтла есть и у
-     агрегатора плееры есть. Тогда браузер сам спрашивает зеркала
-     (CORS у API открыт), а URL выбранных источников/озвучек уже
-     в его руках — POST /players/resolve для них не нужен.
-     v7: зеркала опрашиваются ПАРАЛЛЕЛЬНО, у каждого таймаут 7с —
-     повисшее зеркало (в т.ч. первое по списку) больше не подвешивает
-     список; побеждает первый непустой ответ. */
-  var KB_MIRRORS=['https://fbphdplay.top','https://api.kinobox.tv','https://kinobox.tube'];
-  var KB_FETCH_TIMEOUT=7000;   /* мс на одно зеркало браузерного фолбэка */
-  var KB_DIRECT={};   /* srcId -> {iframeUrl, translations[]} из браузера */
-
-  function KB_DIRECT_URL(src){
-    /* URL источника с учётом выбранной озвучки (перевода агрегатора) */
-    var rec=KB_DIRECT[src.id];
-    if(!rec)return '';
-    var url=rec.iframeUrl||'';
-    if(src.caps&&src.caps.voice&&VW.voice&&rec.translations){
-      for(var i=0;i<rec.translations.length;i++){
-        if(rec.translations[i].name===VW.voice){
-          url=rec.translations[i].iframeUrl;break;
-        }
-      }
-    }
-    return url;
-  }
 
   /* ---------- громкость: уровень и мьют переживают перезагрузку ----------
      Раньше после каждой перезагрузки страницы — 55% и мьют; теперь
@@ -5792,10 +5416,8 @@ document.addEventListener('keydown',e=>{
     }
     if(liveHlsInst){try{liveHlsInst.destroy();}catch(_){ }liveHlsInst=null;}
     stage.classList.remove('is-live-embed','is-live-hls','is-live-empty');
-    /* v7: оверлей «Загружаем плееры…» уходит вместе с очисткой сцены.
-       liveEmbedIframe/liveKinobox (ветки браузерного фолбэка и kind=
-       kinobox) не снимали is-loading сами — iframe плеера оставался
-       накрыт плашкой загрузки навсегда. */
+    /* оверлей «Загружаем плееры…» уходит вместе с очисткой сцены:
+       любая ветка показа (видео, трейлер, заглушка) начинает с неё */
     stage.classList.remove('is-loading');
   }
 
@@ -5916,42 +5538,6 @@ document.addEventListener('keydown',e=>{
     }
   }
 
-  /* Kinobox: скрипт kinobox.js ищет балансировшки по ID Кинопоиска */
-  function liveKinobox(kpId){
-    liveClearStage();
-    var d=document.createElement('div');
-    d.className='pl-live-iframe';
-    d.id='kinobox-root';
-    stage.appendChild(d);
-    stage.classList.add('is-embed','is-live-embed');
-    var boot=function(){
-      if(!window.kinobox){toast('Kinobox не загрузился');return;}
-      try{
-        window.kinobox('#kinobox-root',{
-          baseUrl:'https://fbphdplay.top/',
-          search:{kinopoisk:kpId}
-        });
-      }catch(_){toast('Ошибка Kinobox');}
-    };
-    if(window.kinobox){boot();return;}
-    var s=document.getElementById('kinobox-script');
-    if(s){
-      var t0=Date.now();
-      (function wait(){
-        if(window.kinobox){boot();return;}
-        if(Date.now()-t0>15000){toast('Таймаут загрузки Kinobox');return;}
-        setTimeout(wait,200);
-      })();
-      return;
-    }
-    s=document.createElement('script');
-    s.id='kinobox-script';
-    s.src='https://fbphdplay.top/kinobox.js';
-    s.onload=function(){liveLoadedScripts['kinobox']=1;boot();};
-    s.onerror=function(){toast('Не удалось загрузить Kinobox');};
-    document.head.appendChild(s);
-  }
-
   /* трейлер: настоящий, если у тайтла есть ссылка (YouTube/видео) */
   function liveTrailerUrl(u){
     if(!u||typeof u!=='string')return null;
@@ -5975,14 +5561,14 @@ document.addEventListener('keydown',e=>{
     if(!cap.eps){
       $('#plEpsWrap').classList.add('hidden');
       notice.classList.remove('hidden');
-      $('#plNoticeText').innerHTML='Мы не управляем <b>'+((src||{}).name)+'</b> и не знаем его серий: '
-        +'сезоны, серии и озвучку переключайте в панели самого плеера.';
+      $('#plNoticeText').innerHTML='У источника <b>'+((src||{}).name)+'</b> нет карты серий — '
+        +'плеер запустит доступный поток.';
       return;
     }
     if(!cap.voice){
       notice.classList.remove('hidden');
       $('#plNoticeText').innerHTML='Список озвучек <b>'+((src||{}).name)+'</b> не отдаёт — '
-        +'дорожку выбирайте в панели самого плеера.';
+        +'играет дорожка источника по умолчанию.';
     }else notice.classList.add('hidden');
     var list=srcSeasonList(VW.src);
     var s=null;
@@ -6011,8 +5597,8 @@ document.addEventListener('keydown',e=>{
       var pb0=$('#plPrev');
       if(pb0)pb0.classList.add('hidden');
       $('#plNotice').classList.remove('hidden');
-      $('#plNoticeText').innerHTML='Плееры для этого тайтла <b>пока не найдены</b>. '+
-        'Если у источника они появятся — обнови страницу позже.';
+      $('#plNoticeText').innerHTML='Для этого тайтла <b>пока нет плеера</b> — '
+        +'HLS-источника (Anilibria) не найдено. Появится — обновите страницу.';
       return;
     }
     stage.classList.remove('is-live-empty');
@@ -6039,19 +5625,7 @@ document.addEventListener('keydown',e=>{
     }else{
       $('#plEpsWrap').classList.add('hidden');
       $('#plNotice').classList.remove('hidden');
-      $('#plNoticeText').innerHTML='Сезоны, серии и озвучку переключайте <b>в панели самого плеера</b> «'+src.name+'».';
-    }
-    if(KB_DIRECT[src.id]){
-      /* v6: источник получен браузером напрямую из агрегатора — URL уже
-         здесь (с учётом выбранной озвучки), POST /players/resolve не
-         нужен: сервер про этот список не знает */
-      var kbUrl=KB_DIRECT_URL(src);
-      if(!kbUrl){toast('У источника «'+src.name+'» нет ссылки');return;}
-      PLQ.items=['Авто','2160p','1080p','720p','480p'];
-      PLQ.cur='Авто';
-      $('#plQ').textContent=PLQ.cur;
-      liveEmbedIframe(kbUrl);
-      return;
+      $('#plNoticeText').innerHTML='У источника <b>'+src.name+'</b> нет карты серий — плеер запустит доступный поток.';
     }
     stage.classList.add('is-loading');
     $('#plLoadText').textContent='Загружаем поток «'+src.name+'»…';
@@ -6072,12 +5646,11 @@ document.addEventListener('keydown',e=>{
         $('#plQ').textContent=PLQ.cur;
         liveNativeVideo(r.url);
       }else{
-        /* внешний iframe / kinobox — качество и озвучки у них свои */
-        PLQ.items=['Авто','2160p','1080p','720p','480p'];
-        PLQ.cur='Авто';
-        $('#plQ').textContent=PLQ.cur;
-        if(r.kind==='kinobox'&&r.kinopoisk_id)liveKinobox(r.kinopoisk_id);
-        else liveEmbedIframe(r.url);
+        /* внешние встройки (iframe/kinobox) удалены — остаётся только
+           собственный плеер; не-HLS ответ трактуем как «нет потока» */
+        liveClearStage();
+        stage.classList.add('is-live-empty');
+        toast('У источника «'+src.name+'» нет потока для нашего плеера');
       }
     }).catch(function(e){
       stage.classList.remove('is-loading');
@@ -6087,13 +5660,10 @@ document.addEventListener('keydown',e=>{
     });
   }
 
-  /* выбор качества в живом режиме: реально работает у Anilibria (HLS),
-     у внешних iframe качество переключает сам плеер источника */
+  /* выбор качества: реально переключает поток нашего плеера (HLS);
+     пока видео не создано (загрузка/заглушка/трейлер) — тихо выходим */
   LIVE_QUALITY_FN=function(v){
-    if(!LIVE_VID){
-      toast('Качество переключает сам плеер источника');
-      return;
-    }
+    if(!LIVE_VID)return;
     var q={'Авто':'hd','1080p':'fhd','720p':'hd','480p':'sd'}[v]||'hd';
     if(q===LIVE_Q)return;
     LIVE_Q=q;
@@ -6180,9 +5750,6 @@ document.addEventListener('keydown',e=>{
     }
     toast('Это первая доступная серия');
   }
-  /* «Лаборатория» больше не рулит набором плееров — он приходит с бэкенда */
-  setSrcPool=function(m){toast('Набор плееров этого тайтла приходит с бэкенда');};
-  setSrcMethod=function(m){toast('Метод встраивания выбирается автоматически');};
 
   /* ---------- клавиатура: F — фуллскрин, N/P — серии ----------
      Работают и без фокуса на плеере; e.code — физическая клавиша,
@@ -6288,128 +5855,20 @@ document.addEventListener('keydown',e=>{
     liveApply();
   }
 
-  /* ID Кинопоиска/IMDb: из ответа /players (extIds — новый бэкенд),
-     из карточки тайтла (tp.kp — новый бэкенд) или запросом карточки
-     (старый бэкенд, /titles/{id} всегда отдавал externalIds) */
-  function kbResolveIds(res){
-    var ext=(res&&res.extIds)||{};
-    var kp=ext.kinopoisk||(TP&&TP.kp)||'',imdb=ext.imdb||(TP&&TP.imdb)||'';
-    if(kp||imdb)return Promise.resolve({kp:kp,imdb:imdb});
-    return KuvionData.request('/api/v1/titles/'+encodeURIComponent(TP.id))
-      .then(function(full){
-        var e2=(full&&full.externalIds)||{};
-        return {kp:e2.kp||'',imdb:e2.imdb||''};
-      }).catch(function(){return {kp:'',imdb:''};});
-  }
-
-  /* Плееры агрегатора из браузера (v7): зеркала — ПАРАЛЛЕЛЬНО, у каждого
-     таймаут KB_FETCH_TIMEOUT (повисшее зеркало, каким бы оно ни было
-     по списку, не подвешивает список); без плеера (пустой iframeUrl) —
-     отбрасываем, как это делает бэкенд. Побеждает первый НЕПУСТОЙ ответ
-     в порядке зеркал: пустой ответ одного зеркала (возможно, мягкий
-     рейт-лимит) не должен перекрывать плееры, отданные другим. */
-  function kbFetchDirect(kp,imdb){
-    var q=kp?('kinopoisk='+encodeURIComponent(kp)):('imdb='+encodeURIComponent(imdb));
-    function kbParse(data){
-      var rows=(data&&data.data)||[],out=[];
-      for(var i=0;i<rows.length;i++){
-        var row=rows[i]||{};
-        var url=(row.iframeUrl||'').trim(),type=(row.type||'').trim();
-        if(!url||!type)continue;
-        var trs=[];
-        (row.translations||[]).forEach(function(t){
-          var tu=((t&&t.iframeUrl)||'').trim(),tn=((t&&t.name)||'').trim();
-          if(tu&&tn)trs.push({name:tn,iframeUrl:tu});
-        });
-        out.push({type:type,iframeUrl:url,translations:trs});
-      }
-      return out;
-    }
-    function kbOne(base){
-      return new Promise(function(resolve,reject){
-        var ac=(typeof AbortController!=='undefined')?new AbortController():null;
-        var t=setTimeout(function(){
-          try{ac&&ac.abort();}catch(_){}
-          reject(new Error('таймаут '+base));
-        },KB_FETCH_TIMEOUT);
-        fetch(base+'/api/players?'+q,ac?{signal:ac.signal}:undefined)
-          .then(function(r){
-            if(!r.ok)throw new Error('HTTP '+r.status);
-            return r.json();
-          })
-          .then(function(data){clearTimeout(t);resolve(kbParse(data));},
-                function(e){clearTimeout(t);reject(e);});
-      });
-    }
-    return Promise.all(KB_MIRRORS.map(function(m){
-      /* отказ зеркала — null: не должен рвать Promise.all, непустые
-         ищем после того, как все завершились (≤ таймаута) */
-      return kbOne(m).then(function(rows){return rows;},function(){return null;});
-    })).then(function(results){
-      var empty=null;
-      for(var i=0;i<results.length;i++){
-        if(results[i]&&results[i].length)return results[i];
-        if(results[i])empty=results[i];
-      }
-      if(empty!==null)return empty;   /* живые зеркала плееров не имеют
-                                         — честное «нет тайтла» */
-      throw new Error('зеркала агрегатора недоступны из браузера');
-    });
-  }
-
-  /* Браузерный список агрегатора: одноимённые серверные пункты
-     заменяются (ссылки агрегатора свежее), озвучки — в дропдаун */
-  function kbMerge(rows){
-    var byId={};
-    rows.forEach(function(r){byId[r.type.toLowerCase()]=r;});
-    liveItems=liveItems.filter(function(it){return !byId[it.id];});
-    rows.forEach(function(r){
-      var sid=r.type.toLowerCase();
-      KB_DIRECT[sid]=r;
-      var voices=r.translations.map(function(t){return t.name;});
-      liveItems.push({id:sid,name:r.type,native:false,kind:'iframe',
-        fallback:false,hue:null,kb:true,
-        caps:{seasons:false,eps:false,voice:voices.length>0},
-        seasons:[],voices:voices,episodes:{}});
-    });
-  }
-
-  /* Запустить фолбэк, если он уместен. Возвращает true, если список
-     будет достроен асинхронно (liveFinish придёт позже) */
-  function kbTryFallback(res){
-    var hasKb=liveItems.some(function(it){return it.kb;});
-    if(liveItems.length&&hasKb)return false;   /* сервер уже собрал */
-    kbResolveIds(res).then(function(ids){
-      if(!ids.kp&&!ids.imdb){liveFinish();return;}
-      kbFetchDirect(ids.kp||null,ids.imdb||null).then(function(rows){
-        if(rows.length)kbMerge(rows);
-        else console.info('[kuvion-live] у агрегатора нет плееров для этого тайтла');
-        liveFinish();
-      }).catch(function(){
-        console.warn('[kuvion-live] зеркала агрегатора недоступны и из браузера');
-        liveFinish();
-      });
-    });
-    return true;
-  }
-
-  /* v7: гонка с таймаутом — сервер на холодном кэше опрашивает зеркала
-     агрегатора (медленно, если они молчат); дольше 25с не ждём —
-     уходим в браузерный фолбэк по ID тайтла, список сервера, если и
-     приедет позже, уже не нужен */
+  /* гонка с таймаутом: сервер на холодном кэше может отвечать медленно —
+     дольше 25с не ждём, показываем честную заглушку */
   Promise.race([
     KuvionData.api.players(TP.id),
     new Promise(function(_,rej){setTimeout(function(){rej(new Error('таймаут ответа /players'));},25000);})
   ]).then(function(res){
-    liveItems=((res&&res.items)||[]).filter(x=>x&&x.id);
-    if(kbTryFallback(res))return;
+    /* v8: остаёмся только на HLS-источниках (сейчас Anilibria) — они
+       играют в собственном плеере сайта; внешние iframe/kinobox-встройки
+       удалены по решению владельца */
+    liveItems=((res&&res.items)||[]).filter(x=>x&&x.id&&x.kind==='hls');
     liveFinish();
   }).catch(function(e){
-    /* API недоступен/ошибка/таймаут — пробуем браузерный фолбэк по ID
-       Кинопоиска; если и он не выйдет — честная заглушка, а не макет */
     console.warn('[kuvion-live] плееры: '+(e&&e.message||'ошибка'));
     liveItems=[];
-    if(kbTryFallback(null))return;
     liveReady=true;
     liveApply();
   });
@@ -6467,20 +5926,15 @@ if(typeof plSetPlaying!=='undefined')window.plSetPlaying=plSetPlaying;
 if(typeof plToggle!=='undefined')window.plToggle=plToggle;
 if(typeof SRC_ALL!=='undefined')window.SRC_ALL=SRC_ALL;
 if(typeof SRC_VOICES!=='undefined')window.SRC_VOICES=SRC_VOICES;
-if(typeof VOICE_COND!=='undefined')window.VOICE_COND=VOICE_COND;
 if(typeof srcVoices!=='undefined')window.srcVoices=srcVoices;
 if(typeof SRC_SEASONS!=='undefined')window.SRC_SEASONS=SRC_SEASONS;
-if(typeof SRC_POOLS!=='undefined')window.SRC_POOLS=SRC_POOLS;
 if(typeof srcPool!=='undefined')window.srcPool=srcPool;
-if(typeof srcFallback!=='undefined')window.srcFallback=srcFallback;
 if(typeof srcIsEmbed!=='undefined')window.srcIsEmbed=srcIsEmbed;
 if(typeof PLAYER_KEY!=='undefined')window.PLAYER_KEY=PLAYER_KEY;
 if(typeof VW!=='undefined')window.VW=VW;
-if(typeof DEMO_PROG!=='undefined')window.DEMO_PROG=DEMO_PROG;
 if(typeof srcMeta!=='undefined')window.srcMeta=srcMeta;
 if(typeof srcCap!=='undefined')window.srcCap=srcCap;
 if(typeof srcSeasonList!=='undefined')window.srcSeasonList=srcSeasonList;
-if(typeof epProg!=='undefined')window.epProg=epProg;
 if(typeof pickDefaultSrc!=='undefined')window.pickDefaultSrc=pickDefaultSrc;
 if(typeof vwSave!=='undefined')window.vwSave=vwSave;
 if(typeof vwLoad!=='undefined')window.vwLoad=vwLoad;
@@ -6496,11 +5950,8 @@ if(typeof selectVoice!=='undefined')window.selectVoice=selectVoice;
 if(typeof selectSeason!=='undefined')window.selectSeason=selectSeason;
 if(typeof selectEpisode!=='undefined')window.selectEpisode=selectEpisode;
 if(typeof nextEpisode!=='undefined')window.nextEpisode=nextEpisode;
-if(typeof setSrcPool!=='undefined')window.setSrcPool=setSrcPool;
-if(typeof setSrcMethod!=='undefined')window.setSrcMethod=setSrcMethod;
 if(typeof closePlDrops!=='undefined')window.closePlDrops=closePlDrops;
 if(typeof togglePlDrop!=='undefined')window.togglePlDrop=togglePlDrop;
-if(typeof epState!=='undefined')window.epState=epState;
 if(typeof renderEps!=='undefined')window.renderEps=renderEps;
 if(typeof epsCenter!=='undefined')window.epsCenter=epsCenter;
 if(typeof epsArrows!=='undefined')window.epsArrows=epsArrows;

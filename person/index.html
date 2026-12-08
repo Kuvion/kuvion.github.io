@@ -569,89 +569,6 @@ body.is-guest .card-dots{display:none}
 
 .preview:hover .pv-play{background:rgba(255,255,255,.28);transform:translate(-50%,-50%) scale(1.07)}
 
-
-/* «трейлер»: имитация видео — кен-бёрнс, полоса прогресса, звук */
-.pv-video{position:absolute;inset:0;z-index:1;display:none;background:#0b0b0e;overflow:hidden}
-
-.pv-media.is-trailer .pv-video{display:block}
-
-.pv-media.is-trailer>img{opacity:0}
-
-.pv-media.is-trailer{cursor:pointer}
-
-.pv-video img{width:100%;height:100%;object-fit:cover;transition:opacity .2s ease;animation:pv-kb 6.5s ease-in-out infinite alternate}
-
-@keyframes pv-kb{from{transform:scale(1.03) translate(-1.4%,0)}to{transform:scale(1.16) translate(1.4%,0)}}
-
-.pv-vchip{
-  position:absolute;top:10px;left:10px;z-index:3;
-  display:inline-flex;align-items:center;height:22px;padding:0 10px;border-radius:7px;
-  background:rgba(0,0,0,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  border:1px solid rgba(255,255,255,.14);
-  font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;
-}
-
-.pv-vbar{position:absolute;left:12px;right:12px;bottom:12px;height:3px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;z-index:3}
-
-.pv-vbar span{display:block;height:100%;background:#fff;border-radius:99px;transform-origin:left;transform:scaleX(0)}
-
-.pv-media.is-trailer:not(.is-paused) .pv-vbar span{animation:pv-progress 24s linear infinite}
-
-@keyframes pv-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-
-.pv-media.is-paused .pv-video img{animation-play-state:paused}
-
-/* громкость трейлера: кнопка + выдвижной ползунок. Поднята над
-   полосой таймлайна (bottom:26px), чтобы не наезжать на неё.
-   В проде слайдер управляет плеером YouTube (IFrame API:
-   player.setVolume(0..100)); в макете звук синтезирует WebAudio. */
-.pv-vol{
-  position:absolute;right:10px;bottom:26px;z-index:4;
-  display:flex;align-items:center;gap:7px;
-}
-
-.pv-vol-track{width:0;overflow:hidden;transition:width .28s cubic-bezier(.2,.7,.2,1)}
-
-.pv-vol:hover .pv-vol-track,.pv-vol.dragging .pv-vol-track{width:80px}
-
-.pv-vol-slider{position:relative;width:80px;height:28px;display:flex;align-items:center;cursor:pointer;touch-action:none}
-
-.vs-rail{position:relative;display:block;width:100%;height:4px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden}
-
-.vs-fill{position:absolute;top:0;bottom:0;left:0;width:55%;background:#fff;border-radius:99px}
-
-.pv-vol-slider:hover .vs-fill,.pv-vol.dragging .vs-fill{box-shadow:0 0 10px rgba(255,255,255,.45)}
-
-.vs-thumb{
-  position:absolute;top:50%;left:55%;width:11px;height:11px;border-radius:50%;
-  transform:translate(-50%,-50%);background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.6);
-  transition:transform .15s;pointer-events:none;
-}
-
-.pv-vol-slider:hover .vs-thumb,.pv-vol.dragging .vs-thumb{transform:translate(-50%,-50%) scale(1.3)}
-
-.pv-vol.is-muted .vs-rail{opacity:.45}
-
-.vs-bubble{
-  position:absolute;bottom:calc(100% - 2px);left:50%;transform:translateX(-50%);
-  padding:2px 7px;border-radius:7px;background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.18);
-  font-size:10px;font-weight:800;color:#fff;white-space:nowrap;pointer-events:none;
-  opacity:0;transition:opacity .15s;
-}
-
-.pv-vol:hover .vs-bubble,.pv-vol.dragging .vs-bubble{opacity:1}
-
-.pv-vmute{
-  flex:none;width:30px;height:30px;border-radius:9px;
-  background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  color:#fff;display:flex;align-items:center;justify-content:center;transition:.15s;padding:0;
-}
-
-.pv-vmute:hover{background:rgba(255,255,255,.22)}
-
-.pv-vmute.is-off{color:var(--text-3)}
-
 /* стрелки переключения кадров прямо на превью */
 .pv-nav{
   position:absolute;top:50%;transform:translateY(-50%);z-index:5;
@@ -671,8 +588,8 @@ body.is-guest .card-dots{display:none}
 .pv-nav:hover{background:rgba(255,255,255,.24)}
 
 
-/* миниатюры: вручную переключаем «трейлер / кадры»; кадров может
-   быть много — полоса прокручивается, активная выезжает в центр */
+/* миниатюры: кадров может быть много — полоса прокручивается,
+   активная выезжает в центр */
 .pv-thumbs{
   display:flex;gap:6px;padding:10px 12px 0;
   overflow-x:auto;scrollbar-width:none;
@@ -695,15 +612,6 @@ body.is-guest .card-dots{display:none}
 .pv-thumb:hover{border-color:var(--border-3)}
 
 .pv-thumb.is-on{border-color:#fff;box-shadow:0 0 0 1px #fff}
-
-.pv-thumb--trailer{
-  flex:1.35;min-width:66px;display:flex;align-items:center;justify-content:center;gap:6px;
-  font-size:10px;font-weight:700;color:var(--text-2);white-space:nowrap;
-}
-
-.pv-thumb--trailer svg{color:#fff}
-
-.pv-thumb--trailer.is-on{color:#fff}
 
 .pv-body{padding:12px 16px 16px}
 
@@ -1103,8 +1011,6 @@ body.is-guest .pv-lib,body.is-guest .pv-status{display:none}
   .preview{transition:none}
   .preview.waving .pv-wave::before,.pv-media.waving::after{animation:none}
   .sov-panel.is-searching::after,.sov-spin,.sov-sk-img,.sov-sk-ln i,.sov-sk-side,.srs-sk-img,.srs-sk-ln i,.srs-sk-side{animation:none}
-  .pv-video img{animation:none}
-  .pv-media.is-trailer:not(.is-paused) .pv-vbar span{animation:none}
   *{scroll-behavior:auto}
 }
 
@@ -1128,347 +1034,6 @@ body.is-guest .pv-lib,body.is-guest .pv-status{display:none}
 }
 
 .fact .f-value{font-size:13.5px;font-weight:600;color:#fff;line-height:1.35}
-
-
-/* ============ ПЛЕЕР (макет размещения) ============
-   Видео подвяжет бэкенд; здесь показано место и язык управления. */
-.player{margin:0 max(var(--page-x),calc((100% - 1760px)/2 + var(--page-x))) 38px}
-
-.player-stage{
-  position:relative;width:100%;aspect-ratio:16/9;max-height:76vh;
-  margin:0 auto;background:#000;border-radius:var(--r-l);overflow:hidden;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 34px 90px -22px rgba(0,0,0,.95);
-}
-
-.player-stage:focus-visible{outline:2px solid rgba(255,255,255,.75);outline-offset:-2px}
-
-.player-stage img.pl-frame{width:100%;height:100%;object-fit:cover;object-position:center 30%}
-
-.player-stage.is-playing img.pl-frame{animation:pl-kb 26s ease-in-out infinite alternate}
-
-@keyframes pl-kb{from{transform:scale(1.02)}to{transform:scale(1.1) translate(1.2%,-.8%)}}
-
-.pl-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.52),transparent 24%,transparent 55%,rgba(0,0,0,.82));opacity:0;transition:opacity .3s;pointer-events:none}
-
-.player-stage.is-idle .pl-shade{opacity:1}
-
-.pl-top{
-  position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:12px;
-  padding:16px 20px;opacity:0;transform:translateY(-6px);transition:.25s ease;pointer-events:none;
-}
-
-.player-stage.is-idle .pl-top{opacity:1;transform:none}
-
-.pl-name{font-family:var(--font-display);font-size:15px;letter-spacing:.3px;text-shadow:0 2px 14px rgba(0,0,0,.75)}
-
-.pl-chip{
-  display:inline-flex;align-items:center;height:22px;padding:0 10px;border-radius:7px;
-  background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.16);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;
-}
-
-.pl-chip.is-trailer{color:#FDE047;border-color:rgba(250,204,21,.4)}
-
-.pl-big{
-  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:5;
-  width:78px;height:78px;border-radius:50%;
-  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.34);
-  backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 14px 44px rgba(0,0,0,.55);
-  color:#fff;display:flex;align-items:center;justify-content:center;padding:0;
-  transition:opacity .22s,transform .25s cubic-bezier(.2,.7,.2,1.5),background .18s;
-}
-
-.pl-big:hover{background:rgba(255,255,255,.26)}
-
-.player-stage.is-playing .pl-big{opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.55)}
-
-.pl-bar{
-  position:absolute;left:0;right:0;bottom:0;z-index:6;
-  display:flex;align-items:center;gap:4px;padding:6px 12px 10px;
-  background:linear-gradient(transparent,rgba(0,0,0,.6));
-  opacity:0;transform:translateY(8px);transition:.25s ease;
-}
-
-.player-stage.is-idle .pl-bar{opacity:1;transform:none}
-
-.pl-btn{
-  flex:none;width:38px;height:38px;border-radius:10px;border:0;background:none;color:#fff;
-  display:flex;align-items:center;justify-content:center;gap:6px;transition:.15s;padding:0;
-}
-
-.pl-btn:hover{background:rgba(255,255,255,.14)}
-
-.pl-btn--q{width:auto;padding:0 10px;font-size:12px;font-weight:700}
-
-.pl-time{flex:none;font-size:12px;font-weight:600;color:rgba(255,255,255,.88);font-variant-numeric:tabular-nums;white-space:nowrap;margin:0 4px}
-
-.pl-seek{flex:1;min-width:60px;height:30px;display:flex;align-items:center;cursor:pointer;touch-action:none}
-
-.pl-seek .rail{position:relative;display:block;width:100%;height:4px;border-radius:99px;background:rgba(255,255,255,.22)}
-
-.pl-buf{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:99px;background:rgba(255,255,255,.34)}
-
-.pl-fill{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:99px;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.5)}
-
-.pl-thumb{
-  position:absolute;top:50%;left:0;width:12px;height:12px;border-radius:50%;
-  transform:translate(-50%,-50%) scale(0);background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.6);
-  transition:transform .15s;pointer-events:none;
-}
-
-.pl-seek:hover .pl-thumb,.pl-seek.dragging .pl-thumb{transform:translate(-50%,-50%) scale(1)}
-
-.pl-vol{flex:none;display:flex;align-items:center;gap:2px}
-
-.pl-vol-track{width:0;overflow:hidden;transition:width .28s cubic-bezier(.2,.7,.2,1)}
-
-.pl-vol:hover .pl-vol-track,.pl-vol.dragging .pl-vol-track{width:72px}
-
-.pl-vol-slider{position:relative;width:72px;height:34px;display:flex;align-items:center;cursor:pointer;touch-action:none}
-
-.pl-pop{
-  position:absolute;right:12px;bottom:64px;z-index:9;min-width:190px;
-  background:rgba(12,12,15,.97);border:1px solid var(--border-2);border-radius:14px;
-  box-shadow:0 28px 70px -14px rgba(0,0,0,.9);padding:6px;animation:dd-in .16s ease;
-}
-
-.pl-pop.hidden{display:none}
-
-.pl-qplus{
-  flex:none;font-size:9px;font-weight:800;letter-spacing:.04em;padding:2px 6px;border-radius:6px;
-  background:linear-gradient(135deg,var(--accent-1),var(--accent-2));color:#fff;
-}
-
-.pl-chip--src{color:rgba(255,255,255,.82)}
-
-
-/* --- панель под плеером: дропдауны + полоса серий (по образцу animeon) ---
-   Три компактных селекта: источник, озвучка, сезон. Меню — та же
-   стеклянная карточка, что у остальных дропдаунов сайта. Полоса
-   серий — горизонтальная прокрутка со стрелками; постеров серий
-   нет, только номера и тултип с названием */
-.pl-panel{display:flex;align-items:stretch;gap:10px;margin-top:12px;flex-wrap:wrap}
-
-.pl-dd{position:relative}
-
-.pl-dd-btn{
-  display:flex;align-items:center;gap:14px;min-width:148px;
-  padding:8px 10px 8px 14px;border-radius:var(--r-m);
-  background:var(--surface);border:1px solid var(--border-2);color:#fff;
-  font-family:inherit;transition:background .18s,border-color .18s;
-}
-
-.pl-dd-btn:hover{background:var(--surface-2);border-color:rgba(255,255,255,.16)}
-
-.pl-dd.is-open .pl-dd-btn{background:var(--surface-2);border-color:rgba(255,255,255,.2)}
-
-.pl-dd-txt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;flex:1}
-
-.pl-dd-cap{font-size:9px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--text-3)}
-
-.pl-dd-val{
-  font-size:13px;font-weight:700;color:#fff;line-height:1.2;
-  max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-
-.pl-dd-caret{flex:none;color:var(--text-3);transition:transform .18s}
-
-.pl-dd.is-open .pl-dd-caret{transform:rotate(180deg);color:#fff}
-
-.pl-dd-menu{
-  position:absolute;top:calc(100% + 8px);left:0;z-index:60;
-  min-width:100%;max-width:290px;max-height:328px;overflow:auto;
-  background:rgba(12,12,15,.97);border:1px solid var(--border-2);border-radius:14px;
-  box-shadow:0 28px 70px -14px rgba(0,0,0,.9);padding:6px;
-  animation:dd-in .16s ease;scrollbar-width:thin;
-}
-
-.pl-dd-menu.hidden{display:none}
-
-.pl-dd-item{
-  display:flex;align-items:center;gap:10px;width:100%;
-  padding:8px 10px;border-radius:10px;border:0;background:none;
-  color:var(--text-2);font-family:inherit;font-size:13px;font-weight:600;
-  text-align:left;transition:.14s;
-}
-
-.pl-dd-item:hover{background:var(--surface-2);color:#fff}
-
-.pl-dd-item.is-cur{color:#fff}
-
-.pl-dd-item .di-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
-.pl-dd-item .di-note{flex:none;font-size:10.5px;font-weight:600;color:var(--text-3)}
-
-.pl-dd-item .di-check{flex:none;display:none;color:#fff}
-
-.pl-dd-item.is-cur .di-check{display:inline-flex}
-
-/* плеер без тайтла: приглушён, навести и выбрать нельзя */
-.pl-dd-item.is-off{opacity:.42;pointer-events:none}
-
-.pl-dd-item.is-off .di-label{color:var(--text-3)}
-
-
-/* полоса серий: номера в одну линию, прокрутка со стрелками */
-.pl-eps{display:flex;align-items:center;gap:10px;margin-top:10px}
-
-.pl-eps-arrow{
-  flex:none;width:34px;height:38px;border-radius:11px;
-  background:var(--surface);border:1px solid var(--border-2);color:var(--text-2);
-  display:flex;align-items:center;justify-content:center;padding:0;
-  transition:background .18s,color .18s,opacity .18s;
-}
-
-.pl-eps-arrow:hover:not(:disabled){background:var(--surface-2);color:#fff}
-
-/* стрелки не нужны, когда всё влезло: прячем, место сохраняем */
-.pl-eps-arrow:disabled{opacity:0;visibility:hidden;cursor:default;transition:opacity .18s,visibility .18s}
-
-/* клип-область скролла шире самих чипов: внутренний отступ даёт
-   свечению выбранной серии место, а отрицательные маржины полностью
-   компенсируют его в раскладке — сетка и выравнивание со стрелками
-   не меняются. Снизу запас больше (20px): хвост свечения тает
-   медленно, при 12px он обрезался на ещё заметной яркости;
-   асимметрия не мешает — компенсирующий маржин снизу такой же,
-   чипы стоят ровно в строке со стрелками */
-.pl-eps-strip{
-  flex:1;min-width:0;display:flex;gap:6px;
-  overflow-x:auto;padding:12px 10px 20px;margin:-12px -10px -20px;
-  scrollbar-width:none;
-}
-
-.pl-eps-strip::-webkit-scrollbar{display:none}
-
-.pl-ep{
-  position:relative;flex:none;width:40px;height:38px;border-radius:11px;
-  background:var(--surface);border:1px solid var(--border);color:var(--text-2);
-  font-family:inherit;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;
-  overflow:hidden;transition:background .16s,color .16s,border-color .16s;
-}
-
-.pl-ep:hover{background:var(--surface-2);color:#fff;border-color:var(--border-2)}
-
-/* просмотренная серия — приглушена, точка снизу */
-.pl-ep.is-watched{color:var(--text-3)}
-
-.pl-ep.is-watched::after{
-  content:'';position:absolute;left:50%;bottom:5px;width:4px;height:4px;
-  transform:translateX(-50%);border-radius:50%;background:var(--ok);
-}
-
-.pl-ep.is-watched:hover::after{background:#fff}
-
-/* текущая серия — белая, с полосой прогресса внутри */
-.pl-ep.is-cur{background:#fff;color:#000;border-color:#fff;box-shadow:0 6px 22px -6px rgba(255,255,255,.45)}
-
-.pl-ep.is-cur:hover{background:#fff;color:#000}
-
-.pl-ep.is-cur::after{display:none}
-
-.pe-prog{position:absolute;left:0;bottom:0;height:3px;background:#000;border-radius:99px}
-
-/* подсказка сразу под видимой полосой серий отодвинута ниже: свечение
-   текущей серии тает вниз на ~20px, и карточка подсказки не должна
-   ложиться на него своей рамкой (когда полосы нет — обычный отступ) */
-#plEpsWrap:not(.hidden)+.pl-notice{margin-top:24px}
-
-
-/* --- внешний плеер: имитация iframe --- */
-.player-stage.is-embed .pl-top,
-.player-stage.is-embed .pl-bar,
-.player-stage.is-embed .pl-big{display:none}
-
-.pl-embed{position:absolute;inset:0;z-index:4;display:none}
-
-.player-stage.is-embed .pl-embed{display:block}
-
-.ple-top{
-  position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;
-  padding:14px 18px;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent);
-}
-
-.ple-brand{
-  display:inline-flex;align-items:center;gap:8px;flex:none;
-  font-weight:800;font-size:14px;letter-spacing:.02em;color:var(--ple-hue,#fff);
-}
-
-.ple-brand::before{
-  content:'';width:9px;height:9px;border-radius:3px;flex:none;
-  background:var(--ple-hue,#fff);box-shadow:0 0 14px var(--ple-hue,#fff);
-}
-
-.ple-ep{
-  font-size:11.5px;font-weight:600;color:rgba(255,255,255,.78);white-space:nowrap;
-  background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.1);
-  padding:3px 9px;border-radius:6px;
-}
-
-.ple-play{
-  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-  width:62px;height:62px;border-radius:16px;border:0;background:#fff;color:#000;
-  display:flex;align-items:center;justify-content:center;padding:0;
-  box-shadow:0 14px 44px rgba(0,0,0,.55);
-  transition:opacity .2s,transform .22s cubic-bezier(.2,.7,.2,1.5);
-}
-
-.ple-play:hover{transform:translate(-50%,-50%) scale(1.06)}
-
-.player-stage.is-playing .ple-play{opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.6)}
-
-.ple-bar{
-  position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;
-  padding:12px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.65));
-  pointer-events:none;
-}
-
-.ple-time,.ple-dur{flex:none;font-size:11.5px;font-weight:600;color:rgba(255,255,255,.85);font-variant-numeric:tabular-nums}
-
-.ple-rail{flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
-
-.ple-fill{display:block;height:100%;width:0;border-radius:99px;background:var(--ple-hue,#fff)}
-
-.ple-mark{
-  position:absolute;right:14px;bottom:50px;pointer-events:none;
-  font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
-  color:rgba(255,255,255,.5);background:rgba(0,0,0,.42);
-  border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:3px 8px;
-}
-
-
-/* --- смена потока: источник/серия/озвучка --- */
-.pl-load{
-  position:absolute;inset:0;z-index:12;display:none;
-  flex-direction:column;align-items:center;justify-content:center;gap:14px;
-  background:rgba(0,0,0,.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-}
-
-.player-stage.is-loading .pl-load{display:flex}
-
-.pl-spin{
-  width:38px;height:38px;border-radius:50%;flex:none;
-  border:3px solid rgba(255,255,255,.18);border-top-color:#fff;
-  animation:pl-spin .8s linear infinite;
-}
-
-@keyframes pl-spin{to{transform:rotate(360deg)}}
-
-.pl-load .plt{font-size:12.5px;font-weight:600;color:rgba(255,255,255,.88)}
-
-
-/* --- подсказка вместо переключателей: плеером не управляем --- */
-.pl-notice{
-  display:flex;align-items:flex-start;gap:10px;margin-top:10px;
-  padding:11px 14px;border:1px solid var(--border-2);border-radius:13px;
-  background:var(--surface);color:var(--text-2);
-  font-size:12.5px;line-height:1.5;
-}
-
-.pl-notice svg{flex:none;margin-top:2px;color:var(--text-3)}
-
-.pl-notice b{color:#fff;font-weight:700}
 
 
 /* ============ ХРОНОЛОГИЯ ============
@@ -1655,11 +1220,8 @@ body.is-guest .tp-rate{display:none}
 body.is-guest .tp-statuschip{display:none}
 
 body.is-guest #tpStatusBtn{display:none}
-
 /* гость не хранит историю просмотра: без меток «просмотрено» и прогресса */
-body.is-guest .pl-ep.is-watched::after{display:none}
 
-body.is-guest .pe-prog{display:none}
 
 
 /* ============ АДАПТИВ СТРАНИЦЫ ТАЙТЛА ============ */
@@ -1676,22 +1238,6 @@ body.is-guest .pe-prog{display:none}
   .tp-crumbs{margin-bottom:16px}
   .tp-title{font-size:clamp(26px,8vw,34px)}
   .tp-rate{flex-wrap:wrap;gap:10px}
-  .pl-name{font-size:13px}
-  .pl-chip{height:20px;padding:0 8px}
-  .pl-chip--src{display:none}
-  .pl-btn{width:34px;height:34px}
-  .pl-btn--q{padding:0 8px}
-  .pl-panel{gap:8px}
-  .pl-dd{flex:1;min-width:calc(50% - 4px)}
-  .pl-dd-btn{min-width:0;width:100%}
-  .pl-dd-val{max-width:none}
-  .ple-play{width:54px;height:54px;border-radius:13px}
-  .ple-mark{right:10px;bottom:48px}
-  .pl-load .plt{font-size:11.5px}
-  .pl-eps{gap:8px}
-  .pl-eps-strip{padding:12px 8px 20px;margin:-12px -8px -20px}
-  .pl-eps-arrow{width:30px;height:34px}
-  .pl-ep{width:36px;height:34px;font-size:12px}
   .facts-grid{grid-template-columns:repeat(2,1fr)}
   .cast-grid{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:18px 10px}
   .lb{padding:48px 12px 60px}
@@ -2222,22 +1768,6 @@ if(__cs==='s'||__cs==='l'){
   <div class="pv-wave" aria-hidden="true"></div>
   <div class="pv-media" id="pvMedia">
     <img id="pvImg" src="" alt="">
-    <div class="pv-video" aria-hidden="true">
-      <img id="pvVFrame" src="" alt="">
-      <span class="pv-vchip">Трейлер · 0:24</span>
-      <div class="pv-vbar"><span></span></div>
-      <!-- громкость: выдвижной ползунок + мьют, поднята над таймлайном -->
-      <div class="pv-vol" id="pvVol">
-        <div class="pv-vol-track">
-          <div class="pv-vol-slider" id="pvVolSlider" role="slider" aria-label="Громкость" aria-valuemin="0" aria-valuemax="100" aria-valuenow="55" tabindex="0">
-            <span class="vs-rail"><span class="vs-fill" id="vsFill"></span></span>
-            <span class="vs-thumb" id="vsThumb"></span>
-            <span class="vs-bubble" id="vsBubble">55%</span>
-          </div>
-        </div>
-        <button class="pv-vmute" id="pvVMute" aria-label="Звук"></button>
-      </div>
-    </div>
     <div class="pv-shade"></div>
     <button class="pv-nav pv-nav--prev" id="pvPrev" aria-label="Предыдущий кадр">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
@@ -2666,30 +2196,15 @@ function pvRunWave(el){el.classList.remove('waving');void el.offsetWidth;el.clas
 function pvSetMedia(i,opts){
   PVD.idx=i;
   const m=PVD.media[i];
+  if(!m)return;
   const media=$('#pvMedia'),img=$('#pvImg');
   $$('#pvThumbs .pv-thumb').forEach((b,k)=>b.classList.toggle('is-on',k===i));
   /* активная миниатюра выезжает в центр, если полоса прокручивается */
   const strip=$('#pvThumbs'),btn=strip.children[i];
   if(btn)strip.scrollTo({left:Math.max(0,btn.offsetLeft-(strip.clientWidth-btn.offsetWidth)/2),behavior:'smooth'});
   clearInterval(PVD.frameT);
-  if(m.kind==='trailer'){
-    media.classList.add('is-trailer');
-    media.classList.remove('is-paused');
-    const frames=PVD.media.filter(x=>x.src).map(x=>x.src);
-    $('#pvVFrame').src=frames[0]||img.src;
-    let f=0;
-    PVD.frameT=setInterval(()=>{          /* живой «трейлер»: кадры сменяют друг друга */
-      f=(f+1)%frames.length;
-      const vf=$('#pvVFrame');
-      vf.style.opacity=.25;
-      setTimeout(()=>{vf.src=frames[f];vf.style.opacity=1;},200);
-    },3200);
-  }else{
-    media.classList.remove('is-trailer','is-paused');
-    img.style.opacity=opts&&opts.auto?.35:0; /* автосмена — мягче, без «провала» */
-    setTimeout(()=>{img.src=m.src;img.style.opacity=1;},opts&&opts.auto?120:160);
-  }
-  audioSync();
+  img.style.opacity=opts&&opts.auto?.35:0; /* автосмена — мягче, без «провала» */
+  setTimeout(()=>{img.src=m.src;img.style.opacity=1;},opts&&opts.auto?120:160);
 }
 function pvFill(t){
   $('#pvTitle').textContent=t.title;
@@ -2703,11 +2218,10 @@ function pvFill(t){
      постер добавляется только если широких меньше двух */
   const wides=[t.wide,t.wide2,t.wide3,t.wide4].filter(Boolean);
   const shots=wides.length>=2?wides:wides.concat(t.poster).filter(Boolean);
-  PVD.media=[{kind:'trailer'},...shots.map(s=>({kind:'shot',src:s}))];
+  PVD.media=shots.map(s=>({kind:'shot',src:s}));
   $('#pvImg').src=shots[0]||t.poster;
-  $('#pvThumbs').innerHTML=PVD.media.map((m,i)=>m.kind==='trailer'
-    ?`<button class="pv-thumb pv-thumb--trailer is-on" data-m="0">${I.play}<span>Трейлер</span></button>`
-    :`<button class="pv-thumb" data-m="${i}"><img src="${m.src}" alt="" loading="lazy"></button>`).join('');
+  $('#pvThumbs').innerHTML=PVD.media.map((m,i)=>
+    `<button class="pv-thumb" data-m="${i}"><img src="${m.src}" alt="" loading="lazy"></button>`).join('');
   const strip=$('#pvThumbs');
   strip.scrollLeft=0;
   requestAnimationFrame(()=>strip.classList.toggle('is-scrollable',strip.scrollWidth>strip.clientWidth+4));
@@ -2734,16 +2248,14 @@ function showPreview(card){
     pv.classList.add('show');
     pvRunWave(pv);                                  /* белая волна сверху вниз — и появляется контент */
     pvAutoStart();
-    audioSync();
   }));
 }
 function hidePreview(){
   clearTimeout(PVD.showT);clearTimeout(PVD.hideT);clearInterval(PVD.frameT);clearInterval(PVD.autoT);
   PVD.inPanel=false;PVD.mediaHover=false;
   pv.classList.remove('show');
-  audioSync();
   if(pv.classList.contains('hidden'))return;
-  setTimeout(()=>{if(!pv.classList.contains('show')){pv.classList.add('hidden');audioSync();}},220);
+  setTimeout(()=>{if(!pv.classList.contains('show')){pv.classList.add('hidden');}},220);
 }
 function schedulePvHide(){
   clearTimeout(PVD.hideT);
@@ -2763,14 +2275,11 @@ $('#pvThumbs').addEventListener('click',e=>{
   pvSetMedia(Number(b.dataset.m));
   pvRunWave($('#pvMedia'));                          /* мини-волна при смене кадра */
 });
-$('#pvMedia').addEventListener('click',e=>{
-  if(e.target.closest('button,.pv-vol'))return;      /* клики по громкости не ставят паузу */
-  if($('#pvMedia').classList.contains('is-trailer')){$('#pvMedia').classList.toggle('is-paused');audioSync();}
-});
+
 /* курсор на медиаблоке — автосмена кадров ждёт */
 $('#pvMedia').addEventListener('pointerenter',()=>PVD.mediaHover=true);
 $('#pvMedia').addEventListener('pointerleave',()=>PVD.mediaHover=false);
-/* стрелки ‹ › — листаем трейлер и кадры по кругу */
+/* стрелки ‹ › — листаем кадры по кругу */
 function pvStep(d){
   const n=PVD.media.length;
   if(!n)return;
@@ -2779,8 +2288,14 @@ function pvStep(d){
 }
 $('#pvPrev').addEventListener('click',()=>pvStep(-1));
 $('#pvNext').addEventListener('click',()=>pvStep(1));
+/* «Смотреть» из превью — ведём на страницу тайтла (плеер — там) */
+const pvGoWatch=()=>{
+  if(PVD.card&&PVD.card.dataset.id)location.href='/title/?id='+encodeURIComponent(PVD.card.dataset.id);
+};
+$('#pvPlay').addEventListener('click',pvGoWatch);
+$('#pvWatchBtn').addEventListener('click',pvGoWatch);
 /* автосмена кадров: пока превью открыт и курсор не на медиаблоке,
-   кадры сами сменяют друг друга (трейлер не трогаем — он «играет») */
+   кадры сами сменяют друг друга */
 function pvAutoStart(){
   clearInterval(PVD.autoT);
   PVD.autoT=setInterval(()=>{
@@ -2793,12 +2308,6 @@ function pvAutoStart(){
     if(n<PVD.media.length&&n!==PVD.idx)pvSetMedia(n,{auto:true});
   },3400);
 }
-/* ---------- звук превью ----------
-   На странице тайтла здесь жил синтезатор громкости трейлера
-   (WebAudio). Персона не играет видео — оставляем синхронизацию
-   пустой: превью-панель зовёт её после смены кадров */
-function audioSync(){}
-function volUI(){}
 /* поповера «В подборку» на странице персоны нет, но общие
    обработчики скролла и дропдаунов зовут его закрытие — заглушка */
 function closeCollMenu(){}

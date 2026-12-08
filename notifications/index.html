@@ -437,89 +437,6 @@ body.is-guest .card-dots{display:none}
 
 .preview:hover .pv-play{background:rgba(255,255,255,.28);transform:translate(-50%,-50%) scale(1.07)}
 
-
-/* «трейлер»: имитация видео — кен-бёрнс, полоса прогресса, звук */
-.pv-video{position:absolute;inset:0;z-index:1;display:none;background:#0b0b0e;overflow:hidden}
-
-.pv-media.is-trailer .pv-video{display:block}
-
-.pv-media.is-trailer>img{opacity:0}
-
-.pv-media.is-trailer{cursor:pointer}
-
-.pv-video img{width:100%;height:100%;object-fit:cover;transition:opacity .2s ease;animation:pv-kb 6.5s ease-in-out infinite alternate}
-
-@keyframes pv-kb{from{transform:scale(1.03) translate(-1.4%,0)}to{transform:scale(1.16) translate(1.4%,0)}}
-
-.pv-vchip{
-  position:absolute;top:10px;left:10px;z-index:3;
-  display:inline-flex;align-items:center;height:22px;padding:0 10px;border-radius:7px;
-  background:rgba(0,0,0,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  border:1px solid rgba(255,255,255,.14);
-  font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;
-}
-
-.pv-vbar{position:absolute;left:12px;right:12px;bottom:12px;height:3px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;z-index:3}
-
-.pv-vbar span{display:block;height:100%;background:#fff;border-radius:99px;transform-origin:left;transform:scaleX(0)}
-
-.pv-media.is-trailer:not(.is-paused) .pv-vbar span{animation:pv-progress 24s linear infinite}
-
-@keyframes pv-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-
-.pv-media.is-paused .pv-video img{animation-play-state:paused}
-
-/* громкость трейлера: кнопка + выдвижной ползунок. Поднята над
-   полосой таймлайна (bottom:26px), чтобы не наезжать на неё.
-   В проде слайдер управляет плеером YouTube (IFrame API:
-   player.setVolume(0..100)); в макете звук синтезирует WebAudio. */
-.pv-vol{
-  position:absolute;right:10px;bottom:26px;z-index:4;
-  display:flex;align-items:center;gap:7px;
-}
-
-.pv-vol-track{width:0;overflow:hidden;transition:width .28s cubic-bezier(.2,.7,.2,1)}
-
-.pv-vol:hover .pv-vol-track,.pv-vol.dragging .pv-vol-track{width:80px}
-
-.pv-vol-slider{position:relative;width:80px;height:28px;display:flex;align-items:center;cursor:pointer;touch-action:none}
-
-.vs-rail{position:relative;display:block;width:100%;height:4px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden}
-
-.vs-fill{position:absolute;top:0;bottom:0;left:0;width:55%;background:#fff;border-radius:99px}
-
-.pv-vol-slider:hover .vs-fill,.pv-vol.dragging .vs-fill{box-shadow:0 0 10px rgba(255,255,255,.45)}
-
-.vs-thumb{
-  position:absolute;top:50%;left:55%;width:11px;height:11px;border-radius:50%;
-  transform:translate(-50%,-50%);background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.6);
-  transition:transform .15s;pointer-events:none;
-}
-
-.pv-vol-slider:hover .vs-thumb,.pv-vol.dragging .vs-thumb{transform:translate(-50%,-50%) scale(1.3)}
-
-.pv-vol.is-muted .vs-rail{opacity:.45}
-
-.vs-bubble{
-  position:absolute;bottom:calc(100% - 2px);left:50%;transform:translateX(-50%);
-  padding:2px 7px;border-radius:7px;background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.18);
-  font-size:10px;font-weight:800;color:#fff;white-space:nowrap;pointer-events:none;
-  opacity:0;transition:opacity .15s;
-}
-
-.pv-vol:hover .vs-bubble,.pv-vol.dragging .vs-bubble{opacity:1}
-
-.pv-vmute{
-  flex:none;width:30px;height:30px;border-radius:9px;
-  background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  color:#fff;display:flex;align-items:center;justify-content:center;transition:.15s;padding:0;
-}
-
-.pv-vmute:hover{background:rgba(255,255,255,.22)}
-
-.pv-vmute.is-off{color:var(--text-3)}
-
 /* стрелки переключения кадров прямо на превью */
 .pv-nav{
   position:absolute;top:50%;transform:translateY(-50%);z-index:5;
@@ -539,8 +456,8 @@ body.is-guest .card-dots{display:none}
 .pv-nav:hover{background:rgba(255,255,255,.24)}
 
 
-/* миниатюры: вручную переключаем «трейлер / кадры»; кадров может
-   быть много — полоса прокручивается, активная выезжает в центр */
+/* миниатюры: кадров может быть много — полоса прокручивается,
+   активная выезжает в центр */
 .pv-thumbs{
   display:flex;gap:6px;padding:10px 12px 0;
   overflow-x:auto;scrollbar-width:none;
@@ -563,15 +480,6 @@ body.is-guest .card-dots{display:none}
 .pv-thumb:hover{border-color:var(--border-3)}
 
 .pv-thumb.is-on{border-color:#fff;box-shadow:0 0 0 1px #fff}
-
-.pv-thumb--trailer{
-  flex:1.35;min-width:66px;display:flex;align-items:center;justify-content:center;gap:6px;
-  font-size:10px;font-weight:700;color:var(--text-2);white-space:nowrap;
-}
-
-.pv-thumb--trailer svg{color:#fff}
-
-.pv-thumb--trailer.is-on{color:#fff}
 
 .pv-body{padding:12px 16px 16px}
 
@@ -718,8 +626,6 @@ body.is-guest .pv-lib,body.is-guest .pv-status{display:none}
   #grain{animation:none}
   .preview{transition:none}
   .preview.waving .pv-wave::before,.pv-media.waving::after{animation:none}
-  .pv-video img{animation:none}
-  .pv-media.is-trailer:not(.is-paused) .pv-vbar span{animation:none}
   *{scroll-behavior:auto}
 }
 
@@ -1110,22 +1016,6 @@ if(__cs==='s'||__cs==='l'){
   <div class="pv-wave" aria-hidden="true"></div>
   <div class="pv-media" id="pvMedia">
     <img id="pvImg" src="" alt="">
-    <div class="pv-video" aria-hidden="true">
-      <img id="pvVFrame" src="" alt="">
-      <span class="pv-vchip">Трейлер · 0:24</span>
-      <div class="pv-vbar"><span></span></div>
-      <!-- громкость: выдвижной ползунок + мьют, поднята над таймлайном -->
-      <div class="pv-vol" id="pvVol">
-        <div class="pv-vol-track">
-          <div class="pv-vol-slider" id="pvVolSlider" role="slider" aria-label="Громкость" aria-valuemin="0" aria-valuemax="100" aria-valuenow="55" tabindex="0">
-            <span class="vs-rail"><span class="vs-fill" id="vsFill"></span></span>
-            <span class="vs-thumb" id="vsThumb"></span>
-            <span class="vs-bubble" id="vsBubble">55%</span>
-          </div>
-        </div>
-        <button class="pv-vmute" id="pvVMute" aria-label="Звук"></button>
-      </div>
-    </div>
     <div class="pv-shade"></div>
     <button class="pv-nav pv-nav--prev" id="pvPrev" aria-label="Предыдущий кадр">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
@@ -1372,30 +1262,15 @@ function pvRunWave(el){el.classList.remove('waving');void el.offsetWidth;el.clas
 function pvSetMedia(i,opts){
   PVD.idx=i;
   const m=PVD.media[i];
+  if(!m)return;
   const media=$('#pvMedia'),img=$('#pvImg');
   $$('#pvThumbs .pv-thumb').forEach((b,k)=>b.classList.toggle('is-on',k===i));
   /* активная миниатюра выезжает в центр, если полоса прокручивается */
   const strip=$('#pvThumbs'),btn=strip.children[i];
   if(btn)strip.scrollTo({left:Math.max(0,btn.offsetLeft-(strip.clientWidth-btn.offsetWidth)/2),behavior:'smooth'});
   clearInterval(PVD.frameT);
-  if(m.kind==='trailer'){
-    media.classList.add('is-trailer');
-    media.classList.remove('is-paused');
-    const frames=PVD.media.filter(x=>x.src).map(x=>x.src);
-    $('#pvVFrame').src=frames[0]||img.src;
-    let f=0;
-    PVD.frameT=setInterval(()=>{          /* живой «трейлер»: кадры сменяют друг друга */
-      f=(f+1)%frames.length;
-      const vf=$('#pvVFrame');
-      vf.style.opacity=.25;
-      setTimeout(()=>{vf.src=frames[f];vf.style.opacity=1;},200);
-    },3200);
-  }else{
-    media.classList.remove('is-trailer','is-paused');
-    img.style.opacity=opts&&opts.auto?.35:0; /* автосмена — мягче, без «провала» */
-    setTimeout(()=>{img.src=m.src;img.style.opacity=1;},opts&&opts.auto?120:160);
-  }
-  audioSync();
+  img.style.opacity=opts&&opts.auto?.35:0; /* автосмена — мягче, без «провала» */
+  setTimeout(()=>{img.src=m.src;img.style.opacity=1;},opts&&opts.auto?120:160);
 }
 function pvFill(t){
   $('#pvTitle').textContent=t.title;
@@ -1409,11 +1284,10 @@ function pvFill(t){
      постер добавляется только если широких меньше двух */
   const wides=[t.wide,t.wide2,t.wide3,t.wide4].filter(Boolean);
   const shots=wides.length>=2?wides:wides.concat(t.poster).filter(Boolean);
-  PVD.media=[{kind:'trailer'},...shots.map(s=>({kind:'shot',src:s}))];
+  PVD.media=shots.map(s=>({kind:'shot',src:s}));
   $('#pvImg').src=shots[0]||t.poster;
-  $('#pvThumbs').innerHTML=PVD.media.map((m,i)=>m.kind==='trailer'
-    ?`<button class="pv-thumb pv-thumb--trailer is-on" data-m="0">${I.play}<span>Трейлер</span></button>`
-    :`<button class="pv-thumb" data-m="${i}"><img src="${m.src}" alt="" loading="lazy"></button>`).join('');
+  $('#pvThumbs').innerHTML=PVD.media.map((m,i)=>
+    `<button class="pv-thumb" data-m="${i}"><img src="${m.src}" alt="" loading="lazy"></button>`).join('');
   const strip=$('#pvThumbs');
   strip.scrollLeft=0;
   requestAnimationFrame(()=>strip.classList.toggle('is-scrollable',strip.scrollWidth>strip.clientWidth+4));
@@ -1440,16 +1314,14 @@ function showPreview(card){
     pv.classList.add('show');
     pvRunWave(pv);                                  /* белая волна сверху вниз — и появляется контент */
     pvAutoStart();
-    audioSync();
   }));
 }
 function hidePreview(){
   clearTimeout(PVD.showT);clearTimeout(PVD.hideT);clearInterval(PVD.frameT);clearInterval(PVD.autoT);
   PVD.inPanel=false;PVD.mediaHover=false;
   pv.classList.remove('show');
-  audioSync();
   if(pv.classList.contains('hidden'))return;
-  setTimeout(()=>{if(!pv.classList.contains('show')){pv.classList.add('hidden');audioSync();}},220);
+  setTimeout(()=>{if(!pv.classList.contains('show')){pv.classList.add('hidden');}},220);
 }
 function schedulePvHide(){
   clearTimeout(PVD.hideT);
@@ -1469,14 +1341,11 @@ $('#pvThumbs').addEventListener('click',e=>{
   pvSetMedia(Number(b.dataset.m));
   pvRunWave($('#pvMedia'));                          /* мини-волна при смене кадра */
 });
-$('#pvMedia').addEventListener('click',e=>{
-  if(e.target.closest('button,.pv-vol'))return;      /* клики по громкости не ставят паузу */
-  if($('#pvMedia').classList.contains('is-trailer')){$('#pvMedia').classList.toggle('is-paused');audioSync();}
-});
+
 /* курсор на медиаблоке — автосмена кадров ждёт */
 $('#pvMedia').addEventListener('pointerenter',()=>PVD.mediaHover=true);
 $('#pvMedia').addEventListener('pointerleave',()=>PVD.mediaHover=false);
-/* стрелки ‹ › — листаем трейлер и кадры по кругу */
+/* стрелки ‹ › — листаем кадры по кругу */
 function pvStep(d){
   const n=PVD.media.length;
   if(!n)return;
@@ -1486,7 +1355,7 @@ function pvStep(d){
 $('#pvPrev').addEventListener('click',()=>pvStep(-1));
 $('#pvNext').addEventListener('click',()=>pvStep(1));
 /* автосмена кадров: пока превью открыт и курсор не на медиаблоке,
-   кадры сами сменяют друг друга (трейлер не трогаем — он «играет») */
+   кадры сами сменяют друг друга */
 function pvAutoStart(){
   clearInterval(PVD.autoT);
   PVD.autoT=setInterval(()=>{
@@ -1499,100 +1368,12 @@ function pvAutoStart(){
     if(n<PVD.media.length&&n!==PVD.idx)pvSetMedia(n,{auto:true});
   },3400);
 }
-/* ---------- громкость трейлера ----------
-   Трейлеры мы не храним (HLS-потоков нет) — в проде они будут
-   отдаваться через YouTube IFrame API, и этот же слайдер будет
-   дёргать плеер напрямую:
-     yt.setVolume(Math.round(VOL.level*100)); yt.mute(); yt.unMute();
-   Чтобы в макете громкость можно было реально пощупать, звук
-   синтезируется локально через WebAudio: тихий «кинематографичный»
-   гул, громкость которого и управляет ползунком. */
-const VOL={level:.55,muted:true,ctx:null,master:null};
-const volEff=()=>VOL.muted?0:VOL.level;
-const volIcon=()=>(VOL.muted||VOL.level===0)?I.volX:(VOL.level<=.5?I.volLow:I.vol);
-function volUI(){
-  $('#vsFill').style.width=(VOL.level*100)+'%';
-  $('#vsThumb').style.left=(VOL.level*100)+'%';
-  $('#vsBubble').textContent=Math.round(VOL.level*100)+'%';
-  $('#pvVolSlider').setAttribute('aria-valuenow',String(Math.round(VOL.level*100)));
-  const vm=$('#pvVMute');
-  vm.innerHTML=volIcon();
-  vm.classList.toggle('is-off',VOL.muted||VOL.level===0);
-  vm.setAttribute('aria-label',VOL.muted?'Включить звук':'Выключить звук');
-  $('#pvVol').classList.toggle('is-muted',VOL.muted);
-}
-function audioEnsure(){
-  if(VOL.ctx)return;
-  const C=window.AudioContext||window.webkitAudioContext;
-  if(!C)return;
-  const ctx=VOL.ctx=new C();
-  const master=ctx.createGain();
-  master.gain.value=0;
-  master.connect(ctx.destination);
-  const lp=ctx.createBiquadFilter();
-  lp.type='lowpass';lp.frequency.value=420;lp.Q.value=.7;
-  lp.connect(master);
-  const voice=(freq,type,amp,detune)=>{
-    const o=ctx.createOscillator();o.type=type;o.frequency.value=freq;o.detune.value=detune||0;
-    const g=ctx.createGain();g.gain.value=amp;
-    o.connect(g);g.connect(lp);o.start();
-  };
-  voice(55,'sine',.5);voice(110,'triangle',.4);voice(110.7,'triangle',.3);voice(220,'sine',.14);
-  const lfo=ctx.createOscillator();lfo.frequency.value=.07;   /* медленное «дыхание» фильтра */
-  const lg=ctx.createGain();lg.gain.value=140;
-  lfo.connect(lg);lg.connect(lp.frequency);lfo.start();
-  VOL.master=master;
-}
-function audioSync(){
-  const media=$('#pvMedia');
-  const active=pv.classList.contains('show')
-    &&media.classList.contains('is-trailer')
-    &&!media.classList.contains('is-paused');
-  const target=active?volEff()*.16:0;
-  if(target>0){
-    audioEnsure();
-    VOL.ctx&&VOL.ctx.resume&&VOL.ctx.resume();
-  }
-  if(!VOL.master)return;
-  const g=VOL.master.gain,n=VOL.ctx.currentTime;
-  g.cancelScheduledValues(n);
-  g.setTargetAtTime(target,n,.09);
-}
-$('#pvVMute').addEventListener('click',()=>{
-  VOL.muted=!VOL.muted;
-  volUI();audioSync();
-});
-(function(){
-  const slider=$('#pvVolSlider'),wrap=$('#pvVol');
-  let drag=false;
-  const setFromX=x=>{
-    const r=slider.getBoundingClientRect();
-    VOL.level=Math.min(1,Math.max(0,(x-r.left)/r.width));
-    if(VOL.muted&&VOL.level>0)VOL.muted=false;   /* крутанули громкость — снимаем мьют */
-    volUI();audioSync();
-  };
-  slider.addEventListener('pointerdown',e=>{
-    drag=true;wrap.classList.add('dragging');
-    try{slider.setPointerCapture(e.pointerId);}catch(_){}
-    setFromX(e.clientX);
-    e.preventDefault();
-  });
-  slider.addEventListener('pointermove',e=>{if(drag)setFromX(e.clientX);});
-  const end=()=>{drag=false;wrap.classList.remove('dragging');};
-  slider.addEventListener('pointerup',end);
-  slider.addEventListener('pointercancel',end);
-  /* колесо мыши над зоной звука — тише/громче */
-  wrap.addEventListener('wheel',e=>{
-    e.preventDefault();
-    const d=e.deltaY<0?.05:-.05;
-    VOL.level=Math.min(1,Math.max(0,Math.round((VOL.level+d)*20)/20));
-    if(VOL.muted&&VOL.level>0)VOL.muted=false;
-    volUI();audioSync();
-  },{passive:false});
-  volUI();
-})();
-$('#pvPlay').addEventListener('click',()=>toast('Плеер — в разработке (демо-макет)'));
-$('#pvWatchBtn').addEventListener('click',()=>toast('Плеер — в разработке (демо-макет)'));
+
+const pvGoWatch=()=>{
+  if(PVD.card&&PVD.card.dataset.id)location.href='/title/?id='+encodeURIComponent(PVD.card.dataset.id);
+};
+$('#pvPlay').addEventListener('click',pvGoWatch);
+$('#pvWatchBtn').addEventListener('click',pvGoWatch);
 $('#pvFav').addEventListener('click',()=>{
   const t=TITLES[PVD.card?.dataset.id];
   if(t)t.fav=!t.fav;
