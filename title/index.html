@@ -4403,16 +4403,22 @@ const CAST_DATA={
   anime:{title:'Персонажи и голоса',items:CHARS},
   people:{title:'Актёры и роли',items:CAST_PEOPLE},
 };
-let castMode='anime';
-/* у кого есть демо-страница персоны — карточка становится ссылкой
-   (клик по фото или имени); остальные — «заглушка», как принято */
+/* режим ролей выбирают данные: у фильмов/сериалов бэкенд присылает
+   актёров (castPeople из Кинопоиска), у аниме — персонажей с сэйю (chars) */
+let castMode=CAST_PEOPLE.length&&!CHARS.length?'people':'anime';
+/* у кого есть страница персоны — карточка становится ссылкой
+   (клик по фото или имени). Живые данные: бэкенд присылает id
+   (актёры) и vaId (сэйю персонажей) — карточки актёров Кинопоиска
+   открывают /person/?id=…; PERSON_PAGES — только запасные демо-ссылки */
 const PERSON_PAGES={
   'Юки Кадзи':'/person/',
   'Тимоти Шаламе':'/person/?mode=people',
 };
 function castCardsHTML(items){
   return items.map(c=>{
-    const personHref=castMode==='people'?PERSON_PAGES[c.name]:PERSON_PAGES[c.va||''];
+    const personHref=castMode==='people'
+      ?(c.id?'/person/?id='+encodeURIComponent(c.id)+'&mode=people':PERSON_PAGES[c.name])
+      :(c.vaId?'/person/?id='+encodeURIComponent(c.vaId):PERSON_PAGES[c.va||'']);
     const inner=`
       <div class="char-photo"><img src="${c.img}" alt="${c.name}" loading="lazy"></div>
       <figcaption>
