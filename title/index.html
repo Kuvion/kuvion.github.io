@@ -3169,7 +3169,11 @@ function wireRows(){
 
 /* Drag-скролл мышью (порт из старой версии Kuvion): работает по всей
    ленте, включая сами карточки — зажатая ЛКМ прямо на постере тоже
-   мотает ленту. Горизонтальный порог 5px — меньше считается кликом.
+   мотает ленту. Ссылки-карточки (актёры и сэйю — .char-card--link)
+   теперь тоже драгаются: клик в конце драга гасится обработчиком
+   ниже (capture), переход по ссылке не срабатывает; кнопки внутри
+   карточек (input/select/textarea, .card-dots) из драга исключены.
+   Горизонтальный порог 5px — меньше считается кликом.
    Инерция после отпускания, выделение текста и native-drag картинок
    глушатся. Как только жест стал драгом, карточка-стартер теряет
    фокус (tabindex + pointerdown) и с неё снимается .is-hover. */
@@ -3179,7 +3183,7 @@ function enableDragScroll(el){
   el.addEventListener('dragstart',e=>e.preventDefault());
   el.addEventListener('pointerdown',e=>{
     if(e.pointerType!=='mouse'||e.button!==0)return;
-    if(e.target.closest('button,a,input,select,textarea'))return;
+    if(e.target.closest('button,input,select,textarea'))return;
     el._dsStopGlide&&el._dsStopGlide();
     el._dsMoved=false;
     /* карточка под курсором в момент нажатия: pointerdown отдаёт ей
@@ -3333,7 +3337,12 @@ function pvFill(t){
   /* кадров может быть сколько угодно: сначала широкие кадры,
      постер добавляется только если широких меньше двух */
   const wides=[t.wide,t.wide2,t.wide3,t.wide4].filter(Boolean);
-  const shots=wides.length>=2?wides:wides.concat(t.poster).filter(Boolean);
+  /* кадры тайтла с бэкенда (t.shots — первые из его ленты «Кадры»):
+     превью показывает их так же, как страница тайтла; дубли широких
+     кадров отсеиваем; постер — только когда ничего другого нет */
+  const stills=(t.shots||[]).filter(s=>s&&wides.indexOf(s)<0).slice(0,4);
+  let shots=wides.concat(stills);
+  if(shots.length<2)shots=shots.concat(t.poster).filter(Boolean);
   PVD.media=shots.map(s=>({kind:'shot',src:s}));
   $('#pvImg').src=shots[0]||t.poster;
   $('#pvThumbs').innerHTML=PVD.media.map((m,i)=>
@@ -3713,9 +3722,15 @@ const srcIsEmbed=id=>{
   const s=srcMeta(id);
   return !s||!s.native;
 };
-const PLAYER_KEY='kuvion_player_v1';
-/* состояние просмотра: источник + сезон + серия + озвучка */
-const VW={src:'anilibria',season:null,ep:null,voice:''};
+/* Источник по умолчанию — приоритет как в старой версии: Alloha →
+   Kodik → любой доступный. Сохранённый выбор — СВОЙ для каждого
+   тайтла (раньше ключ был общий: выбранная на аниме Anilibria
+   всплывала и у фильмов, где есть Alloha — теперь нет). */
+const PLAYER_KEY='kuvion_player_v1'+(TP&&TP.id?('_'+TP.id):'');
+/* состояние просмотра: источник + сезон + серия + озвучка.
+   src=null — выбор ещё не сделан: его определит live-слой после
+   ответа /players (приоритет Alloha → Kodik → …) */
+const VW={src:null,season:null,ep:null,voice:''};
 const srcMeta=id=>SRC_ALL.find(s=>s.id===id);
 /* чем управляем в источнике: свой плеер — всем */
 const srcCap=id=>{
@@ -3725,11 +3740,11 @@ const srcCap=id=>{
   return s.cap||{seasons:false,eps:false,voice:false};
 };
 const srcSeasonList=id=>(SRC_SEASONS[id]||[]).map(n=>SEASONS.find(x=>x.n===n)).filter(Boolean);
-const pickDefaultSrc=()=>srcPool[0]||'anilibria';
+const pickDefaultSrc=()=>srcPool[0]||null;
 function vwSave(){try{localStorage.setItem(PLAYER_KEY,JSON.stringify({src:VW.src,season:VW.season,ep:VW.ep,voice:VW.voice}));}catch(_){}}
 function vwLoad(){
   let d=null;try{d=JSON.parse(localStorage.getItem(PLAYER_KEY));}catch(_){}
-  if(d&&srcPool.includes(d.src)&&srcMeta(d.src)){
+  if(d&&srcMeta(d.src)&&srcPool.includes(d.src)){
     VW.src=d.src;
     const nums=srcSeasonList(d.src).map(s=>s.n);
     if(nums.length){
@@ -3742,8 +3757,10 @@ function vwLoad(){
     const vs=srcVoices(VW.src,VW.season,VW.ep);
     VW.voice=vs.includes(d.voice)?d.voice:(vs[0]||'');
   }else{
-    VW.src=pickDefaultSrc();VW.season=null;VW.ep=null;
-    VW.voice=srcVoices(VW.src,null,null)[0]||'';
+    /* сохранённого выбора для ЭТОГО тайтла нет — не трогаем источник:
+    его назначит liveFinish по приоритету (Alloha → Kodik → любой) */
+    VW.src=null;VW.season=null;VW.ep=null;
+    VW.voice='';
   }
 }
 /* кнопка «Смотреть» в hero всегда одна — без сезона и серии:
@@ -4471,7 +4488,7 @@ function chronCard(item){
       <div class="poster-spotlight"></div>
       <span class="rating-pill rating-pill--${ratingCls(t.rating)}">${I.star} ${t.rating.toFixed(1)}</span>
       ${st?`<span class="status-chip status-chip--${t.status}"><span class="sc-dot"></span><span class="sc-t">${st}</span></span>`:''}
-      <span class="chron-kind">${item.kind}</span>
+      ${item.kind?`<span class="chron-kind">${item.kind}</span>`:''}
       <button class="card-dots" data-dots title="Состояние тайтла" aria-label="Состояние тайтла" aria-haspopup="menu">${I.dots}</button>
       <span class="card-play">${I.playBig}</span>
     </div>
@@ -5242,7 +5259,19 @@ document.addEventListener('keydown',e=>{
      страница сама спрашивает зеркала Kinobox по ID Кинопоиска/IMDb
      из ответа /players (extIds) или карточки тайтла (TP.kp/TP.imdb):
      зеркала — параллельно, таймаут 7с на зеркало (AbortController),
-     побеждает первый успешный ответ; CORS у API агрегатора открыт. */
+     побеждает первый успешный ответ; CORS у API агрегатора открыт.
+   v10 (Alloha первым — как в старой версии, 2026-12-11):
+   • ПЕРВЫЙ ИСТОЧНИК — Alloha, если он есть у тайтла: раньше при
+     открытии первым включался Anilibria. Причин было две: (а) выбор
+     источника хранился в ОБЩЕМ ключе localStorage (kuvion_player_v1)
+     и выбранный на любом аниме Anilibria всплывал у всех остальных
+     тайтлов; (б) браузерный фолбэк агрегатора дописывал Alloha в
+     конец списка — ПОСЛЕ Anilibria. Теперь выбор сохраняется ОТДЕЛЬНО
+     для каждого тайтла (kuvion_player_v1_<titleId>), а список
+     сортируется по приоритету Alloha → Kodik → любой доступный —
+     как в старой версии сайта;
+   • при сохранённом выборе источника, которого у тайтла больше нет,
+     включается первый по приоритету — без пустого плеера. */
 (function(){
   if(KuvionData.mode!=='live')return;
   if(!TP||!TP.id)return;
@@ -5842,7 +5871,12 @@ document.addEventListener('keydown',e=>{
   pvFill=function(t){
     pvFillDemo(t);
     var wides=(t.wideList&&t.wideList.length?t.wideList:[t.wide,t.wide2,t.wide3,t.wide4]).filter(Boolean);
-    var shots=wides.length>=2?wides:wides.concat(t.poster).filter(Boolean);
+    /* кадры тайтла с бэкенда (t.shots — первые из его ленты «Кадры»):
+       превью показывает их так же, как страница тайтла; дубли широких
+       кадров отсеиваем; постер — только когда ничего другого нет */
+    var stills=(t.shots||[]).filter(function(s){return s&&wides.indexOf(s)<0;}).slice(0,4);
+    var shots=wides.concat(stills);
+    if(shots.length<2)shots=shots.concat(t.poster).filter(Boolean);
     PVD.media=shots.map(s=>({kind:'shot',src:s}));
     var strip=$('#pvThumbs');
     if(PVD.media.length){
@@ -5872,6 +5906,17 @@ document.addEventListener('keydown',e=>{
       liveApply();
       return;
     }
+    /* v10: приоритет источников — Alloha → Kodik → любой доступный
+       (как в старой версии). Сервер уже сортирует так список, но
+       браузерный фолбэк агрегатора (kbMerge) дописывает свои пункты
+       в КОНЕЦ после anilibria — сортируем ещё раз тут, чтобы первый
+       источник списка всегда был Alloha, когда он есть */
+    var PRIO=['alloha','kodik','anilibria','veoveo','collaps','videoseed','turbo','gencit'];
+    liveItems.sort(function(a,b){
+      var ia=PRIO.indexOf(a.id),ib=PRIO.indexOf(b.id);
+      if(ia<0)ia=PRIO.length;if(ib<0)ib=PRIO.length;
+      return ia-ib;
+    });
     /* перестраиваем реестр источников под живые данные */
     SRC_ALL.length=0;
     liveItems.forEach(function(it){
@@ -5897,7 +5942,10 @@ document.addEventListener('keydown',e=>{
       });
     });
     srcPool=liveItems.map(function(it){return it.id;});
-    if(srcPool.indexOf(VW.src)<0)VW.src=srcPool[0];
+    /* v10: сохранённый выбор — только если у ЭТОГО тайтла источник жив;
+       иначе — первый по приоритету (обычно Alloha), а не Anilibria
+       «по привычке» из старого общего ключа, как было раньше */
+    if(srcPool.indexOf(VW.src)<0)VW.src=srcPool[0]||null;
     var nums=SRC_SEASONS[VW.src]||[];
     if(nums.length){
       if(nums.indexOf(VW.season)<0)VW.season=nums[0];

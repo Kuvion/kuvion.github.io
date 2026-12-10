@@ -1283,7 +1283,12 @@ function pvFill(t){
   /* кадров может быть сколько угодно: сначала широкие кадры,
      постер добавляется только если широких меньше двух */
   const wides=[t.wide,t.wide2,t.wide3,t.wide4].filter(Boolean);
-  const shots=wides.length>=2?wides:wides.concat(t.poster).filter(Boolean);
+  /* кадры тайтла с бэкенда (t.shots — первые из его ленты «Кадры»):
+     превью показывает их так же, как страница тайтла; дубли широких
+     кадров отсеиваем; постер — только когда ничего другого нет */
+  const stills=(t.shots||[]).filter(s=>s&&wides.indexOf(s)<0).slice(0,4);
+  let shots=wides.concat(stills);
+  if(shots.length<2)shots=shots.concat(t.poster).filter(Boolean);
   PVD.media=shots.map(s=>({kind:'shot',src:s}));
   $('#pvImg').src=shots[0]||t.poster;
   $('#pvThumbs').innerHTML=PVD.media.map((m,i)=>
