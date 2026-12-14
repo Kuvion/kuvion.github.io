@@ -217,17 +217,28 @@ function part(spaces,fn){
 }
 function start(spaces){
   spaces=spaces||[];
-  Promise.all(spaces.map(function(s){return api[s]()}))
-    .then(function(datas){
-      var bySpace={};
-      spaces.forEach(function(s,i){bySpace[s]=datas[i]});
-      parts.forEach(function(fn){
-        var args=fn.spaces.map(function(s){return bySpace[s]});
-        try{fn.apply(null,args)}
-        catch(e){console.error('[kuvion-data] часть страницы упала:',e)}
-      });
-    })
-    .catch(function(e){console.error('[kuvion-data] start:',e)});
+  /* Все пространства грузятся параллельно сразу; часть страницы
+     запускается, как только готовятся ЕЁ пространства (и отработали
+     предыдущие части — порядок сохраняется). Раньше часть ждала
+     самое медленное пространство страницы целиком: на странице
+     тайтла быстрые подборки стояли за медленной карточкой тайтла. */
+  var reqs=spaces.map(function(s){
+    return Promise.resolve().then(function(){return api[s]()});
+  });
+  var byIdx={};
+  spaces.forEach(function(s,i){byIdx[s]=reqs[i]});
+  function pull(i){
+    if(i>=parts.length)return Promise.resolve();
+    var needs=parts[i].spaces.map(function(s){
+      return byIdx.hasOwnProperty(s)?byIdx[s]:Promise.resolve(undefined);
+    });
+    return Promise.all(needs).then(function(datas){
+      try{parts[i].apply(null,datas)}
+      catch(e){console.error('[kuvion-data] часть страницы упала:',e)}
+      return pull(i+1);
+    });
+  }
+  return pull(0).catch(function(e){console.error('[kuvion-data] start:',e)});
 }
 
 /* Последовательная загрузка внешних скриптов после инициализации
@@ -304,6 +315,56 @@ return {
     }
     localStorage.setItem(FLAG,'1');
   }catch(e){}
+})();
+
+
+/* ======================================================================
+   СРЕДНИЙ КЛИК (колёсико мыши) — карточки открываются в новой вкладке.
+   Карточки тайтлов (.poster-card, .cw-card), слайд hero и результаты
+   поиска (.sr-item) ходят через location.href — средний клик по ним
+   браузер не обрабатывал. Теперь они ведут себя как настоящие ссылки:
+   • mousedown с button=1 глушим (иначе Chrome включает автоскролл) и
+     открываем новую вкладку на auxclick (как это делает браузер
+     со ссылками);
+   • Ctrl/Cmd + клик — тоже новая вкладка (стандартное поведение ссылок);
+   • настоящие <a> — карточки актёров .char-card--link и прочие — браузер
+     открывает в новой вкладке сам, их не трогаем.
+   Делегирование с document: работает и для контента, который страницы
+   дорисовывают позже (ленты, выдача поиска).
+   ====================================================================== */
+(function(){
+  "use strict";
+  function cardUrl(target){
+    if(!target||!target.closest)return null;
+    if(target.closest('button,a,input,select,textarea'))return null;
+    var card=target.closest('.poster-card,.cw-card,.hero-slide');
+    if(card&&card.dataset&&card.dataset.id)
+      return '/title/?id='+encodeURIComponent(card.dataset.id);
+    var sr=target.closest('.sr-item');
+    if(sr&&sr.dataset&&sr.dataset.href)return sr.dataset.href;
+    return null;
+  }
+  document.addEventListener('mousedown',function(e){
+    if(e.button!==1)return;
+    if(cardUrl(e.target))e.preventDefault();   /* без кружка автоскролла */
+  });
+  document.addEventListener('auxclick',function(e){
+    if(e.button!==1)return;
+    var url=cardUrl(e.target);
+    if(!url)return;
+    e.preventDefault();
+    window.open(url,'_blank','noopener');
+  });
+  document.addEventListener('click',function(e){
+    if(e.button!==0||!(e.ctrlKey||e.metaKey))return;
+    var url=cardUrl(e.target);
+    if(!url)return;
+    /* глушим и штатную навигацию карточки (location.href), чтобы
+       страница не уходила вслед за новой вкладкой */
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    window.open(url,'_blank','noopener');
+  },true);
 })();
 
 
