@@ -1622,7 +1622,7 @@ function posterCard(t){
   return `
   <article class="poster-card" tabindex="0" role="button" data-id="${t.id}" data-title="${t.title}" aria-label="${t.title}${yearTxt?', '+yearTxt:''}">
     <div class="poster-wrap">
-      <img class="poster-img" src="${t.poster}" alt="" loading="lazy">
+      <img class="poster-img" src="${t.poster}" alt="" loading="lazy" onerror="imgDead(this)">
       <div class="poster-scrim"></div>
       <div class="poster-spotlight"></div>
       ${t.rating>0?`<span class="rating-pill rating-pill--${ratingCls(t.rating)}">${I.star} ${t.rating.toFixed(1)}</span>`:''/* карточки без рейтинга — без пилюли */}

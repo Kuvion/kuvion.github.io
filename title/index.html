@@ -3025,11 +3025,11 @@ function fillFacts(t){
     }
     var chip=q('#tpStatusChip');
     if(chip&&!TP.status)chip.style.display='none';
-    /* оценка пользователя — из его строки «Моего списка» */
-    if(typeof RATE!=='undefined'&&typeof ratePaint==='function'){
-      RATE.val=Number(TP.score)||0;
-      ratePaint();
-    }
+    /* ВАЖНО: здесь нельзя обращаться к RATE — он объявлен ниже по
+       коду через const (TDZ): typeof RATE бросает ReferenceError до
+       инициализации, ошибка ловилась catch и fillFacts не выполнялся —
+       блок «жанры/годы/страны» оставался пустым на всех страницах.
+       Сохранённая оценка инициализируется у объявления RATE ниже. */
     fillFacts(TP);
   }catch(e){console.warn('[kuvion-live] hero тайтла:',e)}
 })();
@@ -3076,7 +3076,7 @@ function posterCard(t){
   return `
   <article class="poster-card" tabindex="0" role="button" data-id="${t.id}" data-title="${t.title}" aria-label="${t.title}${yearTxt?', '+yearTxt:''}">
     <div class="poster-wrap">
-      <img class="poster-img" src="${t.poster}" alt="" loading="lazy">
+      <img class="poster-img" src="${t.poster}" alt="" loading="lazy" onerror="imgDead(this)">
       <div class="poster-scrim"></div>
       <div class="poster-spotlight"></div>
       <span class="rating-pill rating-pill--${ratingCls(t.rating)}">${I.star} ${t.rating.toFixed(1)}</span>
@@ -3483,6 +3483,7 @@ $('#pvStatusBtn').addEventListener('click',e=>{
    клик по уже выбранной звезде снимает оценку. Гостю виджет
    спрятан (оценки хранит аккаунт). */
 const RATE={val:0,hover:0};
+RATE.val=Number(TP.score)||0;   /* сохранённая оценка — из строки «Моего списка» */
 function ratePaint(){
   const n=RATE.hover||RATE.val;
   $$('#tpStars .tp-star').forEach((b,i)=>{
@@ -4135,6 +4136,8 @@ function tpSyncFav(){
   const b=$('#tpFav');
   if(b)b.classList.toggle('is-on',!!TP.fav);
 }
+tpSyncFav();          /* сохранённое избранное — из строки «Моего списка» */
+tpSyncStatus(TP);     /* и чип статуса в hero */
 $('#tpFav').addEventListener('click',()=>{
   TP.fav=!TP.fav;
   tpSyncFav();
@@ -4450,7 +4453,7 @@ function chronCard(item){
   return `
   <article class="poster-card${item.current?' is-current':''}" tabindex="0" role="button" data-id="${t.id}" data-title="${t.title}" aria-label="${t.title}${yearTxt?', '+yearTxt:''}">
     <div class="poster-wrap">
-      <img class="poster-img" src="${t.poster}" alt="" loading="lazy">
+      <img class="poster-img" src="${t.poster}" alt="" loading="lazy" onerror="imgDead(this)">
       <div class="poster-scrim"></div>
       <div class="poster-spotlight"></div>
       <span class="rating-pill rating-pill--${ratingCls(t.rating)}">${I.star} ${t.rating.toFixed(1)}</span>
