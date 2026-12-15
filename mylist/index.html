@@ -1720,11 +1720,14 @@ function updatePvStatus(t){
    попадания в список, fav — избранное (живёт поверх статуса).
    В продакшене массив приходит с бэкенда и наполняется отметками
    с карточек каталога и страниц тайтлов. */
-/* список строится из карточек пространства mylist: бэкенд
-   уже пометил статус в каждой карточке (status) — демо-набора нет */
+/* список строится из карточек пространства mylist: бэкенд отдаёт
+   st/score/fav/ep/of/added в каждой карточке (PUT /mylist/{id}
+   заполняет их с любой страницы: каталог, поиск, страница тайтла) */
 const MYLIST=Object.keys(TITLES)
-  .map(function(id){const t=TITLES[id];return{id:id,st:t.status||null,score:t.score||0,added:t.added||null}})
-  .filter(e=>e.st);
+  .map(function(id){const t=TITLES[id];return{
+    id:id,st:t.status||t.st||null,score:t.score||0,fav:!!t.fav,
+    ep:t.ep||0,of:t.of||0,added:t.added||''}})
+  .filter(e=>e.st||e.fav);
 
 /* каталог манги для строк списка (выжимка из раздела «Манга»:
    постер, год, тип, число глав, жанры; в проде — один бэкенд) */
@@ -1934,7 +1937,7 @@ function renderList(){
     }
     const st=kind==='manga'?MG_ST[e.st]:STATUS[e.st];
     return `<article class="mlr" data-id="${e.id}" data-kind="${kind}" data-title="${t.title}" tabindex="0" role="button" aria-label="${t.title}${st?', '+st:''}">`+
-      `<span class="mlr-poster"><img src="${t.poster}" alt="" loading="lazy"></span>`+
+      `<span class="mlr-poster"><img src="${t.poster}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>`+
       `<div class="mlr-main">`+
       `<div class="mlr-top"><h3 class="mlr-title">${t.title}</h3>`+
       (st?`<span class="status-chip status-chip--${e.st}"><span class="sc-dot"></span><span class="sc-t">${st}</span></span>`:'')+`</div>`+
@@ -2090,10 +2093,13 @@ $('#mlList').addEventListener('click',e=>{
   const entry=MYLIST.find(x=>x.id===rowEl.dataset.id);
   if(!entry)return;
   entry.fav=!entry.fav;
+  KuvionData.api.mylistSave(entry.id,{fav:!!entry.fav});
   fav.classList.toggle('is-on',entry.fav);
   fav.setAttribute('aria-pressed',String(!!entry.fav));
   toast(entry.fav?'Добавлено в избранное':'Убрано из избранного');
-  if(mlState.tab==='fav'){renderTabs();renderList();}   /* в «Избранном» строка уходит сразу */
+  /* строка опустела (ни статуса, ни избранного) — бэкенд её удалил */
+  if(!entry.fav&&!entry.st){const i=MYLIST.indexOf(entry);if(i>-1)MYLIST.splice(i,1);}
+  renderTabs();renderList();
 });
 
 /* ---------- меню строки «⋮»: статус, избранное, удаление ----------
@@ -2176,13 +2182,16 @@ mlmEl.addEventListener('click',e=>{
   if(it.dataset.mst){
     entry.st=it.dataset.mst;
     if(entry.st==='watched')entry.ep=entry.of||entry.ep;   /* досматриваем до конца */
+    KuvionData.api.mylistSave(entry.id,{status:entry.st});
     toast('Перемещено в «'+STATUS[entry.st]+'»');
   }else if(it.dataset.mfav){
     entry.fav=!entry.fav;
+    KuvionData.api.mylistSave(entry.id,{fav:!!entry.fav});
     toast(entry.fav?'Добавлено в избранное':'Убрано из избранного');
   }else if(it.dataset.mrm){
     const i=MYLIST.indexOf(entry);
     if(i>-1)MYLIST.splice(i,1);
+    KuvionData.api.mylistDelete(entry.id);
     toast('Убрано из списка');
   }
   closeRowMenu();

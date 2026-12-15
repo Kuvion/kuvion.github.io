@@ -1462,6 +1462,7 @@ $('#pvWatchBtn').addEventListener('click',pvGoWatch);
 $('#pvFav').addEventListener('click',()=>{
   const t=TITLES[PVD.card?.dataset.id];
   if(t)t.fav=!t.fav;
+  if(t)KuvionData.api.mylistSave(t.id,{fav:!!t.fav});
   const on=$('#pvFav').classList.toggle('is-on');
   toast(on?'Добавлено в избранное':'Убрано из избранного');
 });
@@ -1520,6 +1521,7 @@ smEl.addEventListener('click',e=>{
   if(!t){closeStatusMenu();return;}
   const k=it.dataset.st||null;
   t.status=k||undefined;
+  KuvionData.api.mylistSave(t.id,{status:k||''});   /* '' — снять статус */
   if(SM.card&&SM.card.isConnected)syncCardStatus(SM.card,t);
   updatePvStatus(t);
   closeStatusMenu();

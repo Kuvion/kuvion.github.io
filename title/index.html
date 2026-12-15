@@ -328,23 +328,6 @@ body:not([data-displayfont="dela"]) :is(.logo,.tp-title,.row-title,.pv-title,.au
 
 .tp-ico.is-on{background:#fff;color:#000;border-color:#fff}
 
-/* «вы остановились»: стеклянная плашка с прогрессом; клик — продолжить в плеере */
-.tp-resume{
-  margin-top:22px;display:inline-flex;flex-direction:column;gap:9px;
-  min-width:min(430px,100%);padding:14px 16px;border-radius:var(--r-m);
-  background:rgba(255,255,255,.05);border:1px solid var(--border);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  cursor:pointer;transition:border-color .2s,background .2s;
-}
-
-.tp-resume:hover{border-color:var(--border-2);background:rgba(255,255,255,.07)}
-
-.tp-resume-head{display:flex;justify-content:space-between;gap:14px;font-size:12.5px;color:var(--text-2)}
-
-.tp-resume-head b{color:#fff;font-weight:700}
-
-.tp-resume .cw-progress{margin-top:0}
-
 
 /* ============ СЕКЦИИ-ЛЕНТЫ (единый ритм отступов) ============ */
 .rows{padding:36px 0 28px}
@@ -1932,8 +1915,6 @@ a.char-card:hover .char-name .char-arrow{color:#fff;transform:translateX(2px)}
 
 
 /* ============ ГОСТЬ НА СТРАНИЦЕ ТАЙТЛА ============ */
-body.is-guest .tp-resume{display:none}
-
 body.is-guest .tp-rate{display:none}
 
 body.is-guest .tp-statuschip{display:none}
@@ -1947,7 +1928,6 @@ body.is-guest #tpStatusBtn{display:none}
   .tp-main{flex-direction:column;align-items:flex-start;gap:22px}
   .tp-poster{width:170px}
   .tp-info{max-width:none}
-  .tp-resume{min-width:100%}
 }
 
 @media (max-width:640px){
@@ -2309,18 +2289,14 @@ if(typeof KVCL!=='undefined')window.KVCL=KVCL;
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>
           </button>
         </div>
-        <!-- оценка тайтла пользователем: 10-балльная шкала -->
+        <!-- оценка тайтла пользователем: 10-балльная шкала.
+             Сохраняется в «Мой список» (PUT /mylist/{id}). Плашки
+             «Вы остановились» здесь больше нет: возобновление просмотра —
+             кнопкой «Смотреть» и рядом «Продолжить смотреть» на главной -->
         <div class="tp-rate" id="tpRate">
           <span class="tp-rate-label">Ваша оценка</span>
           <span class="tp-stars" id="tpStars" role="radiogroup" aria-label="Ваша оценка тайтла"></span>
           <span class="tp-rate-val" id="tpRateVal">— / 10</span>
-        </div>
-        <div class="tp-resume" id="tpResume">
-          <div class="tp-resume-head">
-            <span>Вы остановились: <b></b></span>
-            <span></span>
-          </div>
-          <div class="cw-progress"><div class="cw-bar" style="width:0"></div></div>
         </div>
       </div>
     </div>
@@ -3049,22 +3025,10 @@ function fillFacts(t){
     }
     var chip=q('#tpStatusChip');
     if(chip&&!TP.status)chip.style.display='none';
-    /* «вы остановились»: заполняем из live-прогресса */
-    var res=q('#tpResume');
-    if(res){
-      if(!TP.progress)res.style.display='none';
-      else{
-        res.style.display='';
-        var parts=[];
-        if(TP.progress.season)parts.push('сезон '+TP.progress.season);
-        if(TP.progress.ep)parts.push('серия '+TP.progress.ep);
-        var b=res.querySelector('b');
-        if(b)b.textContent=parts.join(' · ')||'продолжить';
-        var spans=res.querySelectorAll('.tp-resume-head span');
-        if(spans[1])spans[1].textContent=Math.round((TP.progress.pct||0)*100)+'%';
-        var bar=res.querySelector('.cw-bar');
-        if(bar)bar.style.width=Math.round((TP.progress.pct||0)*100)+'%';
-      }
+    /* оценка пользователя — из его строки «Моего списка» */
+    if(typeof RATE!=='undefined'&&typeof ratePaint==='function'){
+      RATE.val=Number(TP.score)||0;
+      ratePaint();
     }
     fillFacts(TP);
   }catch(e){console.warn('[kuvion-live] hero тайтла:',e)}
@@ -3502,6 +3466,7 @@ $('#pvWatchBtn').addEventListener('click',pvGoWatch);
 $('#pvFav').addEventListener('click',()=>{
   const t=TITLES[PVD.card?.dataset.id];
   if(t)t.fav=!t.fav;
+  if(t)KuvionData.api.mylistSave(t.id,{fav:!!t.fav});
   const on=$('#pvFav').classList.toggle('is-on');
   if(typeof tpSyncFav==='function')tpSyncFav();   /* кнопка в hero должна поспевать */
   toast(on?'Добавлено в избранное':'Убрано из избранного');
@@ -3536,6 +3501,7 @@ $$('#tpStars .tp-star').forEach(b=>{
     const n=Number(b.dataset.n);
     RATE.val=RATE.val===n?0:n;
     RATE.hover=0;ratePaint();
+    KuvionData.api.mylistSave(TP.id,{score:RATE.val||null});   /* 0 → очистка оценки */
     toast(RATE.val?('Оценка: '+RATE.val+' / 10'):'Оценка убрана');
   });
 });
@@ -3603,6 +3569,7 @@ smEl.addEventListener('click',e=>{
   if(!t){closeStatusMenu();return;}
   const k=it.dataset.st||null;
   t.status=k||undefined;
+  KuvionData.api.mylistSave(t.id,{status:k||''});   /* '' — снять статус */
   if(SM.card&&SM.card.isConnected)syncCardStatus(SM.card,t);
   updatePvStatus(t);
   if(typeof tpSyncStatus==='function')tpSyncStatus(t);   /* чип в hero страницы тайтла */
@@ -4171,11 +4138,11 @@ function tpSyncFav(){
 $('#tpFav').addEventListener('click',()=>{
   TP.fav=!TP.fav;
   tpSyncFav();
+  KuvionData.api.mylistSave(TP.id,{fav:!!TP.fav});
   toast(TP.fav?'Добавлено в избранное':'Убрано из избранного');
 });
 $('#tpWatch').addEventListener('click',()=>plStart(false));
 $('#tpTrailer').addEventListener('click',()=>plStart(true));
-$('#tpResume').addEventListener('click',()=>plStart(false));   /* плашка «вы остановились» — продолжить */
 $('#tpStatusBtn').addEventListener('click',e=>{
   e.stopPropagation();
   if(SM.open){closeStatusMenu();return;}

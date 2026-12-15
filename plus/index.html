@@ -1810,12 +1810,21 @@ function posterCard(t){
   </article>`;
 }
 
+/* битая обложка: фолбэк-цепочка wide → постер; умерли обе — прячем
+   картинку, остаётся тёмный фон карточки с текстом поверх */
+function imgDead(el){
+  const fb=el.dataset.fb;
+  if(fb){delete el.dataset.fb;el.src=fb;return;}
+  el.classList.add('img-dead');
+}
+
 function cwCard(c){
-  const img=c.t[c.img||'wide']||c.t.wide||c.t.poster;
+  const wide=c.t[c.img||'wide']||c.t.wide||null;
+  const poster=c.t.poster||null;
   return `
   <article class="cw-card" tabindex="0" role="button" data-id="${c.t.id}" data-title="${c.t.title}" aria-label="${c.t.title}">
     <div class="cw-wrap">
-      <img src="${img}" alt="" loading="lazy">
+      <img src="${wide||poster||''}"${poster&&poster!==wide?` data-fb="${poster}"`:''} onerror="imgDead(this)" alt="" loading="lazy">
       <div class="cw-shade"></div>
       <span class="cw-play">${I.playBig}</span>
       <div class="cw-info">

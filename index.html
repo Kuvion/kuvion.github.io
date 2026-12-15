@@ -658,6 +658,10 @@ body.is-guest .pv-lib,body.is-guest .pv-status{display:none}
   transition:box-shadow .3s ease;
 }
 
+/* картинка не загрузилась даже с фолбэка — тихая тёмная плашка
+   (текст и прогресс живут поверх, значка «битая картинка» нет) */
+.cw-wrap img.img-dead, .hero-slide img.hero-bg.img-dead{visibility:hidden}
+
 .cw-card.is-hover .cw-wrap{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 18px 44px -8px rgba(0,0,0,.85)}
 
 .cw-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
@@ -1416,12 +1420,24 @@ function posterCard(t){
   </article>`;
 }
 
+/* битая обложка: фолбэк-цепочка wide → постер; умерли обе — прячем
+   картинку, остаётся тёмный фон слайда/карточки с текстом поверх */
+function imgDead(el){
+  const fb=el.dataset.fb;
+  if(fb){delete el.dataset.fb;el.src=fb;return;}
+  el.classList.add('img-dead');
+}
+
 function cwCard(c){
-  const img=c.t[c.img||'wide']||c.t.wide||c.t.poster;
+  /* постер — фолбэк: широкий кадр мог не прийти или умереть (битая
+     ссылка) — тогда постер карточки; если и он не загрузился,
+     imgDead() прячет битую картинку и остаётся фон-плашка */
+  const wide=c.t[c.img||'wide']||c.t.wide||null;
+  const poster=c.t.poster||null;
   return `
   <article class="cw-card" tabindex="0" role="button" data-id="${c.t.id}" data-title="${c.t.title}" aria-label="${c.t.title}">
     <div class="cw-wrap">
-      <img src="${img}" alt="" loading="lazy">
+      <img src="${wide||poster||''}"${poster&&poster!==wide?` data-fb="${poster}"`:''} onerror="imgDead(this)" alt="" loading="lazy">
       <div class="cw-shade"></div>
       <span class="cw-play">${I.playBig}</span>
       <div class="cw-info">
@@ -1438,7 +1454,7 @@ function cwCard(c){
 function buildHero(){
   $('#heroSlides').innerHTML=HERO.map((t,i)=>`
     <div class="hero-slide${i===0?' is-active':''}" data-id="${t.id}">
-      <img class="hero-bg" src="${t.wide}" alt="">
+      <img class="hero-bg" src="${t.wide||t.poster||''}"${t.poster&&t.poster!==t.wide?` data-fb="${t.poster}"`:''} onerror="imgDead(this)" alt="">
       <div class="hero-shade hero-shade--bottom"></div>
       <div class="hero-shade hero-shade--left"></div>
       <div class="hero-content"><div class="hero-content-inner">
@@ -1788,6 +1804,7 @@ $('#pvWatchBtn').addEventListener('click',pvGoWatch);
 $('#pvFav').addEventListener('click',()=>{
   const t=TITLES[PVD.card?.dataset.id];
   if(t)t.fav=!t.fav;
+  if(t)KuvionData.api.mylistSave(t.id,{fav:!!t.fav});
   const on=$('#pvFav').classList.toggle('is-on');
   toast(on?'Добавлено в избранное':'Убрано из избранного');
 });
@@ -1846,6 +1863,7 @@ smEl.addEventListener('click',e=>{
   if(!t){closeStatusMenu();return;}
   const k=it.dataset.st||null;
   t.status=k||undefined;
+  KuvionData.api.mylistSave(t.id,{status:k||''});   /* '' — снять статус */
   if(SM.card&&SM.card.isConnected)syncCardStatus(SM.card,t);
   updatePvStatus(t);
   closeStatusMenu();
@@ -2134,6 +2152,12 @@ document.addEventListener('click',e=>{
   }
   const hf=e.target.closest('[data-hero-fav]');
   if(hf){
+    const slide=hf.closest('.hero-slide');
+    const t=slide?TITLES[slide.dataset.id]:null;
+    if(t){
+      t.fav=!t.fav;
+      KuvionData.api.mylistSave(t.id,{fav:!!t.fav});
+    }
     const on=hf.classList.toggle('is-on');
     toast(on?'Добавлено в избранное':'Убрано из избранного');
     return;
