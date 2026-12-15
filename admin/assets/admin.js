@@ -152,19 +152,22 @@ const ROUTES={
   ],
   'Каталог':[
     ['GET','/api/admin/catalog/list','фильтр: query, type, year_from, year_to, no_poster, no_desc, no_kp, page, page_size',{},'{items:[…],total:186}'],
+    ['GET','/api/admin/catalog/item','один тайтл (id / kp-id / слаг) — без выгрузки каталога',{id:'t12'},'{item:{…}}'],
     ['POST','/api/admin/catalog/create','создать тайтл',{title:'…',year:2024,type:'movie'},'{"id":"t187"}'],
-    ['POST','/api/admin/catalog/update','обновить поля тайтла',{id:'t12',fields:'{…}'},'{"ok":true}'],
+    ['POST','/api/admin/catalog/update','обновить поля тайтла (в т.ч. castIds, kodikId)',{id:'t12',fields:'{…}'},'{"ok":true}'],
     ['POST','/api/admin/catalog/delete','удалить по ids[] или фильтру',{ids:['t12']},'{"deleted":1}'],
     ['POST','/api/admin/catalog/recheck','пересканировать источники тайтла',{id:'t12'},'{"ok":true}'],
   ],
   'Манга':[
     ['GET','/api/admin/manga/list','фильтр: query, status, plus, page, page_size',{},'{items:[…],total:24}'],
+    ['GET','/api/admin/manga/item','одна манга (id) — без выгрузки списка',{id:'m3'},'{item:{…}}'],
     ['POST','/api/admin/manga/create','добавить мангу',{title:'…',author:'…',chapters:139},'{"id":"m25"}'],
     ['POST','/api/admin/manga/update','обновить поля',{id:'m3',fields:'{…}'},'{"ok":true}'],
     ['POST','/api/admin/manga/delete','удалить мангу',{ids:['m3']},'{"deleted":1}'],
   ],
   'Персоны':[
     ['GET','/api/admin/people/list','фильтр: query, role, page, page_size',{},'{items:[…],total:42}'],
+    ['GET','/api/admin/people/item','одна персона (id) — без выгрузки списка',{id:'p3'},'{item:{…}}'],
     ['POST','/api/admin/people/create','создать персону',{name:'…',role:'seiyuu'},'{"id":"p43"}'],
     ['POST','/api/admin/people/update','обновить персону',{id:'p7',fields:'{…}'},'{"ok":true}'],
     ['POST','/api/admin/people/delete','удалить персону',{id:'p7'},'{"deleted":1}'],
@@ -1195,6 +1198,10 @@ const DemoBackend=(()=>{
     const ps=Math.min(+(q.page_size||50),10000),page=Math.max(+(q.page||1),1);
     return {items:items.slice((page-1)*ps,page*ps),total:items.length,page,pages:Math.max(1,Math.ceil(items.length/ps))};
   });
+  route('GET','/api/admin/catalog/item',(p,q)=>{
+    const t=_byId(DEMO.db.titles,q.id);if(!t)throw new Error('тайтл не найден');
+    return {item:t};
+  });
   route('POST','/api/admin/catalog/create',(p,q,b)=>{
     if(!b||!b.title)throw new Error('укажи название');
     const id='t'+(DEMO.db.titles.length+1)+'-'+_randToken(3).toLowerCase();
@@ -1229,6 +1236,10 @@ const DemoBackend=(()=>{
     const ps=Math.min(+(q.page_size||50),10000),page=Math.max(+(q.page||1),1);
     return {items:items.slice((page-1)*ps,page*ps),total:items.length,page,pages:Math.max(1,Math.ceil(items.length/ps))};
   });
+  route('GET','/api/admin/manga/item',(p,q)=>{
+    const m=_byId(DEMO.db.manga,q.id);if(!m)throw new Error('манга не найдена');
+    return {item:m};
+  });
   route('POST','/api/admin/manga/create',(p,q,b)=>{
     if(!b||!b.title)throw new Error('укажи название');
     const id='m-'+_randToken(5).toLowerCase();
@@ -1254,6 +1265,10 @@ const DemoBackend=(()=>{
     if(q.role)items=items.filter(x=>x.role===q.role);
     const total=items.length,ps=Math.min(+(q.page_size||50),10000),page=Math.max(+(q.page||1),1);
     return {items:items.slice((page-1)*ps,page*ps),total,page,pages:Math.max(1,Math.ceil(total/ps))};
+  });
+  route('GET','/api/admin/people/item',(p,q)=>{
+    const x=_byId(DEMO.db.people,q.id);if(!x)throw new Error('персона не найдена');
+    return {item:x};
   });
   route('POST','/api/admin/people/create',(p,q,b)=>{
     if(!b||!b.name)throw new Error('укажи имя');
@@ -2039,6 +2054,9 @@ function catalogParams(){
 }
 async function loadCatalog(page){
   catPage=page||1;
+  /* прогрев кэша персон: редактор тайтла берёт их для подсказок «В ролях» —
+     к моменту клика «Редактировать» список уже будет готов */
+  if(CFG.mode==='live')peopleListOnce();
   const ps=$('#catPageSize').value;
   const box=$('#catTable');box.innerHTML='<div class="spin"></div>';
   const params=new URLSearchParams(Object.assign({},catalogParams(),{page:catPage,page_size:ps}));
@@ -2071,11 +2089,22 @@ async function loadCatalog(page){
 }
 function catGo(delta){if(catPage+delta>=1&&catPage+delta<=catPages)loadCatalog(catPage+delta)}
 
-let _titleCache=[];
+/* один тайтл с бэкенда: точечный /catalog/item вместо выгрузки всего каталога.
+   Каталог владельца больше 10 000 карточек — прежний способ (выгрузить
+   page_size=10000 и искать на клиенте) половину тайтлов «не находил» и
+   открывал редактор десятки секунд. Фолбэк — для старого бэкенда без /catalog/item. */
+async function fetchTitleItem(id){
+  try{
+    const d=await api('/api/admin/catalog/item?id='+encodeURIComponent(id));
+    return d.item||d||null;
+  }catch(e){
+    const d=await api('/api/admin/catalog/list?page=1&page_size=10000');
+    return d.items.find(x=>x.id===id)||null;
+  }
+}
 async function viewTitleJson(id){
-  const d=await api('/api/admin/catalog/list?page=1&page_size=10000');
-  _titleCache=d.items;
-  const t=d.items.find(x=>x.id===id);
+  let t=null;
+  try{t=await fetchTitleItem(id)}catch(e){toast(e.message,true);return}
   if(t)showJson(t,'Тайтл · '+id);
 }
 async function recheckTitle(id){
@@ -2117,23 +2146,15 @@ function tedPosterHtml(poster,phText){
 async function openTitleEdit(id){
   let t={id:'',title:'',orig:'',year:'',type:'movie',genres:[],rating:'',poster:'',kpId:'',imdbId:'',tmdbId:'',kodikId:'',desc:'',castIds:[],added:'',views:0};
   if(id){
-    const d=await api('/api/admin/catalog/list?page=1&page_size=10000');
-    const found=d.items.find(x=>x.id===id);
-    if(!found){toast('Тайтл не найден',true);return}
-    t=found;
+    try{t=await fetchTitleItem(id)}
+    catch(e){toast(e.message||'Не удалось загрузить тайтл',true);return}
+    if(!t||!t.id){toast('Тайтл не найден',true);return}
   }
-  /* список персон — для чип-редактора «В ролях» */
-  let people=[];
-  try{
-    const pd=await api('/api/admin/people/list?page=1&page_size=10000');
-    people=pd.items||[];
-  }catch(e){}
-  const byId={};people.forEach(p=>byId[p.id]=p);
   _TED={
     type:t.type||'movie',
     genres:(t.genres||[]).slice(),
-    cast:(t.castIds||[]).map(pid=>({id:pid,name:(byId[pid]||{}).name||pid})),
-    people,
+    cast:(t.castIds||[]).map(pid=>({id:pid,name:pid})),
+    people:[],
   };
   openModal(`
     <div class="modal-h">
@@ -2181,7 +2202,7 @@ async function openTitleEdit(id){
         <div class="fs">
           <div class="fs-h">В ролях (персоны)</div>
           <div class="chips-edit"><span class="chips-wrap" id="tedCastChips"></span><input id="tedCastIn" list="tedPeopleDl" placeholder="имя персоны и Enter"></div>
-          <datalist id="tedPeopleDl">${people.map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist>
+          <datalist id="tedPeopleDl">${_TED.people.map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist>
           <p class="hint" style="margin-top:6px">Подсказка появляется при вводе. Персоны берутся из раздела «Персоны» — если нужной нет, создай её там.</p>
         </div>
         <div class="fs">
@@ -2233,6 +2254,30 @@ async function openTitleEdit(id){
     if(!_TED.cast.some(c=>c.id===p.id)){_TED.cast.push({id:p.id,name:p.name});tedRenderChips()}
     cin.value='';
   });
+  /* персоны для подсказок — в фоне, редактор уже открыт (кэш сессии —
+     мгновенно, первая догрузка не блокирует окно) */
+  hydratePeopleIntoEditor();
+}
+/* кэш списка персон за сессию панели — раньше каждый редактор качал его заново */
+let _peopleCachePromise=null;
+function peopleListOnce(){
+  if(!_peopleCachePromise){
+    _peopleCachePromise=api('/api/admin/people/list?page=1&page_size=10000')
+      .then(d=>d.items||[])
+      .catch(()=>{_peopleCachePromise=null;return []});
+  }
+  return _peopleCachePromise;
+}
+async function hydratePeopleIntoEditor(){
+  if(!_TED)return;
+  const people=await peopleListOnce();
+  if(!people.length||!_TED)return;
+  _TED.people=people;
+  const byId={};people.forEach(p=>byId[p.id]=p);
+  _TED.cast=_TED.cast.map(c=>({id:c.id,name:(byId[c.id]||{}).name||c.name}));
+  const dl=$('#tedPeopleDl');
+  if(dl)dl.innerHTML=people.map(p=>`<option value="${esc(p.name)}">`).join('');
+  tedRenderChips();
 }
 function tedRenderChips(){
   const g=$('#tedGenresChips'),c=$('#tedCastChips');
@@ -2322,9 +2367,14 @@ let _MED=null;   /* состояние редактора: {status, tags:[]} */
 async function openMangaEdit(id){
   let m={id:'',title:'',orig:'',author:'',chapters:'',volumes:'',status:'ongoing',tags:[],poster:'',year:'',rating:'',plusEarly:false,desc:''};
   if(id){
-    const d=await api('/api/admin/manga/list?page=1&page_size=10000');
-    m=d.items.find(x=>x.id===id);
-    if(!m){toast('Манга не найдена',true);return}
+    try{
+      const d=await api('/api/admin/manga/item?id='+encodeURIComponent(id));
+      m=d.item||d;
+    }catch(e){
+      const d=await api('/api/admin/manga/list?page=1&page_size=10000');
+      m=d.items.find(x=>x.id===id);
+    }
+    if(!m||!m.id){toast('Манга не найдена',true);return}
   }
   _MED={
     status:m.status||'ongoing',
@@ -2491,21 +2541,19 @@ let _PED=null;   /* состояние редактора: {role, known:[{id,tit
 async function openPersonEdit(id){
   let p={id:'',name:'',orig:'',role:'actor',country:'',born:'',knownFor:'',realName:'',photo:''};
   if(id){
-    const d=await api('/api/admin/people/list?page=1&page_size=10000');
-    p=d.items.find(x=>x.id===id);
-    if(!p){toast('Персона не найдена',true);return}
+    try{
+      const d=await api('/api/admin/people/item?id='+encodeURIComponent(id));
+      p=d.item||d;
+    }catch(e){
+      const d=await api('/api/admin/people/list?page=1&page_size=10000');
+      p=d.items.find(x=>x.id===id);
+    }
+    if(!p||!p.id){toast('Персона не найдена',true);return}
   }
-  /* список тайтлов — для чип-редактора «Известна по» */
-  let titles=[];
-  try{
-    const td=await api('/api/admin/catalog/list?page=1&page_size=10000');
-    titles=td.items||[];
-  }catch(e){}
-  const tById={};titles.forEach(t=>tById[t.id]=t);
   _PED={
     role:p.role||'actor',
-    known:(p.knownFor||[]).map(tid=>({id:tid,title:(tById[tid]||{}).title||tid})),
-    titles,
+    known:(p.knownFor||[]).map(tid=>({id:tid,title:tid})),
+    titles:[],
   };
   openModal(`
     <div class="modal-h">
@@ -2549,7 +2597,7 @@ async function openPersonEdit(id){
         <div class="fs">
           <div class="fs-h">Известна по (тайтлы)</div>
           <div class="chips-edit"><span class="chips-wrap" id="pedKnownChips"></span><input id="pedKnownIn" list="pedTitlesDl" placeholder="название тайтла и Enter"></div>
-          <datalist id="pedTitlesDl">${titles.map(t=>`<option value="${esc(t.title)}">`).join('')}</datalist>
+          <datalist id="pedTitlesDl">${_PED.titles.map(t=>`<option value="${esc(t.title)}">`).join('')}</datalist>
           <p class="hint" style="margin-top:6px">Подсказка появляется при вводе. Тайтлы берутся из каталога — если нужного нет, сначала создай его.</p>
         </div>
         <div class="fs">
@@ -2578,6 +2626,29 @@ async function openPersonEdit(id){
     if(!_PED.known.some(k=>k.id===t.id)){_PED.known.push({id:t.id,title:t.title});pedRenderChips()}
     kin.value='';
   });
+  /* тайтлы для подсказок — в фоне (кэш сессии, окно не ждёт выгрузку каталога) */
+  hydrateTitlesIntoEditor();
+}
+/* кэш каталога для подсказок «известна по» — качаем один раз за сессию */
+let _titlesCachePromise=null;
+function titlesListOnce(){
+  if(!_titlesCachePromise){
+    _titlesCachePromise=api('/api/admin/catalog/list?page=1&page_size=10000')
+      .then(d=>d.items||[])
+      .catch(()=>{_titlesCachePromise=null;return []});
+  }
+  return _titlesCachePromise;
+}
+async function hydrateTitlesIntoEditor(){
+  if(!_PED)return;
+  const titles=await titlesListOnce();
+  if(!titles.length||!_PED)return;
+  _PED.titles=titles;
+  const tById={};titles.forEach(t=>tById[t.id]=t);
+  _PED.known=_PED.known.map(k=>({id:k.id,title:(tById[k.id]||{}).title||k.title}));
+  const dl=$('#pedTitlesDl');
+  if(dl)dl.innerHTML=titles.map(t=>`<option value="${esc(t.title)}">`).join('');
+  pedRenderChips();
 }
 function pedRoleChip(r){return chip(ROLE_RU[r]||r,r==='seiyuu'?'acc':r==='director'?'info':'mut')}
 function pedRenderChips(){
