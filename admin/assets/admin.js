@@ -495,7 +495,7 @@ function openConnModal(){
       <button class="btn" onclick="closeModal()">Отмена</button>
       <button class="btn primary" onclick="saveConn()">Сохранить</button>
     </div>
-    <p class="hint">Боевой режим: логин любой (например admin), пароль — ключ панели ADMIN_KEY из .env/keys.json бэкенда (или вставь ключ в поле «Токен администратора» — вход не нужен). Панель, открытая на сайте (…/admin/), адрес API возьмёт сама — поле можно оставить пустым. Токен хранится в этом браузере и шлётся с каждым запросом (Authorization: Bearer). Контракт всех запросов — раздел «API-контракт».</p>`);
+    <p class="hint">Боевой режим: логин любой (например admin), пароль — ключ панели ADMIN_KEY из .env/keys.json бэкенда, а со старым api_keys.json — пароль из секции admin (тот же, что у старой админки); или вставь ключ в поле «Токен администратора» — вход не нужен). Панель, открытая на сайте (…/admin/), адрес API возьмёт сама — поле можно оставить пустым. Токен хранится в этом браузере и шлётся с каждым запросом (Authorization: Bearer). Контракт всех запросов — раздел «API-контракт».</p>`);
   $('#cnMode').value=CFG.mode;$('#cnBase').value=CFG.base;$('#cnToken').value=CFG.token;
 }
 function saveConn(){

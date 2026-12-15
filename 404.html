@@ -2,6 +2,33 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
+<script>
+/* Колбэк Google OAuth (/api/auth/google/callback). GitHub Pages отдаёт
+   на этот путь страницу 404 — скрипт срабатывает ДО отрисовки сайта и
+   мгновенно пересылает код бэкенду. Адрес API — та же цепочка, что у
+   сайта: localStorage «kuvion_api_url» → /api-url.json → localhost.
+   Бэкенд обменяет код на токены и вернёт на сайт (kuvion-auth.js поднимет
+   токены из адресной строки и очистит URL). */
+(function () {
+  try {
+    if (location.pathname !== '/api/auth/google/callback') return;
+    var q = new URLSearchParams(location.search);
+    if (!q.get('code')) return;
+    document.title = 'Вход через Google…';
+    document.documentElement.innerHTML = '<head><style>html,body{margin:0;height:100%;background:#0b0b0e;color:rgba(255,255,255,.8);font-family:system-ui,-apple-system,sans-serif;display:grid;place-items:center;letter-spacing:.02em}</style></head><body>Входим через Google…</body>';
+    var go = function (b) {
+      location.replace(String(b).replace(/\/+$/, '') + '/api/v1/auth/google/callback' + location.search);
+    };
+    var base = '';
+    try { base = (localStorage.getItem('kuvion_api_url') || '').trim(); } catch (e) {}
+    if (base) { go(base); return; }
+    fetch('/api-url.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null })
+      .catch(function () { return null })
+      .then(function (j) { go((j && typeof j.apiUrl === 'string' && j.apiUrl.trim()) || 'http://127.0.0.1:8000'); });
+  } catch (e) { /* не мешаем обычной работе 404 */ }
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="description" content="Страница не найдена — Kuvion.">

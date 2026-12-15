@@ -326,7 +326,11 @@ function syncGoogleButtons(cfg){
   });
 }
 [$('#googleLogin'),$('#googleReg')].forEach(b=>b&&b.addEventListener('click',()=>{
-  api('GET','/auth/google/start')
+  /* куда вернуться после входа: текущая страница (без oauth-токенов в URL) */
+  const q=new URLSearchParams(location.search);
+  q.delete('accessToken');q.delete('refreshToken');
+  const back=location.pathname+(q.toString()?('?'+q.toString()):'')+location.hash;
+  api('GET','/auth/google/start?redirect_to='+encodeURIComponent(back))
     .then(res=>{
       if(res.ok&&res.data&&res.data.url&&/^https:\/\//.test(res.data.url)){
         location.href=res.data.url;
