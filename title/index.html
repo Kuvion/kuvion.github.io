@@ -2250,8 +2250,8 @@ if(typeof KVCL!=='undefined')window.KVCL=KVCL;
   <div class="tp-content">
     <nav class="tp-crumbs" aria-label="Навигационная цепочка">
       <a href="/">Главная</a>
-      <span class="tc-sep">/</span>
-      <a href="#" data-stub="Аниме">Аниме</a>
+      <span class="tc-sep" id="crumbTypeSep">/</span>
+      <a href="/catalog/" id="crumbType">Каталог</a>
       <span class="tc-sep">/</span>
       <span class="tc-cur"></span>
     </nav>
@@ -2367,7 +2367,7 @@ if(typeof KVCL!=='undefined')window.KVCL=KVCL;
        Переключатели показываются только тому, чему источник отдаёт
        данные: озвучка прячется, если у серии она одна или её нельзя
        выбрать; сезон — если он один или неизвестен; полоса серий —
-       если карты серий нет (вместо неё подсказка ниже).
+       если карты серий нет (навигация остаётся в панели плеера).
        Меню — та же стеклянная карточка, что и остальные дропдауны -->
   <div class="pl-panel" id="plPanel">
     <div class="pl-dd" id="ddSrc">
@@ -2972,6 +2972,12 @@ const STATUS=KUV.status,TITLES=KUV.titles;
    Демо-данные правятся в scripts/kuvion-data/db.js, не здесь.
    Боевой API: KuvionData.api.title().then(данные => { … }) — см. KVUION-DATA-блок. */
 const TP=KUV.tp,STILLS=KUV.stills,CHARS=KUV.chars,CAST_PEOPLE=KUV.castPeople,CHRONOLOGY=KUV.chronology,SEASONS=KUV.seasons,SIMILAR=KUV.similar,POPULAR=KUV.popular;
+/* полные кадры (для лайтбокса): в STILLS с бэкенда лежат лёгкие
+   превью — лента «Кадры» и всплывающие панели больше не тормозят
+   на декодировании 2–3-мегапиксельных оригиналов; клик по кадру
+   открывает полную версию (stillsFull), порядок списков совпадает.
+   Старым записям без превью — те же ссылки, что и в ленте */
+const STILLS_FULL=(TP.stillsFull&&TP.stillsFull.length)?TP.stillsFull:STILLS;
 /* KVUION-LIVE: заполняем статичную демо-разметку hero данными TP.
    Самодостаточно: не ссылается на хелперы части (TDZ до их объявления). */
 /* факты «О тайте»: заполняются live-карточкой тайтла (tp);
@@ -3025,6 +3031,22 @@ function fillFacts(t){
     }
     var chip=q('#tpStatusChip');
     if(chip&&!TP.status)chip.style.display='none';
+    /* хлебные крошки: второй пункт подстраивается под тип тайтла —
+       «Фильмы»/«Сериалы»/«Аниме»/«Мультфильмы» со ссылкой в каталог
+       с фильтром того же типа (у фильма — не «Аниме»). Типа нет —
+       пункт убирается совсем */
+    (function(){
+      var a=q('#crumbType'),sep=q('#crumbTypeSep');
+      if(!a)return;
+      var CODE={film:'film',serial:'serial',anime:'anime',cartoon:'cartoon'};
+      var RU2CODE={'Фильм':'film','Фильмы':'film','Сериал':'serial','Сериалы':'serial',
+        'Аниме':'anime','Мультфильм':'cartoon','Мультфильмы':'cartoon'};
+      var PLURAL={'Фильм':'Фильмы','Сериал':'Сериалы','Аниме':'Аниме','Мультфильм':'Мультфильмы'};
+      var code=(TP&&TP.kind&&CODE[TP.kind])||RU2CODE[TP&&TP.type];
+      if(!code){a.remove();if(sep)sep.remove();return;}
+      a.textContent=PLURAL[TP.type]||TP.type||'Каталог';
+      a.setAttribute('href','/catalog/?type='+code);
+    })();
     /* ВАЖНО: здесь нельзя обращаться к RATE — он объявлен ниже по
        коду через const (TDZ): typeof RATE бросает ReferenceError до
        инициализации, ошибка ловилась catch и fillFacts не выполнялся —
@@ -3898,16 +3920,16 @@ document.addEventListener('keydown',e=>{
    Постеров серий у нас нет — только номера, название серии —
    в тултипе. Текущая серия — белая с полоской прогресса.
    Если источник не отдаёт карту серий — полосы нет вовсе,
-   вместо неё подсказка (навигация остаётся в панели плеера) */
+   без подсказок (навигация остаётся в панели плеера) */
 function renderEps(){
   const cap=srcCap(VW.src);
   const src=srcMeta(VW.src);
   const notice=$('#plNotice');
   if(!cap.eps){
+    /* подсказки «нет карты серий» больше нет: блок не показываем —
+       навигация остаётся в панели самого плеера */
     $('#plEpsWrap').classList.add('hidden');
-    notice.classList.remove('hidden');
-    $('#plNoticeText').innerHTML='У источника <b>'+((src||{}).name)+'</b> нет карты серий — '
-      +'плеер запустит доступный поток.';
+    notice.classList.add('hidden');
     return;
   }
   if(!cap.voice){
@@ -4342,13 +4364,15 @@ $('#reportSend').addEventListener('click',()=>{
 /* ---------- кадры + лайтбокс ----------
    Значок на кадре — те же две стрелки, что и на постере: единый
    язык «раскрыть картинку». Лайтбокс принимает любой список —
-   кадры или одиночный постер (тогда стрелки и счётчик прячутся) */
+   кадры или одиночный постер (тогда стрелки и счётчик прячутся).
+   В ленте — лёгкие превью (decoding=async — не занимаем главный
+   поток при прокрутке), клик открывает ПОЛНЫЙ кадр (STILLS_FULL) */
 $('#row-stills').innerHTML=STILLS.map((src,i)=>`
   <figure class="still-card" data-i="${i}" tabindex="0" role="button" aria-label="Кадр ${i+1} из ${STILLS.length}">
-    <img src="${src}" alt="Кадр из тайтла" loading="lazy">
+    <img src="${src}" alt="Кадр из тайтла" loading="lazy" decoding="async">
     <span class="still-zoom">${I.expand}</span>
   </figure>`).join('');
-const LB={list:STILLS,idx:0};
+const LB={list:STILLS_FULL,idx:0};
 function lbOpen(list,i,cap){
   LB.list=list;
   LB.idx=(i+list.length)%list.length;
@@ -5090,7 +5114,7 @@ document.addEventListener('keydown',e=>{
 /* заглушки и действия на карточках — делегирование */
 document.addEventListener('click',e=>{
   const stl=e.target.closest('.still-card');
-  if(stl){lbOpen(STILLS,Number(stl.dataset.i));return;}
+  if(stl){lbOpen(STILLS_FULL,Number(stl.dataset.i));return;}
   const dots=e.target.closest('.card-dots');
   if(dots){
     e.preventDefault();e.stopPropagation();
@@ -5136,7 +5160,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
   if(e.key!=='Enter')return;
   const stl=e.target.closest?.('.still-card');
-  if(stl){lbOpen(STILLS,Number(stl.dataset.i));return;}
+  if(stl){lbOpen(STILLS_FULL,Number(stl.dataset.i));return;}
   const card=e.target.closest?.('.poster-card,.cw-card');
   if(card){toast('Страница «'+card.dataset.title+'» — в разработке');}
 });
@@ -5598,10 +5622,9 @@ document.addEventListener('keydown',e=>{
     var src=srcMeta(VW.src);
     var notice=$('#plNotice');
     if(!cap.eps){
+      /* без карты серий — никаких подсказок: только прячем полосу */
       $('#plEpsWrap').classList.add('hidden');
-      notice.classList.remove('hidden');
-      $('#plNoticeText').innerHTML='У источника <b>'+((src||{}).name)+'</b> нет карты серий — '
-        +'плеер запустит доступный поток.';
+      notice.classList.add('hidden');
       return;
     }
     if(!cap.voice){
@@ -5662,9 +5685,10 @@ document.addEventListener('keydown',e=>{
     if(liveHasEps){
       $('#plNotice').classList.add('hidden');
     }else{
+      /* источника без карты серий подсказка не нужна: блок скрыт,
+         полоса серий тоже — всё остаётся в панели самого плеера */
       $('#plEpsWrap').classList.add('hidden');
-      $('#plNotice').classList.remove('hidden');
-      $('#plNoticeText').innerHTML='У источника <b>'+src.name+'</b> нет карты серий — плеер запустит доступный поток.';
+      $('#plNotice').classList.add('hidden');
     }
     if(KB_DIRECT[src.id]){
       /* v9: источник получен браузером напрямую из агрегатора — URL уже
