@@ -169,7 +169,7 @@ function openAuth(mode){
 const closeAuth=()=>{$('#authModal').classList.add('hidden');lockScroll(false);};
 
 let regStep=1;
-const REG_LABELS={1:'Шаг 1 из 3 · Email',2:'Шаг 2 из 3 · Пароль',3:'Шаг 3 из 3 · Никнейм'};
+const REG_LABELS={1:'Шаг 1 из 3 · Email (не обязателен)',2:'Шаг 2 из 3 · Пароль',3:'Шаг 3 из 3 · Никнейм'};
 const REG_BTNS={1:'Далее',2:'Далее',3:'Создать аккаунт'};
 function regGo(step,silent){
   regStep=step;
@@ -260,11 +260,14 @@ $('#loginForm').addEventListener('submit',e=>{
 });
 $('#forgotBtn').addEventListener('click',()=>toast('Восстановление пароля — в разработке'));
 
-/* ---------- регистрация: 3 шага + POST /auth/register ---------- */
+/* ---------- регистрация: 3 шага + POST /auth/register ----------
+   Email не обязателен: письма не отправляем, адрес — запасной способ
+   входа. Пустой email → аккаунт живёт на «ник + пароль». */
 $('#regForm').addEventListener('submit',e=>{
   e.preventDefault();
   if(regStep===1){
-    const ok=validEmail($('#regEmail').value);
+    const raw=$('#regEmail').value.trim();
+    const ok=!raw||validEmail(raw);   /* пусто — допустимо */
     $('#rfEmail').classList.toggle('has-err',!ok);
     if(ok)regGo(2);
   }else if(regStep===2){
@@ -281,7 +284,7 @@ $('#regForm').addEventListener('submit',e=>{
     const btn=$('#regSubmit');
     submitBusy(btn,true,'Создаём…');
     api('POST','/auth/register',{
-      email:$('#regEmail').value.trim(),
+      email:$('#regEmail').value.trim()||undefined,
       password:$('#regPass').value,
       handle:handle
     }).then(res=>{
@@ -306,8 +309,23 @@ $('#regForm').addEventListener('submit',e=>{
   }
 });
 
-/* ---------- Google OAuth: GET /auth/google/start → redirect ---------- */
-[$('#googleLogin'),$('#googleReg')].forEach(b=>b.addEventListener('click',()=>{
+/* ---------- Google OAuth: GET /auth/google/start → redirect ----------
+   Если на бэкенде не задан GOOGLE_CLIENT_ID (флаг googleAuth в /config),
+   кнопку «Войти через Google» прячем — не дразнить пользователей. */
+let _configPromise=null;
+function authConfig(){
+  if(_configPromise)return _configPromise;
+  _configPromise=api('GET','/config').then(r=>(r.ok&&r.data)?r.data:null).catch(()=>null);
+  return _configPromise;
+}
+function syncGoogleButtons(cfg){
+  const off=!!(cfg&&cfg.googleAuth===false);
+  ['#googleLogin','#googleReg'].forEach(sel=>{
+    const b=document.querySelector(sel);
+    if(b)b.style.display=off?'none':'';
+  });
+}
+[$('#googleLogin'),$('#googleReg')].forEach(b=>b&&b.addEventListener('click',()=>{
   api('GET','/auth/google/start')
     .then(res=>{
       if(res.ok&&res.data&&res.data.url&&/^https:\/\//.test(res.data.url)){
@@ -318,6 +336,7 @@ $('#regForm').addEventListener('submit',e=>{
     })
     .catch(()=>demoLogin('Бэкенд недоступен — демо-вход через Google'));
 }));
+authConfig().then(syncGoogleButtons);
 
 /* ---------- выход: отзываем refresh-токен на сервере ----------
    Само переключение интерфейса делает страница (её обработчик

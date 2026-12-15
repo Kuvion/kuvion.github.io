@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>Kuvion · Админ-центр</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Unbounded:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="assets/admin.css?v=6">
+<script>try{var t=localStorage.getItem("kuvion_admin_theme");document.documentElement.dataset.theme=t||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+</head>
+<body>
+<!-- ==================== КАРКАС (сайдбар — как меню настроек сайта) ==================== -->
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="top-in">
+      <div class="brand" onclick="activateTab('dash')"><span class="k">Kuvion</span><span class="t">Админ</span></div>
+      <nav class="tnav" id="sideNav">
+      <button class="snav on" data-tab="dash" type="button"><span class="snav-ic"><svg class="ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="snav-tx">Обзор<small>сводка по сайту</small></span></button>
+      <button class="snav" data-tab="users" type="button"><span class="snav-ic"><svg class="ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="snav-tx">Пользователи<small>аккаунты, роли, баны</small></span></button>
+      <div class="tgrp"><button class="tgrp-b" type="button" aria-haspopup="true" aria-expanded="false">Контент<span class="gcnt"></span><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="tmenu"><button class="snav" data-tab="catalog" type="button"><span class="snav-ic"><svg class="ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M7 3v18M17 3v18M2 8h5M2 16h5M17 8h5M17 16h5"/></svg></span><span class="snav-tx">Каталог<small>фильмы, сериалы, аниме</small></span></button><button class="snav" data-tab="manga" type="button"><span class="snav-ic"><svg class="ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><span class="snav-tx">Манга<small>каталог и ранний доступ</small></span></button><button class="snav" data-tab="people" type="button"><span class="snav-ic"><svg class="ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span class="snav-tx">Персоны<small>актёры и сэйю</small></span></button><button class="snav" data-tab="colls" type="button"><span class="snav-ic"><svg class="ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 7.7l5.4-.8z"/></svg></span><span class="snav-tx">Подборки<small>модерация коллекций</small></span></button></div></div>
+      <div class="tgrp"><button class="tgrp-b" type="button" aria-haspopup="true" aria-expanded="false">Модерация<span class="gcnt"></span><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="tmenu"><button class="snav" data-tab="comments" type="button"><span class="snav-ic"><svg class="ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="snav-tx">Комментарии<small>модерация обсуждений</small></span><span class="cnt" id="cmtTabCnt"></span></button><button class="snav" data-tab="reports" type="button"><span class="snav-ic"><svg class="ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></span><span class="snav-tx">Жалобы<small>обращения пользователей</small></span><span class="cnt" id="repTabCnt"></span></button></div></div>
+      <div class="tgrp"><button class="tgrp-b" type="button" aria-haspopup="true" aria-expanded="false">Сайт<span class="gcnt"></span><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="tmenu"><button class="snav" data-tab="notifs" type="button"><span class="snav-ic"><svg class="ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span><span class="snav-tx">Рассылка<small>уведомления сайта</small></span></button><button class="snav" data-tab="plus" type="button"><span class="snav-ic"><svg class="ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 7.7l5.4-.8z"/></svg></span><span class="snav-tx">Kuvion+<small>тарифы и подписки</small></span></button><button class="snav" data-tab="schedule" type="button"><span class="snav-ic"><svg class="ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span class="snav-tx">Расписание<small>выход серий</small></span></button></div></div>
+      <div class="tgrp"><button class="tgrp-b" type="button" aria-haspopup="true" aria-expanded="false">Система<span class="gcnt"></span><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="tmenu"><button class="snav" data-tab="builder" type="button"><span class="snav-ic"><svg class="ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span><span class="snav-tx">Сборщик<small>пополнение каталога</small></span><span class="cnt" id="bldTabCnt"></span></button><button class="snav" data-tab="keys" type="button"><span class="snav-ic"><svg class="ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></span><span class="snav-tx">Ключи API<small>лимиты Shikimori / Kodik</small></span></button><button class="snav" data-tab="access" type="button"><span class="snav-ic"><svg class="ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span class="snav-tx">Доступ<small>регистрация и инвайты</small></span></button><button class="snav" data-tab="settings" type="button"><span class="snav-ic"><svg class="ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></span><span class="snav-tx">Настройки<small>сайт и интеграции</small></span></button><button class="snav" data-tab="audit" type="button"><span class="snav-ic"><svg class="ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span><span class="snav-tx">Журнал<small>действия админов</small></span></button><button class="snav" data-tab="backups" type="button"><span class="snav-ic"><svg class="ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5" rx="1"/><line x1="10" y1="12" x2="14" y2="12"/></svg></span><span class="snav-tx">Бэкапы<small>снимки базы</small></span></button><button class="snav" data-tab="api" type="button"><span class="snav-ic"><svg class="ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span><span class="snav-tx">API-контракт<small>спецификация бэкенда</small></span></button></div></div>
+      </nav>
+      <div class="top-tools">
+        <button class="kbtn" onclick="openCmd()" type="button" aria-label="Поиск и команды"><span>Поиск и команды</span><kbd>Ctrl K</kbd></button>
+        <button class="mode-chip" id="modeChip" onclick="openConnModal()" title="Настройки подключения к API" type="button"><span class="dot"></span><span id="modeChipT">Демо-режим</span><small id="modeChipB">локально</small></button>
+        <button class="tool" id="themeBtn" onclick="toggleTheme()" title="Сменить тему" aria-label="Сменить тему" type="button"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><span class="sr" id="themeBtnT">Тема</span></button>
+        <button class="tool" onclick="window.open(SITE_URL,'_blank')" title="Открыть сайт" aria-label="Открыть сайт" type="button"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></button>
+        <button class="tool" onclick="doLogout()" title="Выйти" aria-label="Выйти" type="button"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>
+        <div class="who" id="whoBox"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="page-head">
+      <div>
+        <div class="top-title" id="topTitle">Обзор</div>
+        <div class="top-sub" id="topSub"></div>
+      </div>
+    </div>
+
+<!-- ==================== TAB: ОБЗОР ==================== -->
+    <section id="tab-dash" class="tabc on">
+      <div class="bento">
+      <div class="tiles" id="dashTiles"></div>
+      <div class="card s8"><h2>Регистрации · 14 дней</h2><div id="regChart"></div><p class="hint">Столбики — новые пользователи по дням. Данные — из демо-базы, в боевом режиме считается бэкендом.</p></div>
+      <div class="card s4"><h2>Kuvion+</h2><div class="tiles" id="plusTiles"></div></div>
+      <div class="grid2" id="dashInfraRow">
+        <div class="card"><h2>Сборщик каталога<span class="h-note" id="bldDashLink" onclick="activateTab('builder')">раздел сборщика <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></h2><div id="dashBuilder"></div></div>
+        <div class="card"><h2>Квоты API · остаток на сегодня<span class="h-note" onclick="activateTab('keys')">раздел ключей <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></h2><div id="dashQuotas"></div></div>
+      </div>
+      <div class="card s5"><h2>Требуют внимания</h2><div id="dashAttention" class="att-list"></div></div>
+      <div class="card s7"><h2>Последние действия администраторов</h2><div class="feed" id="dashFeed"></div></div>
+    </div>
+    </section>
+
+    <!-- ==================== TAB: ПОЛЬЗОВАТЕЛИ ==================== -->
+    <section id="tab-users" class="tabc">
+      <div class="card">
+        <h2>Пользователи</h2>
+        <div class="row">
+          <div style="flex:3"><label>Поиск (ник / email / имя)</label><input id="uQ" placeholder="например: kira"></div>
+          <div style="flex:0 0 150px"><label>Роль</label><select id="uRole" onchange="loadUsers(1)"><option value="">все</option><option value="owner">владелец</option><option value="moderator">модератор</option><option value="user">пользователь</option></select></div>
+          <div style="flex:0 0 150px"><label>Статус</label><select id="uStatus" onchange="loadUsers(1)"><option value="">все</option><option value="active">активные</option><option value="banned">забаненные</option></select></div>
+          <div class="fix"><label class="check"><input type="checkbox" id="uPlus"> только Kuvion+</label></div>
+          <div class="fix" style="flex:0 0 120px"><label>на странице</label><select id="uPageSize"><option>10</option><option selected>20</option><option>50</option></select></div>
+          <div class="fix"><button class="btn primary" onclick="loadUsers(1)">Показать</button></div>
+        </div>
+        <p class="hint">Бан не удаляет аккаунт: пользователь не может войти, но данные сохраняются. Клик по строке — карточка пользователя со всеми действиями.</p>
+        <div class="twrap" id="usersTable"></div>
+        <div class="pager"><button class="btn sm" id="uPrev" onclick="usersGo(-1)"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg> Назад</button><span class="info" id="uPageInfo">—</span><button class="btn sm" id="uNext" onclick="usersGo(1)">Вперёд <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: КАТАЛОГ ==================== -->
+    <section id="tab-catalog" class="tabc">
+      <div class="card">
+        <h2>Менеджер каталога<span class="h-note" id="catCount"></span></h2>
+        <div class="row">
+          <div style="flex:3"><label>Поиск (часть названия)</label><input id="catQ" placeholder="название или его часть..."></div>
+          <div style="flex:0 0 170px"><label>Категория</label><select id="catType" onchange="loadCatalog(1)"><option value="">все</option><option value="movie">фильмы</option><option value="series">сериалы</option><option value="anime">аниме</option><option value="cartoon">мультфильмы</option></select></div>
+          <div style="flex:0 0 110px"><label>Год от</label><input type="number" id="catY1" placeholder="1990"></div>
+          <div style="flex:0 0 110px"><label>Год до</label><input type="number" id="catY2" placeholder="2026"></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <label class="check"><input type="checkbox" id="catNoPoster"> без постера</label>
+          <label class="check"><input type="checkbox" id="catNoDesc"> без описания</label>
+          <label class="check"><input type="checkbox" id="catNoKp"> без KP ID</label>
+          <div class="fix" style="flex:0 0 120px"><label>на странице</label><select id="catPageSize" onchange="loadCatalog(1)"><option>25</option><option selected>50</option><option>100</option></select></div>
+          <div class="fix"><button class="btn primary" onclick="loadCatalog(1)">Показать</button></div>
+          <div class="fix"><button class="btn" onclick="openTitleEdit(null)">Создать тайтл</button></div>
+          <div class="fix"><button class="btn danger" onclick="deleteFilteredTitles()">Удалить найденное</button></div>
+        </div>
+        <p class="hint">ID-плашки копируются одним кликом. Удаление найденного удаляет все тайтлы текущего фильтра — сначала нажми «Показать» и проверь список.</p>
+        <div class="twrap" id="catTable"></div>
+        <div class="pager"><button class="btn sm" id="catPrev" onclick="catGo(-1)"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg> Назад</button><span class="info" id="catPageInfo">—</span><button class="btn sm" id="catNext" onclick="catGo(1)">Вперёд <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: МАНГА ==================== -->
+    <section id="tab-manga" class="tabc">
+      <div class="card">
+        <h2>Менеджер манги<span class="h-note" id="mangaCount"></span></h2>
+        <div class="row">
+          <div style="flex:3"><label>Поиск (название / автор)</label><input id="mgQ" placeholder="например: Титаны"></div>
+          <div style="flex:0 0 160px"><label>Статус</label><select id="mgStatus" onchange="loadManga(1)"><option value="">все</option><option value="ongoing">выходит</option><option value="completed">завершена</option><option value="hiatus">заморожена</option></select></div>
+          <label class="check"><input type="checkbox" id="mgPlus"> ранний доступ Kuvion+</label>
+          <div class="fix" style="flex:0 0 120px"><label>на странице</label><select id="mgPageSize" onchange="loadManga(1)"><option>25</option><option selected>50</option></select></div>
+          <div class="fix"><button class="btn primary" onclick="loadManga(1)">Показать</button></div>
+          <div class="fix"><button class="btn" onclick="openMangaEdit(null)">Добавить мангу</button></div>
+        </div>
+        <p class="hint">«Ранний доступ» — главы появляются у подписчиков Kuvion+ раньше остальных (бейдж в каталоге манги). Счётчик глав обновляется вручную или синхронизацией с источником (когда бэкенд будет готов).</p>
+        <div class="twrap" id="mgTable"></div>
+        <div class="pager"><button class="btn sm" id="mgPrev" onclick="mgGo(-1)"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg> Назад</button><span class="info" id="mgPageInfo">—</span><button class="btn sm" id="mgNext" onclick="mgGo(1)">Вперёд <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: ПЕРСОНЫ ==================== -->
+    <section id="tab-people" class="tabc">
+      <div class="card">
+        <h2>Люди и сэйю<span class="h-note" id="peopleCount"></span></h2>
+        <div class="row">
+          <div style="flex:3"><label>Поиск по имени</label><input id="ppQ" placeholder="например: Кадзи"></div>
+          <div style="flex:0 0 180px"><label>Роль</label><select id="ppRole" onchange="loadPeople(1)"><option value="">все</option><option value="actor">актёры</option><option value="seiyuu">сэйю</option><option value="director">режиссёры</option></select></div>
+          <div class="fix"><button class="btn primary" onclick="loadPeople(1)">Показать</button></div>
+          <div class="fix"><button class="btn" onclick="openPersonEdit(null)">Добавить персону</button></div>
+        </div>
+        <p class="hint">Персоны связываются с тайтлами в карточке тайтла (поле «В ролях»). Удаление персоны убирает её из составов; при пересборе тайтла состав вернётся из источника.</p>
+        <div class="twrap" id="ppTable"></div>
+        <div class="pager"><button class="btn sm" id="ppPrev" onclick="ppGo(-1)"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg> Назад</button><span class="info" id="ppPageInfo">—</span><button class="btn sm" id="ppNext" onclick="ppGo(1)">Вперёд <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: ПОДБОРКИ ==================== -->
+    <section id="tab-colls" class="tabc">
+      <div class="card">
+        <h2>Подборки пользователей<span class="h-note" id="collCount"></span></h2>
+        <div class="row">
+          <div style="flex:3"><label>Поиск по названию</label><input id="clQ" placeholder="например: вечера"></div>
+          <div style="flex:0 0 170px"><label>Статус</label><select id="clStatus" onchange="loadColls(1)"><option value="">все</option><option value="pinned">закреплённые</option><option value="active">активные</option><option value="hidden">скрытые</option></select></div>
+          <div class="fix"><button class="btn primary" onclick="loadColls(1)">Показать</button></div>
+        </div>
+        <p class="hint">Закреплённая подборка показывается на главной в витрине (одна-две максимум). Скрытая не удаляется — пропадает из публичного каталога подборок, у автора остаётся.</p>
+        <div class="twrap" id="clTable"></div>
+        <div class="pager"><button class="btn sm" id="clPrev" onclick="clGo(-1)"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg> Назад</button><span class="info" id="clPageInfo">—</span><button class="btn sm" id="clNext" onclick="clGo(1)">Вперёд <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: КОММЕНТАРИИ ==================== -->
+    <section id="tab-comments" class="tabc">
+      <div class="card">
+        <h2>Модерация комментариев</h2>
+        <div class="row">
+          <div style="flex:3"><label>Поиск (текст / автор)</label><input id="cmQ" placeholder="часть текста или ник"></div>
+          <div style="flex:0 0 190px"><label>Показать</label><select id="cmFilter" onchange="loadComments(1)"><option value="">все активные</option><option value="reported">с жалобами</option><option value="deleted">удалённые</option></select></div>
+          <div style="flex:0 0 160px"><label>Раздел</label><select id="cmTarget" onchange="loadComments(1)"><option value="">везде</option><option value="title">тайтлы</option><option value="manga">манга</option><option value="collection">подборки</option></select></div>
+          <div class="fix"><button class="btn primary" onclick="loadComments(1)">Показать</button></div>
+        </div>
+        <p class="hint">Удалённый комментарий скрывается на сайте, но остаётся в базе — «Вернуть» восстанавливает. «Бан автора» мгновенно скрывает все его комментарии.</p>
+        <div id="cmList"></div>
+        <div class="pager"><button class="btn sm" id="cmPrev" onclick="cmGo(-1)"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg> Назад</button><span class="info" id="cmPageInfo">—</span><button class="btn sm" id="cmNext" onclick="cmGo(1)">Вперёд <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: ЖАЛОБЫ ==================== -->
+    <section id="tab-reports" class="tabc">
+      <div class="card">
+        <h2>Жалобы пользователей</h2>
+        <div class="row">
+          <div style="flex:0 0 170px"><label>Статус</label><select id="repStatus" onchange="loadReports()"><option value="open" selected>открытые</option><option value="fixed">исправленные</option><option value="dismissed">отклонённые</option></select></div>
+          <div class="fix"><button class="btn" onclick="loadReports()">Обновить</button></div>
+          <div class="fix"><button class="btn warn" onclick="bulkReports('dismiss')">Отклонить все открытые</button></div>
+          <div class="fix"><button class="btn danger" onclick="bulkReports('delete')">Удалить показанные</button></div>
+        </div>
+        <p class="hint">Кнопка «Пересканировать» — сброс кэша источников тайтла и повторный запрос (лечит «плеер не работает»). Жалоба на комментарий открывает его контекст в разделе «Комментарии».</p>
+        <div id="repList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: РАССЫЛКА ==================== -->
+    <section id="tab-notifs" class="tabc">
+      <div class="grid2">
+        <div class="card">
+          <h2>Рассылка уведомлений</h2>
+          <label>Заголовок</label>
+          <input id="ntTitle" maxlength="60" placeholder="Например: Новый сезон уже в каталоге">
+          <div style="margin-top:10px"><label>Текст</label><textarea id="ntText" rows="4" maxlength="300" placeholder="Что увидит пользователь в своём колокольчике..."></textarea></div>
+          <div class="row" style="margin-top:10px">
+            <div><label>Аудитория</label><select id="ntAudience"><option value="all">все пользователи</option><option value="plus">только Kuvion+</option><option value="free">только без Plus</option></select></div>
+            <div><label>Тип</label><select id="ntKind"><option value="info">информация</option><option value="new">новинки</option><option value="system">система</option></select></div>
+          </div>
+          <div class="row" style="margin-top:14px;align-items:center">
+            <div class="fix"><button class="btn primary" onclick="sendNotif()">Отправить</button></div>
+            <div class="fix"><button class="btn" onclick="previewNotif()">Предпросмотр</button></div>
+            <span class="mono" style="flex:1;min-width:0" id="ntEstimate"></span>
+          </div>
+          <p class="hint">Уведомление приходит в колокольчик на сайте — как события «ответ на комментарий» или «новая серия». Push-уведомления на почту — отдельная опция, появится вместе с бэкендом.</p>
+        </div>
+        <div class="card">
+          <h2>Предпросмотр карточки</h2>
+          <div id="ntPreview" class="notif-preview"></div>
+          <div style="margin-top:16px"><h2 style="margin-bottom:12px">Автоматические уведомления</h2>
+            <label class="check" style="margin-bottom:8px"><input type="checkbox" id="ntAutoSeries" onchange="saveNotifToggles()"> «Новая серия» — тайтлы из «Смотрю»</label>
+            <label class="check" style="margin-bottom:8px"><input type="checkbox" id="ntAutoReply" onchange="saveNotifToggles()"> Ответы на комментарии пользователя</label>
+            <label class="check"><input type="checkbox" id="ntAutoPlus" onchange="saveNotifToggles()"> Напоминания об истечении Kuvion+ (за 3 дня)</label>
+            <p class="hint">Переключатели сохраняются на бэкенде и управляют автоматическими событиями сайта.</p>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>История рассылок</h2>
+        <div class="twrap" id="ntHistory"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: KUVION+ ==================== -->
+    <section id="tab-plus" class="tabc">
+      <div class="card">
+        <h2>Тарифы</h2>
+        <div class="grid3">
+          <div><label>Месяц · цена, ₽</label><input type="number" id="plMonth" min="0"></div>
+          <div><label>3 месяца · цена, ₽</label><input type="number" id="plQ" min="0"></div>
+          <div><label>Год · цена, ₽</label><input type="number" id="plYear" min="0"></div>
+        </div>
+        <div class="row" style="margin-top:12px;align-items:center">
+          <div class="fix"><button class="btn primary" onclick="savePlans()">Сохранить тарифы</button></div>
+          <span class="msg" id="plMsg"></span>
+        </div>
+        <p class="hint">Цены показываются на странице Kuvion+ и в модалке оплаты. Изменение не пересчитывает уже оплаченные подписки.</p>
+      </div>
+      <div class="card">
+        <h2>Активные подписки</h2>
+        <div class="twrap" id="subsTable"></div>
+      </div>
+      <div class="card">
+        <h2>Промо-коды</h2>
+        <div class="row">
+          <div><label>План</label><select id="pcPlan"><option value="month">месяц</option><option value="q">3 месяца</option><option value="year">год</option></select></div>
+          <div><label>Активаций (0 = ∞)</label><input type="number" id="pcUses" value="1" min="0"></div>
+          <div style="flex:2"><label>Метка (кому / зачем)</label><input id="pcNote" placeholder="конкурс в сообществе"></div>
+          <div class="fix"><button class="btn primary" onclick="createPromo()">Выпустить код</button></div>
+        </div>
+        <p class="hint">Текст кода показывается ОДИН раз при выпуске — сразу передай его человеку. Код активируется на странице Kuvion+ и суммируется с текущей подпиской.</p>
+        <div class="twrap" id="promoTable" style="margin-top:12px"></div>
+      </div>
+      <div class="card">
+        <h2>Транзакции</h2>
+        <div class="twrap" id="txTable"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: РАСПИСАНИЕ ==================== -->
+    <section id="tab-schedule" class="tabc">
+      <div class="card">
+        <h2>Расписание выхода серий</h2>
+        <div class="row" style="margin-bottom:14px">
+          <div class="sc-combo" style="flex:2;min-width:220px"><label>Тайтл</label>
+            <input id="scTitleQ" placeholder="Поиск тайтла: начни вводить название…" autocomplete="off" oninput="scFilter(this.value)" onfocus="scFilter(this.value)">
+            <div class="sc-dd" id="scTitleDd"></div>
+          </div>
+          <div style="flex:0 0 100px"><label>Сезон</label><input type="number" id="scSeason" value="1" min="1"></div>
+          <div style="flex:0 0 100px"><label>Серия</label><input type="number" id="scEpisode" value="1" min="1"></div>
+          <div style="flex:0 0 150px"><label>День недели</label><select id="scDow"><option value="1">понедельник</option><option value="2">вторник</option><option value="3">среда</option><option value="4">четверг</option><option value="5">пятница</option><option value="6">суббота</option><option value="0">воскресенье</option></select></div>
+          <div style="flex:0 0 110px"><label>Время</label><input type="time" id="scTime" value="19:00"></div>
+          <div class="fix"><button class="btn primary" onclick="addSchedule()">Добавить</button></div>
+        </div>
+        <div class="sched" id="schedGrid"></div>
+        <p class="hint">Расписание показывается на странице «Расписание» сайта по неделям. Клик по крестику на карточке удаляет запись. Сегодняшний день подсвечен.</p>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: СБОРЩИК ==================== -->
+    <section id="tab-builder" class="tabc">
+      <div class="card">
+        <h2>Состояние сборщика<span class="h-note" id="bldTitlesNote"></span></h2>
+        <div class="bld-head">
+          <span class="badge" id="bldBadge">—</span>
+          <span class="bld-phase" id="bldPhaseTop"></span>
+          <span class="bld-btns">
+            <button class="btn sm" id="bldBtnPause" onclick="builderAct('pause')"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg> Пауза</button>
+            <button class="btn sm" id="bldBtnResume" onclick="builderAct('resume')"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg> Продолжить</button>
+            <button class="btn sm danger" id="bldBtnStop" onclick="builderAct('stop')"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg> Стоп</button>
+          </span>
+        </div>
+        <div class="tiles" id="bldTiles"></div>
+        <p class="hint">Сборщик ходит во внешние источники (Кинопоиск / PoiskKino) и наполняет каталог новыми карточками. На паузе можно спокойно править каталог — прогресс сохраняется. При исчерпании дневного лимита ключей прогон останавливается: продолжи вручную или включи автопродолжение.</p>
+      </div>
+      <div class="card">
+        <h2>Запуск сбора</h2>
+        <div class="row">
+          <div style="flex:2"><label>Источник</label>
+            <select id="bldSrc" onchange="bldSrcChanged()">
+              <option value="top250_films">Топ-250 лучших фильмов (API1)</option>
+              <option value="top100_popular">Топ-100 популярных фильмов (API1)</option>
+              <option value="top250_series">Топ-250 сериалов (API1)</option>
+              <option value="years">По годам, по популярности (API1)</option>
+              <option value="premieres">Кинопремьеры по месяцам (API1)</option>
+              <option value="releases">Цифровые релизы по месяцам (API1)</option>
+              <option value="filter_v15">Фильтр PoiskKino: тип + годы (API2)</option>
+              <option value="collection">Коллекция PoiskKino по slug (API2)</option>
+              <option value="urls">Ссылки / ID Кинопоиска (API1)</option>
+              <option value="fix_missing_ids">Дозаполнение id для заглушек (API1)</option>
+            </select>
+          </div>
+          <div class="fix" style="flex:0 0 auto"><button class="btn primary" id="bldStartBtn" onclick="builderAct('start')"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg> Запустить</button></div>
+        </div>
+        <div class="row hidden" id="bldYears" style="margin-top:10px">
+          <div><label>От года</label><input type="number" id="bldY1" value="2020"></div>
+          <div><label>До года (пусто = следующий)</label><input type="number" id="bldY2" placeholder="2027"></div>
+        </div>
+        <div class="hidden" id="bldType" style="margin-top:10px;max-width:280px">
+          <label>Тип</label>
+          <select id="bldTypeSel">
+            <option value="movie">Фильмы</option>
+            <option value="tv-series">Сериалы</option>
+            <option value="anime">Аниме</option>
+            <option value="cartoon">Мультфильмы</option>
+            <option value="animated-series">Мультсериалы</option>
+          </select>
+        </div>
+        <div class="hidden" id="bldSlug" style="margin-top:10px;max-width:320px">
+          <label>Slug коллекции (например top250)</label>
+          <input id="bldSlugIn" placeholder="top250">
+        </div>
+        <div class="hidden" id="bldUrls" style="margin-top:10px">
+          <label>Ссылки или ID — каждый с новой строки (пусто = продолжить сохранённую очередь)</label>
+          <textarea id="bldUrlsIn" rows="4" placeholder="https://www.kinopoisk.ru/film/263682/"></textarea>
+          <label class="check" style="margin-top:8px"><input type="checkbox" id="bldUrlsReset"> начать с нуля (сбросить сохранённый прогресс очереди)</label>
+        </div>
+        <div style="margin-top:12px">
+          <label class="check"><input type="checkbox" id="bldAuto" onchange="builderSetAuto(this.checked)"> Автопродолжение при сбросе лимита (продолжит в 00:00 МСК)</label>
+        </div>
+        <p class="msg" id="bldMsg"></p>
+        <p class="hint">Каждая страница сбора тратит квоты пула «Сборщик» — следи за остатками в разделе «Ключи API». Уже знакомые тайтлы пропускаются, дублей в каталоге не появится.</p>
+      </div>
+      <div class="card">
+        <h2>Журнал сборщика</h2>
+        <pre id="bldLog" class="bldlog">—</pre>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: КЛЮЧИ API ==================== -->
+    <section id="tab-keys" class="tabc">
+      <div class="card">
+        <h2>Квоты на сегодня<span class="h-note">API1 — 500/сут на ключ · API2 — 200/сут</span></h2>
+        <div id="keysQuotas"></div>
+        <p class="hint">Остатки считаются по всем ключам пула вместе. Пул «Сайт» тратит каталог и страницы, пул «Сборщик» — автоматический сбор каталога.</p>
+      </div>
+      <div class="card">
+        <h2>Ключи по пулам</h2>
+        <div class="row" style="margin-bottom:10px;align-items:center">
+          <div class="fix"><button class="btn" onclick="loadKeys(true)">Обновить</button></div>
+          <div class="fix"><button class="btn" onclick="keysTestAll()">Протестировать все</button></div>
+          <div class="fix"><button class="btn warn" onclick="keysResetAll()">Сбросить день всем</button></div>
+        </div>
+        <div id="keysTables"></div>
+        <p class="hint">Счётчик расхода — локальный, общий для всех пулов с этим же ключом. «Тест» делает один реальный запрос выбранным ключом (учитывается в счётчике). Крестик — удалить ключ.</p>
+      </div>
+      <div class="card">
+        <h2>Добавить ключи</h2>
+        <p class="hint" style="margin:0 0 10px">Вставленные ключи <b>дописываются</b> к существующим, дубликаты по значению игнорируются. Пустое поле = без изменений. Удаление — крестиком в таблице выше.</p>
+        <div class="grid2">
+          <div><label>Kinopoisk Unofficial · сайт</label><textarea id="kSite" rows="3" placeholder="по одному ключу на строку"></textarea></div>
+          <div><label>Kinopoisk Unofficial · сборщик</label><textarea id="kBld" rows="3" placeholder="по одному ключу на строку"></textarea></div>
+          <div><label>PoiskKino · сайт</label><textarea id="pSite" rows="2" placeholder="по одному ключу на строку"></textarea></div>
+          <div><label>PoiskKino · сборщик</label><textarea id="pBld" rows="2" placeholder="по одному ключу на строку"></textarea></div>
+        </div>
+        <div style="margin-top:10px;max-width:420px">
+          <label>TMDB api_key (заменяет текущий, пусто = без изменений)</label>
+          <input id="tmdbIn" placeholder="не задан">
+        </div>
+        <div class="row" style="margin-top:12px;align-items:center">
+          <div class="fix"><button class="btn primary" onclick="keysSave()">Добавить ключи</button></div>
+          <span class="msg" id="keysMsg"></span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Расход по дням</h2>
+        <div id="keysChart"></div>
+        <div class="twrap" id="keysHistory"></div>
+        <p class="hint">Сегодняшний расход — в таблицах выше; в историю он попадёт завтра при первом обращении к ключу.</p>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: ДОСТУП ==================== -->
+    <section id="tab-access" class="tabc">
+      <div class="card" id="staffCard">
+        <h2>Аккаунты администраторов</h2>
+        <div class="row">
+          <div><label>Логин *</label><input id="stfLogin" placeholder="latinica"></div>
+          <div><label>Имя</label><input id="stfName" placeholder="Мира"></div>
+          <div style="flex:0 0 180px"><label>Роль</label><select id="stfRole"><option value="moderator">модератор</option><option value="owner">владелец</option></select></div>
+          <div><label>Пароль (пусто — сгенерировать)</label><input id="stfPwd" type="password" autocomplete="new-password" placeholder="Kv-XXXXXXXX"></div>
+          <div class="fix"><button class="btn primary" onclick="staffAdd()">Создать</button></div>
+        </div>
+        <div class="twrap" id="stfTable" style="margin-top:12px"></div>
+        <p class="hint">Вход в админ-центр — по логину и паролю. <b>Владелец</b> видит все разделы (ключи, сборщик, настройки, бэкапы…), <b>модератор</b> — только контент и модерацию: каталог, манга, персоны, подборки, комментарии, жалобы, расписание и журнал. Пароль при создании и сбросе показывается один раз.</p>
+      </div>
+      <div class="card">
+        <h2>Режим регистрации</h2>
+        <div class="row" style="align-items:center">
+          <label class="check"><input type="radio" name="regmode" value="open" onchange="saveRegMode()"> открытая — кто угодно</label>
+          <label class="check"><input type="radio" name="regmode" value="codes" onchange="saveRegMode()"> по инвайт-кодам</label>
+          <label class="check"><input type="radio" name="regmode" value="closed" onchange="saveRegMode()"> закрытая — только я</label>
+        </div>
+        <p class="hint">«По кодам»: новый пользователь вводит инвайт на шаге регистрации. «Закрытая»: регистрация выключена, вход для существующих работает.</p>
+      </div>
+      <div class="card">
+        <h2>Инвайт-коды</h2>
+        <div class="row">
+          <div style="flex:2"><label>Метка (кому выдан)</label><input id="icLabel" placeholder="другу Диме"></div>
+          <div style="flex:1"><label>Свой код (пусто = авто)</label><input id="icCustom" placeholder="KUV-XXXX"></div>
+          <div class="fix"><button class="btn primary" onclick="createInvite()">Выдать код</button></div>
+        </div>
+        <p class="hint">Текст кода показывается ОДИН раз при создании. «Свободен» = никем не активирован; если текст потерян — код бесполезен, удали и выдай новый.</p>
+        <div class="twrap" id="icTable" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h2>Последние входы</h2>
+        <div class="twrap" id="loginsTable"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: НАСТРОЙКИ ==================== -->
+    <section id="tab-settings" class="tabc">
+      <div class="grid2">
+        <div class="card">
+          <h2>Основное</h2>
+          <label>Название сайта</label><input id="stName">
+          <div style="margin-top:10px"><label>Адрес сайта (для ссылок из панели)</label><input id="stUrl" placeholder="https://…"></div>
+        </div>
+        <div class="card">
+          <h2>Режим обслуживания</h2>
+          <label class="check" style="margin-bottom:10px"><input type="checkbox" id="stMaint"> включить — сайт отдаёт заглушку всем, кроме админов</label>
+          <label>Сообщение для посетителей</label>
+          <input id="stMaintMsg" placeholder="Идут технические работы. Скоро вернёмся.">
+          <p class="hint">Админ-центр и его API остаются доступны — режим выключается отсюда же. Применяется сразу после сохранения.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Разделы и функции</h2>
+        <div class="row" style="align-items:center">
+          <label class="check"><input type="checkbox" id="stFComments"> комментарии</label>
+          <label class="check"><input type="checkbox" id="stFManga"> раздел манги</label>
+          <label class="check"><input type="checkbox" id="stFPlus"> Kuvion+</label>
+          <label class="check"><input type="checkbox" id="stFReg"> регистрация</label>
+          <label class="check"><input type="checkbox" id="stFSched"> расписание</label>
+        </div>
+        <p class="hint">Выключенный раздел скрывается из навигации сайта, ссылки на него отвечают «раздел недоступен». Данные не удаляются.</p>
+      </div>
+      <div class="card">
+        <h2>Интеграции (источники данных)</h2>
+        <div id="stIntegrations"></div>
+        <p class="hint">Ключи хранятся только на бэкенде — в панели видны маска и состояние. «Тест» делает один реальный запрос источнику.</p>
+      </div>
+      <div class="card">
+        <h2>Демо-данные панели</h2>
+        <div class="row" style="align-items:center">
+          <div class="fix"><button class="btn warn" onclick="resetDemo()">Сбросить демо-базу</button></div>
+          <div class="fix"><button class="btn" onclick="exportDemo()">Выгрузить JSON</button></div>
+          <div class="fix" style="flex:0 0 260px"><input type="file" id="demoImport" accept=".json" style="display:none" onchange="importDemo(event)"><button class="btn" onclick="document.getElementById('demoImport').click()">Импорт JSON</button></div>
+        </div>
+        <p class="hint">Демо-база живёт в localStorage этого браузера. Сброс вернёт исходное состояние (пользователи, каталог, жалобы и т.д.). В боевом режиме раздел скрыт.</p>
+      </div>
+      <div class="row"><div class="fix"><button class="btn primary" onclick="saveSettings()">Сохранить настройки</button></div><span class="msg" id="stMsg"></span></div>
+    </section>
+
+    <!-- ==================== TAB: ЖУРНАЛ ==================== -->
+    <section id="tab-audit" class="tabc">
+      <div class="card">
+        <h2>Журнал действий администраторов</h2>
+        <div class="row">
+          <div style="flex:0 0 130px"><label>Записей</label><input type="number" id="auLimit" value="100" min="1" max="500"></div>
+          <div style="flex:2"><label>Поиск (действие / объект)</label><input id="auQ" placeholder="например: бан"></div>
+          <div class="fix"><button class="btn primary" onclick="loadAudit()">Обновить</button></div>
+        </div>
+        <p class="hint">Пишутся все изменяющие запросы к /api/admin/* и попытки входа в админ-центр — успешные и нет.</p>
+        <div class="twrap" id="auTable" style="margin-top:10px"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: БЭКАПЫ ==================== -->
+    <section id="tab-backups" class="tabc">
+      <div class="card">
+        <h2>Бэкапы</h2>
+        <div class="row">
+          <div class="fix"><button class="btn primary" onclick="createBackup()">Создать бэкап</button></div>
+          <div class="fix" style="flex:0 0 200px"><label>Автобэкап</label><select id="bkAuto" onchange="saveBackupPolicy()"><option value="off">выключен</option><option value="daily">раз в сутки</option><option value="weekly">раз в неделю</option></select></div>
+          <span class="mono" style="flex:1;min-width:0">в архив: база пользователей, каталог, манга, подборки, транзакции · хранится последних 10</span>
+        </div>
+        <p class="msg" id="bkMsg"></p>
+        <div class="twrap" id="bkTable" style="margin-top:8px"></div>
+        <p class="hint">Восстановление разворачивает snapshot обратно в базу — текущие данные на момент бэкапа вернутся. Храни архивы вне сервера: в них данные пользователей.</p>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: API-КОНТРАКТ ==================== -->
+    <section id="tab-api" class="tabc">
+      <div class="card">
+        <h2>API-контракт админки<span class="h-note">единый источник для бэкенда</span></h2>
+        <div class="row">
+          <div style="flex:2"><label>Фильтр по пути или описанию</label><input id="apiQ" placeholder="например: users" oninput="renderApiTab()"></div>
+          <div class="fix"><button class="btn" onclick="copyAllApi()">Копировать все эндпоинты</button></div>
+        </div>
+        <p class="hint">Это полный список запросов, которые панель шлёт бэкенду в боевом режиме (кнопка «Демо-режим» внизу сайдбара). Реализуй эти пути на сервере — и панель заработает на живых данных без единой правки интерфейса. Формат ответа каждого метода виден в примере.</p>
+        <div id="apiList" style="margin-top:12px"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toasts"></div>
+
+<script src="assets/admin.js?v=6"></script>
+<script>
+  /* =====================================================================
+     ТОЧКА ВХОДА
+     ===================================================================== */
+  'use strict';
+  demoLoad();
+  renderModeChip();
+  if(!SESSION)location.replace('login.html');
+  else showApp();
+  /* движок демо-сборщика: запустить, если прогон был активен */
+  DemoBuilder.init();
+  /* Enter в полях фильтров = «Показать» */
+  [['uQ',()=>loadUsers(1)],['catQ',()=>loadCatalog(1)],['mgQ',()=>loadManga(1)],['ppQ',()=>loadPeople(1)],['clQ',()=>loadColls(1)],['cmQ',()=>loadComments(1)],['auQ',()=>loadAudit()]].forEach(([id,fn])=>{
+    const el=$('#'+id);if(el)el.addEventListener('keydown',e=>{if(e.key==='Enter')fn()});
+  });
+</script>
+</body>
+</html>

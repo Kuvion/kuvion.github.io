@@ -1283,12 +1283,12 @@ if(__cs==='s'||__cs==='l'){
       <div id="loginPanel" class="auth-panel">
         <form id="loginForm" novalidate>
           <div class="auth-field" id="lfEmail">
-            <label for="loginEmail">Email</label>
+            <label for="loginEmail">Email или ник</label>
             <div class="af-box">
               <span class="af-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 7 9 6 9-6"/></svg></span>
-              <input id="loginEmail" type="email" placeholder="you@example.com" autocomplete="email">
+              <input id="loginEmail" type="text" placeholder="you@example.com или ник" autocomplete="username">
             </div>
-            <p class="f-err">Похоже, в адресе опечатка</p>
+            <p class="f-err">Неверный email или ник</p>
           </div>
           <div class="auth-field" id="lfPass">
             <div class="lb-row">
@@ -1336,14 +1336,14 @@ if(__cs==='s'||__cs==='l'){
           <div class="reg-steps">
             <div class="reg-step" data-rstep="1">
               <div class="auth-field" id="rfEmail">
-                <label for="regEmail">Email</label>
+                <label for="regEmail">Email <span style="font-weight:400;color:var(--text-3)">· не обязательно</span></label>
                 <div class="af-box">
                   <span class="af-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 7 9 6 9-6"/></svg></span>
-                  <input id="regEmail" type="email" placeholder="you@example.com" autocomplete="email">
+                  <input id="regEmail" type="email" placeholder="you@example.com — можно пропустить" autocomplete="email">
                 </div>
-                <p class="f-err">Похоже, в адресе опечатка</p>
+                <p class="f-err">Похоже, в адресе опечатка — или оставьте поле пустым</p>
               </div>
-              <p class="reg-hint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Дальше — пароль и никнейм: займёт не больше минуты. Если аккаунт уже есть, вернитесь на вкладку «Вход».</span></p>
+              <p class="reg-hint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Email не обязателен — письма мы не отправляем, входите по нику. Дальше — пароль и никнейм: займёт не больше минуты.</span></p>
             </div>
             <div class="reg-step is-off" data-rstep="2">
               <div class="auth-field" id="rfPass">
@@ -2710,7 +2710,7 @@ if(typeof ntRender!=='undefined')window.ntRender=ntRender;
 if(typeof openDrawer!=='undefined')window.openDrawer=openDrawer;
 if(typeof closeDrawer!=='undefined')window.closeDrawer=closeDrawer;
 if(typeof KUV!=='undefined')window.KUV=KUV;
-KuvionData.loadAssets(['/assets/kuvion-search.js','/assets/kuvion-auth.js']);
+KuvionData.loadAssets(['/assets/kuvion-search.js','/assets/kuvion-auth.js?v=4']);
 });
 </script>
 <script>/* KVUION-LIVE: грузим пространства и запускаем части страницы */

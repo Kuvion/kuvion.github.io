@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>Kuvion · Вход в админ-центр</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Unbounded:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="assets/admin.css?v=6">
+  <script>try{var t=localStorage.getItem("kuvion_admin_theme");document.documentElement.dataset.theme=t||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+</head>
+<body>
+  <div class="login-page" id="login">
+    <div class="login-art" aria-hidden="true">
+      <div class="big">Kuvion</div>
+      <div class="cap"><div><div class="rule"></div><b>Админ-центр</b>Каталог, модерация, доступ и ключи API</div></div>
+    </div>
+    <div class="login-pane">
+      <div class="login-card">
+        <h1 class="login-title">Вход</h1>
+        <div class="login-sub" id="loginModeSub">Демо-режим · бэкенд не подключён</div>
+        <form class="login-form" onsubmit="doLogin(event)">
+          <label for="lgLogin">Логин</label>
+          <input type="text" id="lgLogin" autocomplete="username" autofocus spellcheck="false" placeholder="например: danil">
+          <div style="height:16px"></div>
+          <label for="pw">Пароль</label>
+          <input type="password" id="pw" autocomplete="current-password" placeholder="••••••••">
+          <button class="btn primary block" type="submit" style="margin-top:24px;height:46px;font-size:14px" id="loginBtn">Войти</button>
+          <p class="login-msg" id="loginMsg"></p>
+        </form>
+        <div class="login-accs" id="loginAccs">
+          <div class="la-h">Демо-аккаунты · пароль совпадает с логином</div>
+          <button type="button" class="lacc" onclick="fillAcc('danil')"><div class="ava">D</div><div class="lacc-tx"><b>danil</b><span>владелец · все разделы</span></div></button>
+          <button type="button" class="lacc" onclick="fillAcc('mira')"><div class="ava">M</div><div class="lacc-tx"><b>mira</b><span>модератор · контент и модерация</span></div></button>
+          <button type="button" class="lacc" onclick="fillAcc('kero')"><div class="ava">K</div><div class="lacc-tx"><b>kero</b><span>модератор · контент и модерация</span></div></button>
+        </div>
+        <div class="login-foot" id="loginFoot"><b>Демо-режим:</b> панель работает на локальной демо-базе, изменения сохраняются только в этом браузере.</div>
+      </div>
+      <a class="login-back" href="../index.html"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg> На сайт</a>
+      <button type="button" class="login-conn" onclick="openConnModal()">Режим подключения</button>
+    </div>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div id="toasts"></div>
+
+  <script src="assets/admin.js?v=6"></script>
+  <script>
+    'use strict';
+    demoLoad();
+    renderModeChip();
+    if(SESSION)location.replace('index.html');
+    else if(!('ontouchstart' in window))$('#lgLogin').focus();
+  </script>
+</body>
+</html>
