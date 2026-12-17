@@ -336,6 +336,28 @@ body:not([data-displayfont="dela"]) :is(.logo,.tp-title,.row-title,.pv-title,.au
 
 .cw-guest+.row-group{margin-top:38px}
 
+/* ---------- скелетоны секций (живая досборка холодного тайтла) ----------
+   Первый заход на «холодный» тайтл: hero и факты приходят сразу, а
+   кадры/хронологию/похожее/актёров бэкенд ещё собирает с Кинопоиска.
+   Пока идёт сбор — в лентах скелетоны с шиммером (как в старой версии
+   сайта); данные приезжают — секция дорисовывается на лету; пустая
+   секция у собранного тайтла скрывается целиком. */
+.row-group.is-empty{display:none}
+.skel-card{
+  position:relative;flex:0 0 auto;border-radius:10px;
+  background:rgba(255,255,255,.05);overflow:hidden;
+}
+.skel-card::after{
+  content:'';position:absolute;inset:0;transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);
+  animation:skelSweep 1.5s ease-in-out infinite;
+}
+.skel-poster{width:172px;aspect-ratio:2/3}
+.skel-still{width:290px;aspect-ratio:16/9}
+.skel-char{width:150px;height:238px}
+@keyframes skelSweep{to{transform:translateX(100%)}}
+@media (prefers-reduced-motion: reduce){.skel-card::after{animation:none}}
+
 .row-head{
   display:flex;align-items:center;gap:12px;
   /* рамка контента: заголовки лент встают в одну колонку с логотипом */
@@ -4365,14 +4387,21 @@ $('#reportSend').addEventListener('click',()=>{
    Значок на кадре — те же две стрелки, что и на постере: единый
    язык «раскрыть картинку». Лайтбокс принимает любой список —
    кадры или одиночный постер (тогда стрелки и счётчик прячутся).
-   В ленте — лёгкие превью (decoding=async — не занимаем главный
-   поток при прокрутке), клик открывает ПОЛНЫЙ кадр (STILLS_FULL) */
-$('#row-stills').innerHTML=STILLS.map((src,i)=>`
+   В ленте — лёгкие превью с бэкенда (decoding=async — не занимаем
+   главный поток при прокрутке), клик открывает ПОЛНЫЙ кадр
+   (STILLS_FULL). Превью не загрузилось — подставляем полную
+   версию через data-fb (imgDead), живой пересбор ленты —
+   renderStills() (досборка холодного тайтла) */
+const LB={list:[],idx:0};
+function renderStills(){
+  $('#row-stills').innerHTML=STILLS.map((src,i)=>`
   <figure class="still-card" data-i="${i}" tabindex="0" role="button" aria-label="Кадр ${i+1} из ${STILLS.length}">
-    <img src="${src}" alt="Кадр из тайтла" loading="lazy" decoding="async">
+    <img src="${src}" alt="Кадр из тайтла" loading="lazy" decoding="async" onerror="imgDead(this)" data-fb="${STILLS_FULL[i]||''}">
     <span class="still-zoom">${I.expand}</span>
   </figure>`).join('');
-const LB={list:STILLS_FULL,idx:0};
+  LB.list=STILLS_FULL;
+}
+renderStills();
 function lbOpen(list,i,cap){
   LB.list=list;
   LB.idx=(i+list.length)%list.length;
@@ -4950,6 +4979,107 @@ plSetPlaying(false);
 renderCast();
 wireRows();
 setUser('guest');   /* сеанс восстановит kuvion-auth при живом входе */
+
+/* ---------- живая досборка холодного тайтла (kp-extras) ----------
+   Первый заход на тайтл без собранных данных: бэкенд отдаёт hero,
+   факты и постер сразу, а кадры/хронологию/похожее/актёров ещё
+   несколько секунд собирает с Кинопоиска (extrasPending). Раньше
+   секции оставались пустыми до перезагрузки, а «похожим» на время
+   становился один и тот же топ каталога. Теперь:
+   (а) пока идёт сбор — в лентах скелетоны с шиммером;
+   (б) страница перезапрашивает /spaces/title (мимо кэша) и дорисовывает
+       секции на лету — как «динамически подгружается» в старой версии;
+   (в) пустая секция у собранного тайтла скрывается целиком. */
+var TD_PENDING=!!KUV.extrasPending;
+var TD_SKEL={
+  still:Array.from({length:5},function(){return '<div class="skel-card skel-still"></div>';}).join(''),
+  poster:Array.from({length:7},function(){return '<div class="skel-card skel-poster"></div>';}).join(''),
+  char:Array.from({length:8},function(){return '<div class="skel-card skel-char"></div>';}).join('')
+};
+function tdSyncSection(sc,has,skel,count){
+  if(!sc)return;
+  var sec=sc.closest('.row-group');
+  if(!sec)return;
+  if(has){
+    sec.classList.remove('is-empty','is-loading');
+    var c=sec.querySelector('.rt-count');
+    if(c&&count!=null)c.textContent=count;
+    return;
+  }
+  if(TD_PENDING){
+    /* сбор ещё идёт: секцию не прячем — внутри лента скелетонов */
+    sec.classList.remove('is-empty');
+    sec.classList.add('is-loading');
+    if(!sc.children.length)sc.innerHTML=skel;
+  }else{
+    sec.classList.add('is-empty');
+    sec.classList.remove('is-loading');
+  }
+}
+function tdSyncSections(){
+  tdSyncSection($('#row-stills'),STILLS.length>0,TD_SKEL.still,STILLS.length);
+  tdSyncSection($('#row-chrono'),CHRONOLOGY.length>0,TD_SKEL.poster,CHRONOLOGY.length);
+  tdSyncSection($('#row-similar'),SIMILAR.length>0,TD_SKEL.poster,SIMILAR.length);
+  var castHas=CAST_PEOPLE.length+CHARS.length>0;
+  tdSyncSection($('#row-cast'),castHas,TD_SKEL.char,null);
+  /* «Актёры и роли · N» без данных выглядит пусто: пока каст собирается,
+     кнопка «Все» не нужна, счётчик убираем; приедут данные — renderCast()
+     поставит и заголовок с числом, и кнопку обратно */
+  var all=$('#castAll'),ttl=$('#castTitle');
+  if(!castHas){
+    if(all)all.classList.add('hidden');
+    if(ttl)ttl.textContent=TP.kind==='anime'?'Персонажи и голоса':'Актёры и роли';
+  }
+}
+var TD_TRIES=0;
+function tdPollLater(){
+  if(!TD_PENDING||TD_TRIES>=4)return;   /* ~4 попытки; дальше — F5 */
+  var delay=TD_TRIES===0?2500:(TD_TRIES===1?4500:8000);
+  TD_TRIES++;
+  setTimeout(function(){
+    if(!TD_PENDING)return;
+    /* fresh=true — мимо SWR-кэша вкладки: нужен живой ответ сервера */
+    KuvionData.api.title(TP.id,true).then(tdApplyLate,function(){tdPollLater();});
+  },delay);
+}
+function tdApplyLate(K2){
+  try{
+    if(!K2||!K2.tp)return;
+    /* реестр карточек: статусы и превью-панели похожих/хронологии */
+    if(K2.titles)for(var k in K2.titles)TITLES[k]=K2.titles[k];
+    var st=(K2.tp.stills&&K2.tp.stills.length?K2.tp.stills:K2.stills)||[];
+    var sf=(K2.tp.stillsFull&&K2.tp.stillsFull.length?K2.tp.stillsFull:st)||[];
+    var ch=K2.chronology||[],si=K2.similar||[],ca=K2.chars||[],cp=K2.castPeople||[];
+    if(st.length>STILLS.length){
+      STILLS.length=0;STILLS.push.apply(STILLS,st);
+      STILLS_FULL.length=0;STILLS_FULL.push.apply(STILLS_FULL,sf);
+      renderStills();
+    }
+    if(ch.length>CHRONOLOGY.length){
+      CHRONOLOGY.length=0;CHRONOLOGY.push.apply(CHRONOLOGY,ch);
+      $('#row-chrono').innerHTML=CHRONOLOGY.map(chronCard).join('');
+    }
+    if(si.length>SIMILAR.length){
+      SIMILAR.length=0;SIMILAR.push.apply(SIMILAR,si);
+      $('#row-similar').innerHTML=SIMILAR.map(posterCard).join('');
+    }
+    if(ca.length+cp.length>CHARS.length+CAST_PEOPLE.length){
+      CHARS.length=0;CHARS.push.apply(CHARS,ca);
+      CAST_PEOPLE.length=0;CAST_PEOPLE.push.apply(CAST_PEOPLE,cp);
+      castMode=CAST_PEOPLE.length&&!CHARS.length?'people':'anime';
+      renderCast();
+      var all=$('#castAll');
+      if(all&&(CAST_PEOPLE.length||CHARS.length))all.classList.remove('hidden');
+    }
+    TD_PENDING=!!K2.extrasPending;
+    tdSyncSections();
+    /* стрелки и «стены» лент пересчитать под новый контент */
+    requestAnimationFrame(()=>$$('.row-scroller').forEach(s=>s.dispatchEvent(new Event('scroll'))));
+  }catch(e){console.warn('[title] досборка секций:',e)}
+  if(TD_PENDING)tdPollLater();
+}
+tdSyncSections();
+if(TD_PENDING)tdPollLater();
 
 /* шапка: фон при скролле */
 window.addEventListener('scroll',()=>$('#appHeader').classList.toggle('scrolled',scrollY>40),{passive:true});
@@ -5622,10 +5752,10 @@ document.addEventListener('keydown',e=>{
     var src=srcMeta(VW.src);
     var notice=$('#plNotice');
     if(!cap.eps){
+      /* без карты серий подсказка не нужна: полосы просто нет,
+         навигация остаётся в панели самого источника */
       $('#plEpsWrap').classList.add('hidden');
-      notice.classList.remove('hidden');
-      $('#plNoticeText').innerHTML='У источника <b>'+((src||{}).name)+'</b> нет карты серий — '
-        +'плеер запустит доступный поток.';
+      notice.classList.add('hidden');
       return;
     }
     if(!cap.voice){
@@ -5686,9 +5816,10 @@ document.addEventListener('keydown',e=>{
     if(liveHasEps){
       $('#plNotice').classList.add('hidden');
     }else{
+      /* источника без карты серий подсказка не нужна: блок скрыт,
+         полоса серий тоже — всё остаётся в панели самого плеера */
       $('#plEpsWrap').classList.add('hidden');
-      $('#plNotice').classList.remove('hidden');
-      $('#plNoticeText').innerHTML='У источника <b>'+src.name+'</b> нет карты серий — плеер запустит доступный поток.';
+      $('#plNotice').classList.add('hidden');
     }
     if(KB_DIRECT[src.id]){
       /* v9: источник получен браузером напрямую из агрегатора — URL уже
