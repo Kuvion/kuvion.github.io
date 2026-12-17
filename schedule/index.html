@@ -270,6 +270,38 @@ body:not([data-displayfont="dela"]) :is(.logo,.hero-title,.row-title,.pv-title,.
 .sch-empty p{margin-top:7px;font-size:12.5px;color:var(--text-3);line-height:1.55}
 
 
+/* --- скелетоны загрузки (пока едет ответ бэкенда) ---
+   Та же пара skel-card/skelSweep, что на странице тайтла: единый вид
+   «грузится» по всему сайту. Разметка стоит прямо в HTML — JS
+   заменяет её, когда данные приехали. */
+.skel-card{
+  position:relative;border-radius:10px;
+  background:rgba(255,255,255,.05);overflow:hidden;
+}
+.skel-card::after{
+  content:'';position:absolute;inset:0;transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);
+  animation:skelSweep 1.5s ease-in-out infinite;
+}
+@keyframes skelSweep{to{transform:translateX(100%)}}
+@media (prefers-reduced-motion: reduce){.skel-card::after{animation:none}}
+/* день недели (размер как у .sw-day) */
+.sw-skel{flex:1 0 64px;min-height:56px;border-radius:13px}
+/* заголовок дня */
+.sd-skel-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sd-skel-title{height:22px;width:150px;border-radius:7px}
+.sd-skel-date{height:14px;width:92px;border-radius:6px}
+/* строка релиза: постер + две строки текста + правая колонка */
+.rw-skel{display:flex;align-items:center;gap:16px;padding:10px 12px 10px 10px}
+.rw-skel .skel-poster{flex:none;width:46px;height:69px;border-radius:9px}
+.rw-skel .skel-lines{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px}
+.rw-skel .skel-title{height:14px;width:38%;border-radius:5px}
+.rw-skel .skel-meta{height:10px;width:55%;border-radius:5px}
+.rw-skel .skel-side{flex:none;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.rw-skel .skel-time{height:13px;width:52px;border-radius:5px}
+.rw-skel .skel-tag{height:9px;width:64px;border-radius:5px}
+
+
 /* --- примечание под списком --- */
 .sch-note{
   margin:22px max(var(--page-x),calc((100% - 1760px)/2 + var(--page-x))) 0;
@@ -869,19 +901,31 @@ if(__cs==='s'||__cs==='l'){
     </p>
   </div>
 
-  <!-- липкая недельная лента (наполняет JS) -->
+  <!-- липкая недельная лента: пока едет бэкенд — скелетоны дней,
+       JS подменит содержимое, когда данные приедут -->
   <div class="sch-week" id="schWeekBar">
-    <div class="sw-row" id="schWeek"></div>
+    <div class="sw-row" id="schWeek">
+      <div class="skel-card sw-skel"></div><div class="skel-card sw-skel"></div><div class="skel-card sw-skel"></div><div class="skel-card sw-skel"></div><div class="skel-card sw-skel"></div><div class="skel-card sw-skel"></div><div class="skel-card sw-skel"></div>
+    </div>
   </div>
 
-  <!-- выбранный день (наполняет JS) -->
-  <section class="sch-day" id="schDay" aria-live="polite"></section>
+  <!-- выбранный день: скелетон до прихода данных, дальше рисует JS -->
+  <section class="sch-day" id="schDay" aria-live="polite">
+    <div class="sd-skel-head">
+      <div class="skel-card sd-skel-title"></div>
+      <div class="skel-card sd-skel-date"></div>
+    </div>
+    <div class="rw-skel"><span class="skel-card skel-poster"></span><span class="skel-lines"><span class="skel-card skel-title"></span><span class="skel-card skel-meta"></span></span><span class="skel-side"><span class="skel-card skel-time"></span><span class="skel-card skel-tag"></span></span></div>
+    <div class="rw-skel"><span class="skel-card skel-poster"></span><span class="skel-lines"><span class="skel-card skel-title"></span><span class="skel-card skel-meta"></span></span><span class="skel-side"><span class="skel-card skel-time"></span><span class="skel-card skel-tag"></span></span></div>
+    <div class="rw-skel"><span class="skel-card skel-poster"></span><span class="skel-lines"><span class="skel-card skel-title"></span><span class="skel-card skel-meta"></span></span><span class="skel-side"><span class="skel-card skel-time"></span><span class="skel-card skel-tag"></span></span></div>
+    <div class="rw-skel"><span class="skel-card skel-poster"></span><span class="skel-lines"><span class="skel-card skel-title"></span><span class="skel-card skel-meta"></span></span><span class="skel-side"><span class="skel-card skel-time"></span><span class="skel-card skel-tag"></span></span></div>
+  </section>
 
   <p class="sch-note">
-    Даты, номера серий и время — демо-данные для макета: расписание оживёт, когда бэкенд начнёт
-    отдавать даты выхода серий (например, поля Кинопоиска). Если время выхода неизвестно, строка
-    показывает только дату — когда источник начнёт отдывать и время, оно подключится без правки
-    вёрстки. Сейчас выбрана неделя, в которую попало «сегодня», — счётчики и метки
+    Расписание онгоингов — данные AniLiberty: время выхода серии, её номер и
+    метка «финал сезона». Номера и время обновляются раз в сутки — сервер
+    сохраняет их заранее, чтобы страница открывалась мгновенно. Если у
+    источника нет времени выхода, строка показывает только дату. Метки
     «сегодня / завтра / N дней назад» считаются от реальной даты.
   </p>
 </main>
@@ -1565,21 +1609,10 @@ function updatePvStatus(t){
 const WD=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
 const WD_SHORT=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
 const MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-/* wd: 0 = понедельник … 6 = воскресенье */
-const SCHED=(KUV.grid&&KUV.grid.length)?KUV.grid.flatMap(g=>(g.items||[]).map(it=>({id:it.t.id,wd:g.wd,time:it.time,ep:it.ep,fin:it.fin}))):[
-  {id:'solo',       wd:1, time:'22:30', ep:25},
-  {id:'dandadan',   wd:2, time:'23:00', ep:36},
-  {id:'rezero',     wd:2,                ep:50},   /* время источник пока не отдаёт — только дата */
-  {id:'oshinoko',   wd:3, time:'22:00', ep:47},
-  {id:'frieren',    wd:4, time:'22:00', ep:38},
-  {id:'kaiju',      wd:4, time:'23:00', ep:23},
-  {id:'conan',      wd:5, time:'18:30', ep:1185},
-  {id:'jjk',        wd:5, time:'22:00', ep:24},
-  {id:'opm',        wd:5, time:'22:30', ep:12},
-  {id:'onepiece',   wd:6, time:'09:30', ep:1130},
-  {id:'demonslayer',wd:6, time:'11:30', ep:8, fin:true},
-  {id:'csm',        wd:6,                ep:28},   /* и здесь — демо «время неизвестно» */
-];
+/* wd: 0 = понедельник … 6 = воскресенье.
+   Демо-массив удалён: сетку всегда строит бэкенд (живой ответ или
+   пустой каркас из kuvion-data), фейкового расписания больше нет. */
+const SCHED=(KUV.grid&&KUV.grid.length)?KUV.grid.flatMap(g=>(g.items||[]).map(it=>({id:it.t.id,wd:g.wd,time:it.time,ep:it.ep,fin:it.fin}))):[];
 const byPop=()=>Object.values(TITLES).slice().sort((a,b)=>b.pop-a.pop);
 const pluralD=n=>{const a=n%10,b=n%100;return a===1&&b!==11?'день':(a>=2&&a<=4&&(b<10||b>=20)?'дня':'дней')};
 

@@ -698,6 +698,20 @@ body.is-guest .pv-lib,body.is-guest .pv-status{display:none}
 
 .cw-card.is-hover .cw-play{opacity:1;transform:translate(-50%,-50%) scale(1)}
 
+/* крестик «убрать из продолжения»: появляется при наведении на карточку,
+   рядом с рейтингом; красный при наведении на сам крестик */
+.cw-x{
+  position:absolute;top:10px;right:10px;z-index:6;
+  width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(8,10,14,.72);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  color:rgba(255,255,255,.78);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;opacity:0;transform:scale(.9);
+  transition:opacity .18s,transform .18s,background .18s,color .18s,border-color .18s;
+}
+.cw-card.is-hover .cw-x,.cw-card:focus-within .cw-x{opacity:1;transform:scale(1)}
+.cw-x:hover{background:rgba(220,38,38,.88);border-color:rgba(255,255,255,.3);color:#fff}
+
 
 /* ============ БАННЕР ГОСТЯ (вместо «Продолжить просмотр») ============ */
 .cw-guest{
@@ -1440,6 +1454,7 @@ function cwCard(c){
       <img src="${wide||poster||''}"${poster&&poster!==wide?` data-fb="${poster}"`:''} onerror="imgDead(this)" alt="" loading="lazy">
       <div class="cw-shade"></div>
       <span class="cw-play">${I.playBig}</span>
+      <button class="cw-x" data-x type="button" title="Убрать из «Продолжить просмотр»" aria-label="Убрать из «Продолжить просмотр»"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       <div class="cw-info">
         <p class="cw-title">${c.t.title}</p>
         <p class="cw-sub">${c.sub}</p>
@@ -1928,6 +1943,8 @@ safeOverlayClose($('#logoutModal'),()=>$('#logoutModal').classList.add('hidden')
 /* ---------- инициализация ---------- */
 buildHero();
 $('#row-continue').innerHTML=CONTINUE.map(cwCard).join('');
+/* истории нет (гость или ещё ничего не смотрели) — секцию не показываем */
+if(!CONTINUE.length)$('#sectionContinue').classList.add('hidden');
 /* KVUION-LIVE-ROWS v2.2: ряды главной — как в старой версии сайта.
    Бэкенд собирает их по каталогу (популярность = голоса, топы = рейтинг);
    порядок и заголовки — константы ниже. Ряды, которых бэкенд не прислал
@@ -2162,6 +2179,28 @@ document.addEventListener('click',e=>{
     toast(on?'Добавлено в избранное':'Убрано из избранного');
     return;
   }
+  /* крестик на карточке «Продолжить просмотр»: убираем тайтл из
+     истории (DELETE /players/progress/{id}) и выкидываем карточку —
+     до навигации по карточке не доходит */
+  const cwX=e.target.closest('.cw-x');
+  if(cwX){
+    const card=cwX.closest('.cw-card');
+    const id=card&&card.dataset.id;
+    if(id){
+      hidePreview();
+      KuvionData.api.progressDelete(id);
+      card.style.transition='transform .24s,opacity .24s';
+      card.style.transform='scale(.92)';
+      card.style.opacity='0';
+      setTimeout(()=>{card.remove();
+        /* ряд опустел (последняя карточка) — скрываем секцию целиком */
+        const row=document.getElementById('row-continue');
+        if(row&&!row.children.length)document.getElementById('sectionContinue').classList.add('hidden');
+      },240);
+      toast('Убрано из «Продолжить просмотр»');
+    }
+    return;
+  }
   const card=e.target.closest('.poster-card,.cw-card');
   if(card){
     hidePreview();
@@ -2194,6 +2233,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
   if(e.key!=='Enter')return;
+  /* Enter на крестике — убираем карточку, а не открываем тайтл */
+  if(e.target.closest&&e.target.closest('.cw-x')){e.target.closest('.cw-x').click();return;}
   const card=e.target.closest?.('.poster-card,.cw-card');
   if(card){
     if(card.dataset.id){location.href='/title/?id='+encodeURIComponent(card.dataset.id);return;}
