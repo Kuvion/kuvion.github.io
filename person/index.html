@@ -1399,6 +1399,10 @@ if(__cs==='s'||__cs==='l'){
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H3"/><path d="M10 12H3"/><path d="M10 19H3"/><path d="m15 12 5 3-5 3z"/></svg>
               Мой список
             </a>
+            <a class="dd-item" href="/history/">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 7v5l3 2"/></svg>
+              История
+            </a>
             <a class="dd-item" href="/settings/">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
               Настройки
@@ -1546,6 +1550,7 @@ if(__cs==='s'||__cs==='l'){
       <h4>Аккаунт</h4>
       <a href="/profile/">Профиль</a>
       <a href="/mylist/">Мой список</a>
+      <a href="/history/">История</a>
       <a href="/notifications/">Уведомления</a>
       <a href="/settings/">Настройки</a>
       <a href="/plus/">Kuvion+</a>
@@ -1852,6 +1857,7 @@ if(__cs==='s'||__cs==='l'){
   <a href="/" class="nav-link is-active" style="display:block;padding:12px 4px">Главная</a>
   <a href="/catalog/" class="nav-link" style="display:block;padding:12px 4px">Каталог</a>
   <a href="/mylist/" class="nav-link" style="display:block;padding:12px 4px">Мой список</a>
+  <a href="/history/" class="nav-link" style="display:block;padding:12px 4px">История</a>
   <a href="/catalog/?type=anime" class="nav-link" style="display:block;padding:12px 4px">Аниме</a>
   <a href="/schedule/" class="nav-link" style="display:block;padding:12px 4px">Расписание</a>
   <a href="/manga/" class="nav-link" style="display:block;padding:12px 4px">Манга</a>
@@ -1939,20 +1945,13 @@ const I={
 KuvionData.part(['person'],function(KUV){
 
 const TITLES=KUV.titles,STATUS=KUV.status;
-/* ---------- данные страницы персоны ----------
-   Демо-набор из двух людей: сэйю и актёр. Все факты — настоящие
-   (открытые источники), фильмография — ключевые роли; описания
-   тайтлов и рейтинги в TITLES — демо. В проде данные придут
-   с бэкенда: Shikimori (сэйю) и Кинопоиск (актёры) */
-/* данные страницы — из единого слоя kuvion-data (DATA-ENTRY).
-   Демо-данные правятся в scripts/kuvion-data/db.js, не здесь.
-   Боевой API: KuvionData.api.person().then(данные => { … }) — см. KVUION-DATA-блок. */
-const PERSONS=KUV.persons;
+/* let — при фоновой досборке фильмографии (filmPending) пространство
+   перезаливается повторным запросом без перезагрузки страницы */
+let PERSONS=KUV.persons;
 
 
 let pnMode=PERSONS.seiyuu?'seiyuu':'people';
-let PN=PERSONS.seiyuu||PERSONS.people;
-let PHOTOS=[];
+let PN=PERSONS.seiyuu||PERSONS.people;let PHOTOS=[];
 
 
 function toast(msg){
@@ -2570,26 +2569,29 @@ document.addEventListener('keydown',e=>{
    пустых мест, сколько бы ни прислал бэкенд */
 function filmCard(f){
   const t=TITLES[f.id];
+  if(!t)return '';
   const st=t.status?STATUS[t.status]:null;
+  /* карточка-заглушка фильмографии (тайтла ещё нет в каталоге): год/
+     тип/жанры неизвестны — в подписи показываем только непустые поля,
+     а меню «⋮» состояния не рисуем (внутреннего id у заглушки нет) */
+  const stub=t.kpOnly===true;
+  const meta=[t.year,t.type,t.genres.join(', ')].filter(x=>x)
+    .map(x=>'<span>'+x+'</span>').join('<span class="cm-sep">·</span>');
   return `
-  <article class="poster-card"${f.href?' data-href="'+f.href+'"':''} tabindex="0" role="button" data-id="${t.id}" data-title="${t.title}" aria-label="${t.title}, ${t.year}">
+  <article class="poster-card"${f.href?' data-href="'+f.href+'"':''} tabindex="0" role="button" data-id="${t.id}" data-title="${t.title}" aria-label="${t.title}${t.year?', '+t.year:''}">
     <div class="poster-wrap">
-      <img class="poster-img" src="${t.poster}" alt="" loading="lazy" onerror="imgDead(this)">
+      <img class="poster-img" src="${t.poster}" alt="" loading="lazy"${t.posterFb&&t.posterFb!==t.poster?' data-fb="'+t.posterFb+'"':''} onerror="imgDead(this)">
       <div class="poster-scrim"></div>
       <div class="poster-spotlight"></div>
       <span class="rating-pill rating-pill--${ratingCls(t.rating)}">${I.star} ${t.rating.toFixed(1)}</span>
       ${t.isNew?'<span class="badge-new"><span class="bn-text">NEW</span></span>':''}
       ${st?`<span class="status-chip status-chip--${t.status}"><span class="sc-dot"></span><span class="sc-t">${st}</span></span>`:''}
-      <button class="card-dots" data-dots title="Состояние тайтла" aria-label="Состояние тайтла" aria-haspopup="menu">${I.dots}</button>
+      ${stub?'':`<button class="card-dots" data-dots title="Состояние тайтла" aria-label="Состояние тайтла" aria-haspopup="menu">${I.dots}</button>`}
       <span class="card-play">${I.playBig}</span>
     </div>
     <div class="card-caption">
       <p class="cc-title">${t.title}</p>
-      <p class="cc-meta">
-        <span>${t.year}</span><span class="cm-sep">·</span>
-        <span class="cm-type">${t.type}</span><span class="cm-sep">·</span>
-        <span class="cm-genres">${t.genres.join(', ')}</span>
-      </p>
+      ${meta?'<p class="cc-meta">'+meta+'</p>':''}
       <p class="film-role">Роль: ${f.role}</p>
     </div>
   </article>`;
@@ -2672,6 +2674,22 @@ try{
   const q=new URLSearchParams(location.search).get('mode');
   if(q==='people')setPersona('people');
 }catch(_){}
+
+/* KVUION-LIVE: фильмография актёра собирается с Кинопоиска фоном
+   (filmPending — бэкенд не уложился в бюджет страницы): перезапрашиваем
+   пространство и дорисовываем ленту «Где снимался», не дожидаясь
+   перезагрузки страницы; повтор — один, чтобы не крутить вечно */
+if(KUV.filmPending){
+  setTimeout(function(){
+    KuvionData.api.person().then(function(K2){
+      if(K2&&K2.persons&&K2.persons[pnMode]){
+        PERSONS=K2.persons;
+        window.PERSONS=PERSONS;
+        renderPerson();
+      }
+    },function(){});
+  },3000);
+}
 
 /* шапка: фон при скролле */
 window.addEventListener('scroll',()=>$('#appHeader').classList.toggle('scrolled',scrollY>40),{passive:true});
