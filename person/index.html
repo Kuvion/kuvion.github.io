@@ -1040,6 +1040,16 @@ body.is-guest .pv-lib,body.is-guest .pv-status{display:none}
    в одну-две строки, а не столбиком в узкой ячейке */
 .fact.f--wide{grid-column:1/-1}
 
+/* ============ ФАКТЫ ПЕРСОНЫ: «кладка» равных карточек ============
+   Факты актёров с Кинопоиска — разной длины предложения. В сетке
+   auto-fit они выглядели разнобойно: короткий факт — узкая «пилюля»,
+   длинный — лента на всю ширину («квадрат»). Здесь все карточки
+   одной ширины в колонках-кладке (columns): одинаковый скруглённый
+   блок у каждого факта, длинные просто выше. */
+#ppFacts.facts-grid{display:block;columns:300px;column-gap:12px}
+#ppFacts .fact{break-inside:avoid;-webkit-column-break-inside:avoid;margin:0 0 12px;max-width:100%}
+#ppFacts .fact.f--wide{grid-column:auto}   /* «во всю ширину» больше не нужно — все равны */
+
 
 /* ============ ХРОНОЛОГИЯ ============
    Сезоны и связанные тайтлы — отдельные карточки: переключение
@@ -2651,6 +2661,24 @@ function renderFilmSections(){
 }
 function renderPerson(){
   PN=PERSONS[pnMode];
+  /* пустой каркас (бэкенд недоступен / персона не найдена): честное
+     пустое состояние вместо падения на PN.name посреди макетной
+     разметки — раньше страница зависала с «Юки Кадзи» из шаблона */
+  if(!PN){
+    document.title='Kuvion — персона';
+    $('#ppCrumb').textContent='Персона';
+    $('#ppName').textContent='Персона не найдена';
+    $('#ppOrig').textContent='';
+    $('#ppMeta').innerHTML='';
+    $('#ppDesc').textContent='Данные не загрузились — обновите страницу позже.';
+    $('#ppFacts').innerHTML='';
+    $('#ppFacts').closest('section').classList.add('hidden');
+    $('#filmSections').innerHTML='';
+    $('#sectionChars').classList.add('hidden');
+    $('#sectionPhotos').classList.add('hidden');
+    try{$('#ppPosterImg').removeAttribute('src');$('#ppBackdrop').removeAttribute('src');}catch(_){}
+    return;
+  }
   document.title='Kuvion — '+PN.name;
   $('#ppCrumb').textContent=PN.name;
   $('#ppPosterImg').src=PN.photo;
@@ -2660,10 +2688,13 @@ function renderPerson(){
   $('#ppOrig').textContent=PN.orig;
   $('#ppMeta').innerHTML=PN.meta.map(m=>'<span>'+m+'</span>').join('<span class="hm-sep">·</span>');
   $('#ppDesc').textContent=PN.desc;
-  $('#ppFacts').innerHTML=(PN.facts||[]).map(normFact).filter(Boolean).map(f=>
+  const facts=(PN.facts||[]).map(normFact).filter(Boolean);
+  $('#ppFacts').innerHTML=facts.map(f=>
     '<div class="fact'+(f.wide?' f--wide':'')+'">'+
     (f.label?'<p class="f-label">'+esc(f.label)+'</p>':'')+
     '<p class="f-value">'+esc(f.value)+'</p></div>').join('');
+  /* фактов нет — прячем секцию целиком, без пустого заголовка */
+  $('#ppFacts').closest('section').classList.toggle('hidden',!facts.length);
   /* фильмография: разделы по типам работ + сетка в модалке по кнопке
      «Все · N» конкретного раздела */
   renderFilmSections();
@@ -2742,17 +2773,23 @@ try{
    (filmPending — бэкенд не уложился в бюджет страницы). Раньше был
    один повтор через 3 с: сборка у Кинопоиска бывает дольше, и полный
    список появлялся только после обновления страницы. Теперь
-   переспрашиваем, пока не приедет: каждые 4 с (до ~40 с), каждый
-   ответ сразу дорисовывает разделы — и ленту, и кнопку «Все · N» */
+   переспрашиваем, пока не приедет: каждые 4 с (до ~60 с), каждый
+   ответ сразу дорисовывает разделы — и ленту, и кнопку «Все · N».
+   ВАЖНО: карточки фильмографии рисуются из реестра TITLES — вместе
+   с persons вливаем и новые titles, иначе собранные фоном тайтлы
+   не появлялись ни в ленте, ни в модалке до перезагрузки страницы. */
 if(KUV.filmPending){
   let filmTries=0;
   const filmPoll=setInterval(function(){
-    if(++filmTries>10){clearInterval(filmPoll);return;}
+    if(++filmTries>15){clearInterval(filmPoll);return;}
     KuvionData.api.person().then(function(K2){
       if(!K2)return;
       const done=!K2.filmPending;
       if(done&&filmTries>1&&!K2.persons){clearInterval(filmPoll);return;}
       if(K2.persons&&K2.persons[pnMode]){
+        /* досборка приехала с новыми тайтлами — вливаем их в реестр
+           карточек (filmCard рисует только то, что есть в TITLES) */
+        if(K2.titles)Object.assign(TITLES,K2.titles);
         PERSONS=K2.persons;
         window.PERSONS=PERSONS;
         renderPerson();
