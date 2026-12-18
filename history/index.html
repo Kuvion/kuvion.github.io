@@ -845,18 +845,33 @@ body.is-guest .pv-lib,body.is-guest .pv-status{display:none}
 /* ================================================================
    ИСТОРИЯ ПРОСМОТРОВ — сетка карточек с крестиком удаления
    ================================================================ */
-.hist-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:26px 14px}
-.hist-grid .poster-card{width:auto}
+/* сетка — как в каталоге: с тем же боковым отступом, что шапка и
+   тулбар (раньше тянулась от края до края окна — карточки
+   прижимались к боковинам и выглядели криво относительно страницы) */
+.hist-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));
+  gap:26px 14px;
+  margin:22px max(var(--page-x),calc((100% - 1760px)/2 + var(--page-x))) 0;
+}
+.hist-grid .poster-card{width:100%}
 .hist-grid .cc-title{overflow-wrap:anywhere}
 /* крестик «убрать из истории» — правый верхний угол постера (⋮
-   состояния живёт в правом нижнем, рейтинг — слева сверху) */
+   состояния живёт в правом нижнем, рейтинг — слева сверху).
+   Бейдж NEW стоит там же — при видимом крестике прячем, чтобы
+   элементы не ложились друг на друга (на тач-устройствах крестик
+   всегда видим — бейдж не показываем вовсе) */
 .card-x{position:absolute;top:8px;right:8px;z-index:6;display:flex;align-items:center;
   justify-content:center;width:28px;height:28px;border:0;border-radius:9px;
   background:rgba(10,10,14,.78);color:#fff;cursor:pointer;opacity:0;transform:scale(.9);
   transition:opacity .18s,transform .18s,background .18s;backdrop-filter:blur(6px)}
 .card-x:hover{background:rgba(229,9,20,.92)}
 .poster-card:hover .card-x,.poster-card:focus-within .card-x{opacity:1;transform:scale(1)}
-@media (hover:none){.card-x{opacity:1;transform:scale(1)}}
+.poster-card:hover .badge-new,.poster-card:focus-within .badge-new{opacity:0}
+.hist-grid .badge-new{transition:opacity .18s}
+@media (hover:none){
+  .card-x{opacity:1;transform:scale(1)}
+  .hist-grid .badge-new{display:none}
+}
 .poster-card.is-out{transition:opacity .23s,transform .23s;opacity:0;transform:scale(.92)}
 /* прогресс просмотра под подписью карточки */
 .hist-prog{margin-top:6px;display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-2)}
