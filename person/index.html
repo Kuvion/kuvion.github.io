@@ -1035,6 +1035,11 @@ body.is-guest .pv-lib,body.is-guest .pv-status{display:none}
 
 .fact .f-value{font-size:13.5px;font-weight:600;color:#fff;line-height:1.35}
 
+/* факт-предложение с Кинопоиска без короткой подписи («У Тома три
+   младших брата…») — тянем на всю ширину сетки, текст читается
+   в одну-две строки, а не столбиком в узкой ячейке */
+.fact.f--wide{grid-column:1/-1}
+
 
 /* ============ ХРОНОЛОГИЯ ============
    Сезоны и связанные тайтлы — отдельные карточки: переключение
@@ -1487,22 +1492,13 @@ if(__cs==='s'||__cs==='l'){
     <div class="facts-grid" id="ppFacts"></div>
   </section>
 
-  <!-- Фильмография: карточки тайтлов со строкой роли. У аниме это
-       «Озвучивал», у кино — «Где снимался». Полный список — в модалке
-       с собственной прокруткой (кнопка «Все · N» в заголовке) -->
-  <section class="row-group" id="sectionFilm" aria-label="Фильмография">
-    <div class="row-head">
-      <h2 class="row-title" id="filmTitle">Озвучивал</h2>
-      <button class="row-link" id="castAll" type="button">Все
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-      </button>
-      <div class="row-arrows">
-        <button class="row-arrow" data-dir="-1" aria-label="Назад"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
-        <button class="row-arrow" data-dir="1" aria-label="Вперёд"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
-      </div>
-    </div>
-    <div class="row-scroller" id="row-film"></div>
-  </section>
+  <!-- Фильмография: разделы по типам работ — «Актёр» (с именами
+       персонажей: «Роль: Peter Parker / Spider-Man»), «В роли себя»,
+       «Озвучка», «Продюсер»… — как на Кинопоиске. Полный список
+       каждого раздела — в модалке с собственной прокруткой (кнопка
+       «Все · N» в заголовке раздела): кто хочет смотреть только
+       актёрские работы — открывает их, а не всё подряд -->
+  <div id="filmSections"></div>
 
   <!-- Озвученные персонажи: только у сэйю (у актёра данных нет —
        секция прячется). Карточка персонажа ведёт на страницу тайтла -->
@@ -2017,6 +2013,7 @@ function posterCard(t){
    а прогресс на странице тайтла — в плашке «вы остановились» */
 
 /* ---------- ленты: стрелки, drag-скролл, «невидимая стена» ---------- */
+let _rowsResizeWired=false;
 function wireRows(){
   $$('.row-group').forEach(g=>{
     const sc=g.querySelector('.row-scroller');
@@ -2045,6 +2042,11 @@ function wireRows(){
     requestAnimationFrame(upd);
     enableDragScroll(sc);
   });
+  /* resize-обработчик — один на страницу навсегда: wireRows теперь
+     зовётся и при перерисовке фильмографии (досборка с Кинопоиска),
+     повторные слушатели копить нельзя */
+  if(_rowsResizeWired)return;
+  _rowsResizeWired=true;
   window.addEventListener('resize',()=>$$('.row-scroller').forEach(s=>s.dispatchEvent(new Event('scroll'))),{passive:true});
 }
 
@@ -2596,6 +2598,57 @@ function filmCard(f){
     </div>
   </article>`;
 }
+/* факт «О персоне»: с Кинопоиска приезжают строки-предложения
+   («Полное имя - Томас Стэнли Холланд…»), в демо-базе — пары
+   [подпись, значение]. Раньше строку считали парой и карточка
+   рассыпалась в столбик одиночных букв («П о М а У»); теперь строку
+   тоже показываем карточкой: до «:»/« - » — подпись, после —
+   значение; без короткой подписи — факт на всю ширину сетки */
+function normFact(f){
+  if(Array.isArray(f)){
+    const l=String(f[0]||'').trim(),v=String(f[1]||'').trim();
+    return (l||v)?{label:l,value:v,wide:!l}:null;
+  }
+  const s=String(f||'').trim();
+  if(!s)return null;
+  /* подпись — только КОРОТКИЙ заголовок (до 3 слов), иначе «У Тома есть
+     три брата — Патрик…» разваливалось на подпись-полпредложения */
+  const short=h=>h.trim().split(/\s+/).length<=3;
+  let m=/^([^:]{2,32}):\s*(.{2,})$/.exec(s);
+  if(m&&short(m[1]))return{label:m[1].trim(),value:m[2].trim(),wide:false};
+  m=/^([^-–—]{2,32}?)\s+[-–—]\s+(.{2,})$/.exec(s);
+  if(m&&short(m[1]))return{label:m[1].trim(),value:m[2].trim(),wide:false};
+  return{label:'',value:s,wide:true};
+}
+/* разделы фильмографии: с бэкенда — группы по типу работ
+   (filmGroups: «Актёр», «В роли себя», …), демо-база — одна секция */
+function filmSectionsData(pn){
+  if(pn&&pn.filmGroups&&pn.filmGroups.length)
+    return pn.filmGroups.map(g=>({label:g.label,film:g.film||[]}));
+  return (pn&&pn.film&&pn.film.length)?[{label:pn.filmTitle||'Работы',film:pn.film}]:[];
+}
+const ARROW_R='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+const ARROW_L='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>';
+const ARROW_RR='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderFilmSections(){
+  const secs=filmSectionsData(PN);
+  const host=$('#filmSections');
+  if(!host)return;
+  if(!secs.length){host.innerHTML='';return;}
+  host.innerHTML=secs.map((g,i)=>`
+  <section class="row-group" aria-label="Фильмография: ${esc(g.label)}">
+    <div class="row-head">
+      <h2 class="row-title">${esc(g.label)} <span class="rt-count">${g.film.length}</span></h2>
+      <button class="row-link" data-film-all="${i}" type="button">Все · ${g.film.length} ${ARROW_R}</button>
+      <div class="row-arrows">
+        <button class="row-arrow" data-dir="-1" aria-label="Назад">${ARROW_L}</button>
+        <button class="row-arrow" data-dir="1" aria-label="Вперёд">${ARROW_RR}</button>
+      </div>
+    </div>
+    <div class="row-scroller" id="film-row-${i}">${g.film.map(filmCard).join('')}</div>
+  </section>`).join('');
+}
 function renderPerson(){
   PN=PERSONS[pnMode];
   document.title='Kuvion — '+PN.name;
@@ -2607,16 +2660,14 @@ function renderPerson(){
   $('#ppOrig').textContent=PN.orig;
   $('#ppMeta').innerHTML=PN.meta.map(m=>'<span>'+m+'</span>').join('<span class="hm-sep">·</span>');
   $('#ppDesc').textContent=PN.desc;
-  $('#ppFacts').innerHTML=PN.facts.map(f=>
-    '<div class="fact"><p class="f-label">'+f[0]+'</p><p class="f-value">'+f[1]+'</p></div>').join('');
-  /* фильмография: лента на странице + сетка в модалке */
-  $('#filmTitle').innerHTML=PN.filmTitle+' <span class="rt-count">'+PN.film.length+'</span>';
-  $('#castAll').innerHTML='Все · '+PN.film.length+
-    ' <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
-  $('#castModalTitle').innerHTML=PN.filmTitle+' <span class="rt-count">'+PN.film.length+'</span>';
-  const cards=PN.film.map(filmCard).join('');
-  $('#row-film').innerHTML=cards;
-  $('#castGrid').innerHTML=cards;
+  $('#ppFacts').innerHTML=(PN.facts||[]).map(normFact).filter(Boolean).map(f=>
+    '<div class="fact'+(f.wide?' f--wide':'')+'">'+
+    (f.label?'<p class="f-label">'+esc(f.label)+'</p>':'')+
+    '<p class="f-value">'+esc(f.value)+'</p></div>').join('');
+  /* фильмография: разделы по типам работ + сетка в модалке по кнопке
+     «Все · N» конкретного раздела */
+  renderFilmSections();
+  wireRows();
   /* персонажи — только у сэйю */
   $('#sectionChars').classList.toggle('hidden',!PN.chars.length);
   if(PN.chars.length){
@@ -2643,8 +2694,17 @@ function renderPerson(){
   }
   requestAnimationFrame(()=>$$('.row-scroller').forEach(s=>s.dispatchEvent(new Event('scroll'))));
 }
-/* модалка «Все роли»: та же дисциплина, что у списка каста тайтла */
-const openCastModal=()=>{
+/* модалка полного списка раздела («Все · N» в заголовке раздела):
+   заголовок и сетка — выбранного раздела; кнопки делегированы, потому
+   что разделы фильмографии рендерятся динамически (группы с Кинопоиска) */
+let castModalGroup=0;
+const openCastModal=(gi)=>{
+  const secs=filmSectionsData(PN);
+  const g=secs[gi];
+  if(!g)return;
+  castModalGroup=gi;
+  $('#castModalTitle').innerHTML=esc(g.label)+' <span class="rt-count">'+g.film.length+'</span>';
+  $('#castGrid').innerHTML=g.film.map(filmCard).join('');
   $('#castModal').classList.remove('hidden');
   document.body.style.overflow='hidden';
   $('#castModalClose').focus({preventScroll:true});
@@ -2653,7 +2713,10 @@ const closeCastModal=()=>{
   $('#castModal').classList.add('hidden');
   document.body.style.overflow='';
 };
-$('#castAll').addEventListener('click',openCastModal);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-film-all]');
+  if(b){e.preventDefault();openCastModal(Number(b.dataset.filmAll));}
+});
 $('#castModalClose').addEventListener('click',closeCastModal);
 safeOverlayClose($('#castModal'),closeCastModal);
 /* переключение персоны: «Лаборатория» + глубокая ссылка ?mode=people */
@@ -2676,19 +2739,31 @@ try{
 }catch(_){}
 
 /* KVUION-LIVE: фильмография актёра собирается с Кинопоиска фоном
-   (filmPending — бэкенд не уложился в бюджет страницы): перезапрашиваем
-   пространство и дорисовываем ленту «Где снимался», не дожидаясь
-   перезагрузки страницы; повтор — один, чтобы не крутить вечно */
+   (filmPending — бэкенд не уложился в бюджет страницы). Раньше был
+   один повтор через 3 с: сборка у Кинопоиска бывает дольше, и полный
+   список появлялся только после обновления страницы. Теперь
+   переспрашиваем, пока не приедет: каждые 4 с (до ~40 с), каждый
+   ответ сразу дорисовывает разделы — и ленту, и кнопку «Все · N» */
 if(KUV.filmPending){
-  setTimeout(function(){
+  let filmTries=0;
+  const filmPoll=setInterval(function(){
+    if(++filmTries>10){clearInterval(filmPoll);return;}
     KuvionData.api.person().then(function(K2){
-      if(K2&&K2.persons&&K2.persons[pnMode]){
+      if(!K2)return;
+      const done=!K2.filmPending;
+      if(done&&filmTries>1&&!K2.persons){clearInterval(filmPoll);return;}
+      if(K2.persons&&K2.persons[pnMode]){
         PERSONS=K2.persons;
         window.PERSONS=PERSONS;
         renderPerson();
+        /* модалка раздела открыта — освежим её подложку, чтобы список
+           в ней соответствовал только что приехавшим данным */
+        if(!$('#castModal').classList.contains('hidden')&&castModalGroup!=null)
+          openCastModal(castModalGroup);
       }
+      if(done)clearInterval(filmPoll);
     },function(){});
-  },3000);
+  },4000);
 }
 
 /* шапка: фон при скролле */
@@ -2903,7 +2978,7 @@ document.addEventListener('keydown',e=>{
   try{
     if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     setTimeout(function(){
-      var SEL='.facts,#sectionFilm,#sectionChars';
+      var SEL='.facts,#filmSections .row-group,#sectionChars';
       var els=[].slice.call(document.querySelectorAll(SEL)).filter(function(el){
         var s=getComputedStyle(el);
         return s.display!=='none'&&s.visibility!=='hidden'&&el.getBoundingClientRect().height>0;
